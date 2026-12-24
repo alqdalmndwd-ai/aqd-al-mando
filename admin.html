@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -45,24 +45,59 @@
       background:rgba(255,255,255,0.14); display:grid; place-items:center;
       border:1px solid rgba(255,255,255,0.28);
     }
+    .admin-title { font-size:1.35rem; font-weight:900; color:#fff; }
     .wrap { max-width:1360px; margin:18px auto; padding:0 16px 40px; }
+
+    .marquee-box {
+      overflow:hidden;
+      white-space:nowrap;
+      border-radius:12px;
+      padding:10px 14px;
+      margin-bottom:12px;
+      border:1px solid var(--border);
+    }
+    .welcome-marquee {
+      background:linear-gradient(135deg, #093b31, #0f5c4c);
+      color:#fde68a;
+      font-weight:800;
+      border-color:rgba(217,119,6,0.45);
+    }
+    .welcome-track {
+      display:inline-block;
+      padding-inline-start:100%;
+      animation:slideRtl 24s linear infinite;
+    }
     .verse-banner {
       background:linear-gradient(135deg, #ffffff, #f2f8f5);
-      border:1px solid var(--border);
       border-right:5px solid var(--accent);
-      border-radius:14px;
-      padding:14px 18px;
-      margin-bottom:14px;
-      text-align:center;
       box-shadow:0 6px 18px rgba(15, 107, 71, 0.05);
     }
-    .verse-text { font-size:1.15rem; font-weight:700; color:var(--dark); margin:0 0 4px; }
-    .verse-sub { font-size:.9rem; color:var(--muted); margin:0; }
+    .verse-track {
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding-inline-start:100%;
+      animation:slideRtl 28s linear infinite;
+      font-size:1.08rem;
+      font-weight:700;
+      color:var(--dark);
+    }
+    .verse-say { color:var(--accent); font-weight:800; }
+    .verse-ref { color:var(--muted); font-size:.9rem; font-weight:600; }
+    @keyframes slideRtl {
+      0% { transform:translateX(0); }
+      100% { transform:translateX(100%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .welcome-track, .verse-track {
+        animation:none; padding-inline-start:0; white-space:normal; display:block; text-align:center;
+      }
+    }
+
     .portal-intro {
       background:#f8fbf9; border:1px solid var(--border); border-radius:12px;
       padding:12px 14px; margin-bottom:14px; font-size:.92rem; color:var(--text); text-align:center;
     }
-    .portal-intro strong { color:var(--dark); display:block; margin-bottom:2px; }
     .card {
       background:var(--card); border:1px solid var(--border);
       border-radius:14px; padding:18px; margin-bottom:14px;
@@ -119,26 +154,30 @@
         </svg>
       </div>
       <div>
-        <div style="font-size:.8rem;color:#fde68a;">مرحباً بكم في بوابة منظمة العقد المنضود الخيرية</div>
-        <strong>لوحة الإدارة — العقد المنضود</strong>
+        <strong class="admin-title">لوحة الإدارة</strong>
         <span id="roleTag" style="margin-right:8px;opacity:.9;"></span>
-        <span id="rtTag" style="margin-right:8px;font-size:.8rem;opacity:.8;"></span>
       </div>
     </div>
     <button type="button" id="logoutBtn" class="danger hidden">خروج</button>
   </header>
 
   <div class="wrap">
-    <div class="verse-banner" aria-label="آية قرآنية">
-      <p class="verse-text">﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾</p>
-      <p class="verse-sub">سورة المائدة — الآية (2)</p>
+    <div class="marquee-box welcome-marquee" aria-label="عبارة الترحيب">
+      <div class="welcome-track">مرحباً بكم في بوابة منظمة العقد المنضود الخيرية — مدينة العقدة المغاربة</div>
+    </div>
+
+    <div class="marquee-box verse-banner" aria-label="آية قرآنية">
+      <div class="verse-track">
+        <span class="verse-say">قال تعالى:</span>
+        <span>﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾</span>
+        <span class="verse-ref">— سورة المائدة (2)</span>
+      </div>
     </div>
 
     <div id="toastBox" class="toast hidden"></div>
 
     <section id="loginCard" class="card" style="max-width:520px;margin:28px auto;">
       <div class="portal-intro">
-        <strong>مرحباً بكم في بوابة منظمة العقد المنضود الخيرية</strong>
         نظام متكامل لإدارة شؤون الأعضاء، الاشتراكات الشهرية، المشاريع، التقارير المالية، ونشر واعتماد الأخبار والفعاليات بشفافية وكفاءة عالية.
       </div>
       <h3 style="margin-top:0;">تسجيل الدخول</h3>
@@ -151,7 +190,6 @@
 
     <main id="dash" class="hidden">
       <div class="portal-intro">
-        <strong>مرحباً بكم في بوابة منظمة العقد المنضود الخيرية</strong>
         نظام متكامل لإدارة شؤون الأعضاء، الاشتراكات الشهرية، المشاريع، التقارير المالية، ونشر واعتماد الأخبار والفعاليات بشفافية وكفاءة عالية.
       </div>
 
@@ -337,7 +375,7 @@
               <option value="ج">تصنيف ج</option>
             </select>
           </div>
-          <div>
+          <div id="fNeedWrap">
             <label>احتياج الأسرة</label>
             <select id="fNeed">
               <option value="دعم غذاء">دعم غذاء</option>
@@ -368,7 +406,7 @@
 
         <div style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <strong>الأبناء (الاسم، الجنس، المرحلة الدراسية، والمدرسة عند الانطباق)</strong>
+            <strong>الأبناء (الاسم، الجنس، المرحلة الدراسية، والمدرسة / الجامعة عند الانطباق)</strong>
             <button type="button" class="warn" id="addChildBtn">+ إضافة ابن / ابنة</button>
           </div>
           <div id="famChildrenContainer"></div>
@@ -396,10 +434,24 @@
 
       <!-- المدارس واحتياجاتها -->
       <section id="t-schools" class="card panel hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <h3 style="margin:0;">المدارس واحتياجاتها</h3>
           <button type="button" class="warn" id="saveAllSchoolsBtn" data-role="owner,secretary,finance">حفظ جميع المدارس</button>
         </div>
+
+        <form id="addSchoolForm" class="grid" style="margin-bottom:14px;">
+          <input id="newSchoolName" placeholder="اسم المدرسة الجديدة" required />
+          <select id="newSchoolStage">
+            <option value="ابتدائي">مرحلة ابتدائي</option>
+            <option value="متوسط">مرحلة متوسط</option>
+            <option value="ثانوي">مرحلة ثانوي</option>
+            <option value="عام">عام</option>
+          </select>
+          <input id="newSchoolPrincipal" placeholder="اسم المدير" />
+          <input id="newSchoolNeeds" placeholder="احتياجات المدرسة" />
+          <button type="submit" data-role="owner,secretary">إضافة مدرسة</button>
+        </form>
+
         <div id="schoolsGrid" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));"></div>
       </section>
 
@@ -440,6 +492,7 @@
           <button type="button" class="rep-tab" data-r="contributors">مشاركات الأعضاء وفاعلي الخير</button>
           <button type="button" class="rep-tab" data-r="families_status">تقارير الأسر (أرملة/مطلقة/أيتام)</button>
           <button type="button" class="rep-tab" data-r="students">تقارير الطلاب بالمراحل</button>
+          <button type="button" class="rep-tab" data-r="schools_rep">تقارير المدارس</button>
           <button type="button" class="rep-tab" data-r="families_all">تقرير الأسر الشامل</button>
           <button type="button" class="rep-tab" data-r="fiscal_year">السنة المالية</button>
         </div>
@@ -527,7 +580,24 @@
             <button type="button" id="runRepStudents">تحديث</button>
             <button type="button" class="warn" id="exportRepStudents">تصدير CSV</button>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الأسرة</th><th>الجنس</th><th>المرحلة</th><th>المدرسة والصف</th><th>الحالة الصحية</th></tr></thead><tbody id="repStudents"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الأسرة</th><th>الجنس</th><th>المرحلة</th><th>المدرسة / الجامعة والصف</th><th>الحالة الصحية</th></tr></thead><tbody id="repStudents"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-schools_rep" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <input id="repSchoolQuery" placeholder="بحث باسم المدرسة أو المدير" />
+            <button type="button" id="runRepSchools">تحديث</button>
+            <button type="button" class="warn" id="exportRepSchools">تصدير CSV</button>
+          </div>
+          <div id="repSchoolsSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>المدرسة</th><th>المرحلة</th><th>اسم المدير</th><th>الاحتياجات</th><th>عدد الطلاب</th></tr>
+              </thead>
+              <tbody id="repSchools"></tbody>
+            </table>
+          </div>
         </div>
 
         <div id="rep-sec-families_all" class="rep-panel hidden">
@@ -563,6 +633,34 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- نافذة تعديل/تحديث مدرسة -->
+  <div id="editSchoolModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تعديل / تحديث بيانات المدرسة</h3>
+      <form id="editSchoolForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="esSchoolId" />
+        <div class="grid">
+          <div><label>اسم المدرسة</label><input id="esSchoolName" required /></div>
+          <div>
+            <label>المرحلة</label>
+            <select id="esSchoolStage">
+              <option value="ابتدائي">ابتدائي</option>
+              <option value="متوسط">متوسط</option>
+              <option value="ثانوي">ثانوي</option>
+              <option value="عام">عام</option>
+            </select>
+          </div>
+          <div><label>اسم المدير</label><input id="esSchoolPrincipal" /></div>
+        </div>
+        <div><label>احتياجات المدرسة</label><textarea id="esSchoolNeeds" rows="3"></textarea></div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit">حفظ التحديث</button>
+          <button type="button" class="danger" id="closeEditSchoolBtn">إغلاق</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- نافذة تعديل خبر -->
@@ -746,14 +844,14 @@
     const DEFAULT_FACTOR = 600;
     const MONTHS_COUNT = 12;
     const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
-    const SCHOOL_NAMES = [
-      "الثانوية",
-      "المتوسطة العقدة بنين",
-      "المتوسطة العقدة بنات",
-      "المتوسطة عجب الدار",
-      "الابتدائي العقدة بنين",
-      "الابتدائي العقدة بنات",
-      "الابتدائي عجب الدار"
+    const DEFAULT_SCHOOLS = [
+      { id:"school_1", name:"الثانوية", stage:"ثانوي", principal_name:"", needs:"" },
+      { id:"school_2", name:"المتوسطة العقدة بنين", stage:"متوسط", principal_name:"", needs:"" },
+      { id:"school_3", name:"المتوسطة العقدة بنات", stage:"متوسط", principal_name:"", needs:"" },
+      { id:"school_4", name:"المتوسطة عجب الدار", stage:"متوسط", principal_name:"", needs:"" },
+      { id:"school_5", name:"الابتدائي العقدة بنين", stage:"ابتدائي", principal_name:"", needs:"" },
+      { id:"school_6", name:"الابتدائي العقدة بنات", stage:"ابتدائي", principal_name:"", needs:"" },
+      { id:"school_7", name:"الابتدائي عجب الدار", stage:"ابتدائي", principal_name:"", needs:"" }
     ];
     const GRADE_OPTIONS = {
       "ابتدائي": ["الصف الأول","الصف الثاني","الصف الثالث","الصف الرابع","الصف الخامس","الصف السادس"],
@@ -762,7 +860,7 @@
       "جامعي": ["مستوى/سنة جامعية"],
       "خريج": ["خريج"]
     };
-    const SCHOOLS_STORAGE_KEY = "aqd_schools_state_v1";
+    const SCHOOLS_STORAGE_KEY = "aqd_schools_state_v2";
 
     const escapeHtml = (v) => String(v ?? "")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -807,28 +905,24 @@
     let role = null, settings = { exchange_rate: DEFAULT_FACTOR, bank_account: "9800000" };
     let projects=[], members=[], donations=[], expenses=[], subscriptions=[], families=[], newsList=[], schoolsList=[];
 
-    function getDefaultSchools() {
-      return SCHOOL_NAMES.map((name, idx) => ({
-        id: `school_${idx + 1}`,
-        name,
-        principal_name: "",
-        needs: ""
-      }));
-    }
-
     function loadLocalSchools() {
       try {
         const raw = JSON.parse(localStorage.getItem(SCHOOLS_STORAGE_KEY) || "null");
-        if (Array.isArray(raw) && raw.length) {
-          const byName = new Map(raw.map(s => [s.name, s]));
-          return getDefaultSchools().map(def => ({ ...def, ...(byName.get(def.name) || {}) }));
-        }
+        if (Array.isArray(raw) && raw.length) return raw;
       } catch {}
-      return getDefaultSchools();
+      return DEFAULT_SCHOOLS.map(s => ({ ...s }));
     }
 
     function saveLocalSchools(rows) {
       try { localStorage.setItem(SCHOOLS_STORAGE_KEY, JSON.stringify(rows)); } catch {}
+    }
+
+    function inferSchoolStage(name) {
+      const n = String(name || "");
+      if (n.includes("ابتدائي")) return "ابتدائي";
+      if (n.includes("متوسط")) return "متوسط";
+      if (n.includes("ثانوي")) return "ثانوي";
+      return "عام";
     }
 
     function getFactor() {
@@ -887,6 +981,15 @@
     const syncDonDateRate = bindDateRateSync(dDate, dRate, dAmountSdg, dAmountSar);
     const syncProjDonDateRate = bindDateRateSync(pdDate, pdRate, pdAmountSdg, pdAmountSar);
     const syncExpDateRate = bindDateRateSync(expDate, expRate, expAmountSdg, expAmount);
+
+    function syncFamilyTierUI() {
+      const isTierA = fTier.value === "أ";
+      fNeedWrap.classList.toggle("hidden", isTierA);
+      if (isTierA) fNeed.value = "";
+      else if (!fNeed.value) fNeed.value = "دعم غذاء";
+    }
+    fTier.addEventListener("change", syncFamilyTierUI);
+    syncFamilyTierUI();
 
     function syncExpenseTargetUI() {
       const cat = expCat.value;
@@ -1021,13 +1124,17 @@
       families = Array.isArray(f.data) ? f.data : [];
       newsList = n.error ? [] : (n.data || []);
 
-      const baseSchools = loadLocalSchools();
       if (!sch.error && Array.isArray(sch.data) && sch.data.length) {
-        const dbByName = new Map(sch.data.map(row => [row.name, row]));
-        schoolsList = baseSchools.map(def => ({ ...def, ...(dbByName.get(def.name) || {}) }));
+        schoolsList = sch.data.map(row => ({
+          id: row.id,
+          name: row.name,
+          stage: row.stage || inferSchoolStage(row.name),
+          principal_name: row.principal_name || "",
+          needs: row.needs || ""
+        }));
         saveLocalSchools(schoolsList);
       } else {
-        schoolsList = baseSchools;
+        schoolsList = loadLocalSchools();
       }
 
       render();
@@ -1048,67 +1155,101 @@
       return { cls:"cat-social", label:"اجتماعية" };
     }
 
+    // --- إدارة المدارس ---
     function renderSchoolsGrid() {
       const grid = document.getElementById("schoolsGrid");
       if (!grid) return;
-      const rows = schoolsList.length ? schoolsList : getDefaultSchools();
-      grid.innerHTML = rows.map((sc, idx) => `
-        <div class="school-card" data-school-idx="${idx}">
+      const canManage = ["owner","secretary","finance"].includes(role);
+      const canDelete = ["owner","secretary"].includes(role);
+      grid.innerHTML = schoolsList.map((sc) => `
+        <div class="school-card" data-school-id="${escapeHtml(sc.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <strong style="color:var(--dark);font-size:1rem;">${escapeHtml(sc.name)}</strong>
-            <span class="tier-badge">مدرسة</span>
+            <span class="tier-badge">${escapeHtml(sc.stage || inferSchoolStage(sc.name))}</span>
           </div>
-          <div>
-            <label style="font-size:.82rem;">اسم المدير</label>
-            <input class="sc-principal" placeholder="أدخل اسم المدير" value="${escapeHtml(sc.principal_name || "")}" />
-          </div>
-          <div>
-            <label style="font-size:.82rem;">احتياجات المدرسة</label>
-            <textarea class="sc-needs" rows="2" placeholder="اكتب احتياجات المدرسة...">${escapeHtml(sc.needs || "")}</textarea>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="sc-save" data-role="owner,secretary,finance">حفظ المدرسة</button>
+          <div style="font-size:.88rem;"><strong>المدير:</strong> ${escapeHtml(sc.principal_name || "غير محدد")}</div>
+          <div style="font-size:.88rem;"><strong>الاحتياجات:</strong> ${escapeHtml(sc.needs || "لا توجد احتياجات مسجلة")}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+            ${canManage ? `<button type="button" class="secondary" data-sc-edit="${escapeHtml(sc.id)}">تعديل / تحديث</button>` : ""}
+            ${canDelete ? `<button type="button" class="danger" data-sc-del="${escapeHtml(sc.id)}">حذف</button>` : ""}
           </div>
         </div>
-      `).join("");
+      `).join("") || `<p>لا توجد مدارس مسجلة.</p>`;
     }
 
-    function collectSchoolsFromDom() {
-      return [...document.querySelectorAll(".school-card")].map((card, idx) => {
-        const base = schoolsList[idx] || getDefaultSchools()[idx];
-        return {
-          id: base?.id || `school_${idx + 1}`,
-          name: base?.name || SCHOOL_NAMES[idx],
-          principal_name: card.querySelector(".sc-principal")?.value.trim() || "",
-          needs: card.querySelector(".sc-needs")?.value.trim() || "",
-          updated_at: new Date().toISOString()
-        };
-      });
-    }
-
-    async function persistSchools(rows, successMsg) {
+    async function syncSchoolsToDb(rows, msg) {
       schoolsList = rows;
       saveLocalSchools(rows);
       const { error } = await sb.from("schools").upsert(rows, { onConflict: "id" });
-      if (error) {
-        showToast("تم الحفظ محلياً (أنشئ جدول schools في Supabase للمزامنة السحابية)", "err");
-      } else {
-        showToast(successMsg || "تم حفظ بيانات المدارس", "ok");
-      }
-      renderFamiliesTable();
+      if (error) showToast("تم الحفظ محلياً (تحقق من جدول schools في Supabase)", "err");
+      else if (msg) showToast(msg, "ok");
+      renderSchoolsGrid();
+      renderRepSchools();
+      refreshChildrenSchoolDropdowns();
       applyRoleUI();
     }
 
-    document.getElementById("schoolsGrid").addEventListener("click", async (e) => {
-      const btn = e.target.closest(".sc-save");
-      if (!btn) return;
-      const rows = collectSchoolsFromDom();
-      await persistSchools(rows, "تم حفظ بيانات المدرسة");
+    addSchoolForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!["owner","secretary"].includes(role)) return showToast("إضافة المدارس متاحة للأمانة العامة أو المالك", "err");
+      const name = newSchoolName.value.trim();
+      if (!name) return;
+      const newRow = {
+        id: `school_${Date.now()}`,
+        name,
+        stage: newSchoolStage.value,
+        principal_name: newSchoolPrincipal.value.trim(),
+        needs: newSchoolNeeds.value.trim()
+      };
+      await syncSchoolsToDb([newRow, ...schoolsList], "تمت إضافة المدرسة");
+      addSchoolForm.reset();
     });
 
     document.getElementById("saveAllSchoolsBtn").addEventListener("click", async () => {
-      const rows = collectSchoolsFromDom();
-      await persistSchools(rows, "تم حفظ جميع المدارس واحتياجاتها");
+      await syncSchoolsToDb(schoolsList, "تم حفظ جميع المدارس");
+    });
+
+    document.getElementById("schoolsGrid").addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-sc-edit]");
+      if (editBtn) {
+        const sc = schoolsList.find(x => String(x.id) === editBtn.dataset.scEdit);
+        if (!sc) return;
+        esSchoolId.value = sc.id;
+        esSchoolName.value = sc.name || "";
+        esSchoolStage.value = sc.stage || inferSchoolStage(sc.name);
+        esSchoolPrincipal.value = sc.principal_name || "";
+        esSchoolNeeds.value = sc.needs || "";
+        editSchoolModal.classList.remove("hidden");
+        return;
+      }
+      const delBtn = e.target.closest("[data-sc-del]");
+      if (delBtn && confirm("حذف هذه المدرسة؟")) {
+        const id = delBtn.dataset.scDel;
+        const next = schoolsList.filter(x => String(x.id) !== id);
+        schoolsList = next;
+        saveLocalSchools(next);
+        const { error } = await sb.from("schools").delete().eq("id", id);
+        if (error) showToast("تم الحذف محلياً (تعذر الحذف من Supabase)", "err");
+        else showToast("تم حذف المدرسة", "ok");
+        renderSchoolsGrid();
+        renderRepSchools();
+        refreshChildrenSchoolDropdowns();
+      }
+    });
+
+    closeEditSchoolBtn.addEventListener("click", () => editSchoolModal.classList.add("hidden"));
+    editSchoolForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = esSchoolId.value;
+      const next = schoolsList.map(x => String(x.id) === id ? {
+        ...x,
+        name: esSchoolName.value.trim(),
+        stage: esSchoolStage.value,
+        principal_name: esSchoolPrincipal.value.trim(),
+        needs: esSchoolNeeds.value.trim()
+      } : x);
+      await syncSchoolsToDb(next, "تم تحديث بيانات المدرسة");
+      editSchoolModal.classList.add("hidden");
     });
 
     function renderNewsTable() {
@@ -1247,6 +1388,7 @@
       }).join("");
 
       renderSchoolsGrid();
+      refreshChildrenSchoolDropdowns();
       renderFamiliesTable();
       renderNewsTable();
       renderNotifications();
@@ -1417,9 +1559,31 @@
       gradeEl.innerHTML = opts.map(g => `<option value="${escapeHtml(g)}" ${g === selectedGrade ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
     }
 
-    function fillSchoolSelect(schoolEl, selectedSchool = "") {
+    function getSchoolsForStage(stage) {
+      const matching = schoolsList.filter(s => (s.stage || inferSchoolStage(s.name)) === stage);
+      return matching.length ? matching : schoolsList;
+    }
+
+    function fillSchoolSelect(schoolEl, stage, selectedSchool = "") {
+      const list = getSchoolsForStage(stage);
       schoolEl.innerHTML = '<option value="">-- اختر المدرسة --</option>' +
-        SCHOOL_NAMES.map(s => `<option value="${escapeHtml(s)}" ${s === selectedSchool ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+        list.map(s => `<option value="${escapeHtml(s.name)}" ${s.name === selectedSchool ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("");
+      if (selectedSchool && !list.some(s => s.name === selectedSchool)) {
+        const opt = document.createElement("option");
+        opt.value = selectedSchool;
+        opt.textContent = selectedSchool;
+        opt.selected = true;
+        schoolEl.appendChild(opt);
+      }
+    }
+
+    function refreshChildrenSchoolDropdowns() {
+      [...famChildrenContainer.querySelectorAll(".child-row")].forEach(div => {
+        const st = div.querySelector(".c-stage").value;
+        const schoolEl = div.querySelector(".c-school");
+        const prev = schoolEl.value;
+        if (["ابتدائي","متوسط","ثانوي"].includes(st)) fillSchoolSelect(schoolEl, st, prev);
+      });
     }
 
     function addChildRow(data = {}) {
@@ -1439,25 +1603,33 @@
           <option value="أخرى" ${stage==="أخرى"?"selected":""}>أخرى</option>
         </select>
         <select class="c-school"></select>
+        <input class="c-uni hidden" placeholder="اكتب اسم الجامعة" value="${escapeHtml(data.university||"")}" />
         <select class="c-grade"></select>
         <input class="c-health" placeholder="الحالة الصحية (سليم / مرض)" value="${escapeHtml(data.health||"سليم")}" />
         <button type="button" class="danger" onclick="this.parentElement.remove()">حذف</button>
       `;
       const stageEl = div.querySelector(".c-stage");
       const schoolEl = div.querySelector(".c-school");
+      const uniEl = div.querySelector(".c-uni");
       const gradeEl = div.querySelector(".c-grade");
 
       const syncChildFields = () => {
         const st = stageEl.value;
-        const hideSchools = (st === "طفل" || st === "أخرى");
-        schoolEl.classList.toggle("hidden", hideSchools);
-        gradeEl.classList.toggle("hidden", hideSchools);
-        if (!hideSchools) {
-          fillSchoolSelect(schoolEl, data.school || "");
+        const isSchoolStage = ["ابتدائي","متوسط","ثانوي"].includes(st);
+        const isUni = st === "جامعي";
+        const isHidden = st === "طفل" || st === "أخرى";
+
+        schoolEl.classList.toggle("hidden", !isSchoolStage);
+        uniEl.classList.toggle("hidden", !isUni);
+        gradeEl.classList.toggle("hidden", isHidden);
+
+        if (isSchoolStage) {
+          fillSchoolSelect(schoolEl, st, data.school || "");
           fillGradeSelect(gradeEl, st, data.grade || "");
-        } else {
-          schoolEl.value = "";
-          gradeEl.value = "";
+        } else if (isUni) {
+          fillGradeSelect(gradeEl, st, data.grade || "");
+        } else if (!isHidden) {
+          fillGradeSelect(gradeEl, st, data.grade || "");
         }
       };
 
@@ -1471,16 +1643,22 @@
     saveFamilyBtn.addEventListener("click", async () => {
       const name = fName.value.trim(), phone = fPhone.value.trim();
       if (!name || !phone) return showToast("أدخل اسم الأسرة ورقم الهاتف", "err");
+      const tier = fTier.value;
+      const needVal = tier === "أ" ? null : (fNeed.value || "دعم غذاء");
+
       const children = [...famChildrenContainer.querySelectorAll(".child-row")].map(r => {
         const st = r.querySelector(".c-stage").value;
-        const hideSchools = (st === "طفل" || st === "أخرى");
+        const isSchoolStage = ["ابتدائي","متوسط","ثانوي"].includes(st);
+        const isUni = st === "جامعي";
+        const isHidden = st === "طفل" || st === "أخرى";
         return {
           name: r.querySelector(".c-name").value.trim(),
           gender: r.querySelector(".c-gender").value,
           role_type: st === "طفل" ? "طفل" : "طالب",
           stage: st,
-          school: hideSchools ? null : (r.querySelector(".c-school").value || null),
-          grade: hideSchools ? null : (r.querySelector(".c-grade").value || null),
+          school: isSchoolStage ? (r.querySelector(".c-school").value || null) : null,
+          university: isUni ? (r.querySelector(".c-uni").value.trim() || null) : null,
+          grade: isHidden ? null : (r.querySelector(".c-grade").value || null),
           health: r.querySelector(".c-health").value.trim() || "سليم"
         };
       }).filter(c => c.name);
@@ -1493,8 +1671,8 @@
         marital_status: fStatus.value,
         wife1_name: fWife1.value.trim() || null,
         wife2_name: fWife2.value.trim() || null,
-        family_tier: fTier.value,
-        need_type: fNeed.value,
+        family_tier: tier,
+        need_type: needVal,
         health_status: fHealth.value,
         disease_notes: fDisease.value.trim() || null,
         has_expat: fExpat.value === "yes",
@@ -1510,7 +1688,7 @@
           family_name: name,
           phone,
           marital_status: fStatus.value,
-          need_type: `${fNeed.value} • تصنيف ${fTier.value}`,
+          need_type: tier === "أ" ? "تصنيف أ" : `${needVal} • تصنيف ${tier}`,
           health_status: fHealth.value,
           disease_notes: fDisease.value.trim() || null,
           has_expat: fExpat.value === "yes",
@@ -1526,6 +1704,7 @@
 
       showToast("تم حفظ سجل الأسرة", "ok");
       famForm.reset();
+      syncFamilyTierUI();
       famChildrenContainer.innerHTML = "";
       addChildRow();
       await loadAll();
@@ -1537,17 +1716,20 @@
         const boys = ch.filter(c=>c.gender==="ذكر").length, girls = ch.filter(c=>c.gender==="أنثى").length;
         const chHtml = ch.length ? `<small>بنين: ${boys} • بنات: ${girls}</small><br>` + ch.map(c => {
           const st = c.stage || (c.role_type === "طفل" ? "طفل" : "طالب");
-          const hideSchools = (st === "طفل" || st === "أخرى");
-          const edu = hideSchools ? escapeHtml(st) : `${escapeHtml(st)}${c.school ? " • "+escapeHtml(c.school) : ""}${c.grade ? " ("+escapeHtml(c.grade)+")" : ""}`;
+          let edu = escapeHtml(st);
+          if (st === "جامعي") edu = `جامعي • ${escapeHtml(c.university || "جامعة")}${c.grade ? " ("+escapeHtml(c.grade)+")" : ""}`;
+          else if (["ابتدائي","متوسط","ثانوي"].includes(st)) edu = `${escapeHtml(st)}${c.school ? " • "+escapeHtml(c.school) : ""}${c.grade ? " ("+escapeHtml(c.grade)+")" : ""}`;
           return `• ${escapeHtml(c.name)} (${escapeHtml(c.gender||"-")} • ${edu} • ${escapeHtml(c.health||"سليم")})`;
         }).join("<br>") : "-";
         const wives = [f.wife1_name && `الأولى: ${f.wife1_name}`, f.wife2_name && `الثانية: ${f.wife2_name}`].filter(Boolean).join(" | ");
         const expTxt = f.has_expat ? `نعم (${Number(f.expat_count||0)}) — ${escapeHtml(f.expat_country||"-")}` : "لا";
         const healthTxt = `${escapeHtml(f.health_status||"سليم")}${f.disease_notes ? " ("+escapeHtml(f.disease_notes)+")" : ""}`;
+        const tier = f.family_tier || "ب";
+        const needText = tier === "أ" ? "لا يوجد احتياج (تصنيف أ)" : (f.need_type || "-");
         return `<tr>
           <td><strong>${escapeHtml(f.family_name)}</strong> <small>(${escapeHtml(f.head_gender||"ذكر")})</small><br><small>${escapeHtml(f.phone)}</small></td>
           <td>${escapeHtml(f.marital_status||"-")}${wives ? `<br><small>${escapeHtml(wives)}</small>` : ""}</td>
-          <td><span class="tier-badge">تصنيف ${escapeHtml(f.family_tier||"ب")}</span><br><small>${escapeHtml(f.need_type||"-")}</small></td>
+          <td><span class="tier-badge">تصنيف ${escapeHtml(tier)}</span><br><small>${escapeHtml(needText)}</small></td>
           <td>${healthTxt}</td><td>${expTxt}</td><td>${chHtml}</td>
           <td>${["owner","secretary"].includes(role) ? `<button type="button" class="danger" data-fam-del="${escapeHtml(f.id)}">حذف</button>` : ""}</td>
         </tr>`;
@@ -1787,7 +1969,7 @@
       const st = repFamStatusFilter.value;
       const rows = families.filter(f => f.marital_status === st);
       repFamStatusSummary.textContent = `العدد الإجمالي (${st}): ${rows.length}`;
-      repFamStatus.innerHTML = rows.map(f=>`<tr><td>${escapeHtml(f.family_name)}</td><td>${escapeHtml(f.phone)}</td><td>${escapeHtml(f.marital_status)}</td><td>${escapeHtml(f.family_tier||"ب")}</td><td>${escapeHtml(f.need_type||"-")}</td><td>${(f.children||[]).length}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      repFamStatus.innerHTML = rows.map(f=>`<tr><td>${escapeHtml(f.family_name)}</td><td>${escapeHtml(f.phone)}</td><td>${escapeHtml(f.marital_status)}</td><td>${escapeHtml(f.family_tier||"ب")}</td><td>${escapeHtml((f.family_tier==="أ")?"لا يوجد احتياج":(f.need_type||"-"))}</td><td>${(f.children||[]).length}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
       return rows;
     }
 
@@ -1797,12 +1979,52 @@
       families.forEach(f => (f.children||[]).forEach(c => {
         const st = c.stage || (c.role_type === "طفل" ? "طفل" : "طالب");
         if (st === "طفل" || st === "أخرى") return;
-        if (!stage || st === stage) rows.push({
-          name:c.name, family:f.family_name, gender:c.gender||"-", stage:st,
-          schoolGrade:`${c.school||"-"}${c.grade?" - "+c.grade:""}`, health:c.health||"سليم"
-        });
+        if (!stage || st === stage) {
+          const place = st === "جامعي" ? (c.university || "جامعة") : (c.school || "-");
+          rows.push({
+            name:c.name, family:f.family_name, gender:c.gender||"-", stage:st,
+            schoolGrade:`${place}${c.grade?" - "+c.grade:""}`, health:c.health||"سليم"
+          });
+        }
       }));
       repStudents.innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.family)}</td><td>${escapeHtml(r.gender)}</td><td>${escapeHtml(r.stage)}</td><td>${escapeHtml(r.schoolGrade)}</td><td>${escapeHtml(r.health)}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepSchools() {
+      const tbody = document.getElementById("repSchools");
+      const sumEl = document.getElementById("repSchoolsSummary");
+      if (!tbody) return [];
+      const q = (document.getElementById("repSchoolQuery")?.value || "").trim().toLowerCase();
+
+      const countsBySchool = new Map();
+      families.forEach(f => (f.children || []).forEach(c => {
+        const scName = String(c?.school || "").trim();
+        if (!scName) return;
+        const st = c?.stage || "";
+        if (st === "طفل" || st === "أخرى" || st === "جامعي") return;
+        countsBySchool.set(scName, (countsBySchool.get(scName) || 0) + 1);
+      }));
+
+      const rows = schoolsList
+        .filter(sc => !q || (sc.name||"").toLowerCase().includes(q) || (sc.principal_name||"").toLowerCase().includes(q))
+        .map(sc => ({
+          name: sc.name,
+          stage: sc.stage || inferSchoolStage(sc.name),
+          principal: sc.principal_name || "غير محدد",
+          needs: sc.needs || "-",
+          studentsCount: countsBySchool.get(sc.name) || 0
+        }));
+
+      const totalStudents = rows.reduce((a, r) => a + r.studentsCount, 0);
+      if (sumEl) sumEl.textContent = `عدد المدارس: ${rows.length} • إجمالي الطلاب المسجلين في المدارس: ${totalStudents}`;
+      tbody.innerHTML = rows.map(r => `<tr>
+        <td><strong>${escapeHtml(r.name)}</strong></td>
+        <td>${escapeHtml(r.stage)}</td>
+        <td>${escapeHtml(r.principal)}</td>
+        <td>${escapeHtml(r.needs)}</td>
+        <td><strong>${r.studentsCount}</strong></td>
+      </tr>`).join("") || `<tr><td colspan="5">لا توجد بيانات</td></tr>`;
       return rows;
     }
 
@@ -1815,7 +2037,7 @@
 
     function renderReports() {
       renderRepMembers(); renderRepSubs(); renderRepProjects(); renderRepDonations();
-      renderRepContributors(); renderRepFamStatus(); renderRepStudents(); renderRepFamAll();
+      renderRepContributors(); renderRepFamStatus(); renderRepStudents(); renderRepSchools(); renderRepFamAll();
       renderFiscalYearReport();
     }
 
@@ -1826,15 +2048,16 @@
     }));
 
     runRepMembers.onclick = renderRepMembers; runRepSubs.onclick = renderRepSubs; runRepProjects.onclick = renderRepProjects; runRepDonations.onclick = renderRepDonations;
-    runRepContributors.onclick = renderRepContributors; runRepFamStatus.onclick = renderRepFamStatus; runRepStudents.onclick = renderRepStudents; runRepFamAll.onclick = renderRepFamAll;
+    runRepContributors.onclick = renderRepContributors; runRepFamStatus.onclick = renderRepFamStatus; runRepStudents.onclick = renderRepStudents; runRepSchools.onclick = renderRepSchools; runRepFamAll.onclick = renderRepFamAll;
 
     exportRepMembers.onclick = () => downloadCsv("report-members.csv", [["الدولة","المنطقة","الاسم","الجوال"], ...renderRepMembers().map(m=>[m.country,m.region,m.name,m.phone])]);
     exportRepSubs.onclick = () => downloadCsv("report-subscriptions.csv", [["العضو","الدولة","الأشهر المدفوعة","الأشهر المتبقية","جنيه","ريال"], ...renderRepSubs().map(r=>[r.name,r.country,r.paidNames,r.remNames,r.paidSdg,r.paidSar])]);
     exportRepProjects.onclick = () => downloadCsv("report-projects.csv", [["المشروع","الحالة","المتبرعون","جنيه","ريال","المدفوع جنيه","المدفوع ريال"], ...renderRepProjects().map(r=>[r.title,r.status,r.donors,r.totalSdg,r.total,r.paidSdg,r.paid])]);
     exportRepDonations.onclick = () => downloadCsv("report-donations.csv", [["التاريخ","المشروع","المتبرع","جنيه","ريال","الحالة"], ...renderRepDonations().map(r=>[r.date,r.project,r.donor,r.sdg,r.sar,r.status])]);
     exportRepContributors.onclick = () => downloadCsv("report-contributors.csv", [["الاسم","الصفة","اشتراكات جنيه","اشتراكات ريال","تبرعات جنيه","تبرعات ريال"], ...renderRepContributors().map(r=>[r.name,r.roleLabel,Math.round(r.subSar*getFactor()),r.subSar,Math.round(r.donSdg),r.donSar])]);
-    exportRepFamStatus.onclick = () => downloadCsv("report-families-status.csv", [["الأسرة","التواصل","الحالة","التصنيف","الاحتياج","عدد الأبناء"], ...renderRepFamStatus().map(f=>[f.family_name,f.phone,f.marital_status,f.family_tier||"ب",f.need_type,(f.children||[]).length])]);
-    exportRepStudents.onclick = () => downloadCsv("report-students.csv", [["الاسم","الأسرة","الجنس","المرحلة","المدرسة والصف","الصحة"], ...renderRepStudents().map(r=>[r.name,r.family,r.gender,r.stage,r.schoolGrade,r.health])]);
+    exportRepFamStatus.onclick = () => downloadCsv("report-families-status.csv", [["الأسرة","التواصل","الحالة","التصنيف","الاحتياج","عدد الأبناء"], ...renderRepFamStatus().map(f=>[f.family_name,f.phone,f.marital_status,f.family_tier||"ب",(f.family_tier==="أ")?"لا يوجد احتياج":(f.need_type||"-"),(f.children||[]).length])]);
+    exportRepStudents.onclick = () => downloadCsv("report-students.csv", [["الاسم","الأسرة","الجنس","المرحلة","المدرسة / الجامعة والصف","الصحة"], ...renderRepStudents().map(r=>[r.name,r.family,r.gender,r.stage,r.schoolGrade,r.health])]);
+    exportRepSchools.onclick = () => downloadCsv("report-schools.csv", [["المدرسة","المرحلة","المدير","الاحتياجات","عدد الطلاب"], ...renderRepSchools().map(r=>[r.name,r.stage,r.principal,r.needs,r.studentsCount])]);
     exportRepFamAll.onclick = () => downloadCsv("report-families-all.csv", [["#","الأسرة","التصنيف","عدد الأبناء","الحالة","الاغتراب"], ...renderRepFamAll().map((f,i)=>[i+1,f.family_name,f.family_tier||"ب",(f.children||[]).length,f.marital_status,f.has_expat?`نعم (${f.expat_count||0})`:"لا"])]);
 
     loginForm.addEventListener("submit", async (e) => {
@@ -1844,7 +2067,7 @@
     });
     logoutBtn.addEventListener("click", () => sb.auth.signOut());
 
-    sb.channel("aqd-admin-live").on("postgres_changes",{ event:"*",schema:"public" },()=>{ if(role) loadAll(); }).subscribe(st=>{ rtTag.textContent=st==="SUBSCRIBED"?"• تزامن فوري":""; });
+    sb.channel("aqd-admin-live").on("postgres_changes",{ event:"*",schema:"public" },()=>{ if(role) loadAll(); }).subscribe();
     sb.auth.onAuthStateChange(async (_ev, session) => {
       if (!session) { role = null; loginCard.classList.remove("hidden"); dash.classList.add("hidden"); logoutBtn.classList.add("hidden"); return; }
       const { data: prof, error } = await sb.from("profiles").select("role").eq("id", session.user.id).single();
@@ -1942,6 +2165,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      schoolsList = loadLocalSchools();
       renderSchoolsGrid();
       populateAdminYearSelect(document.getElementById("repSubYear"), 2023, 0);
       populateAdminYearSelect(document.getElementById("repFiscalYear"), 2023, 0);
