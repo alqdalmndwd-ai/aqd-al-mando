@@ -3,220 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صفحة الأعضاء — منظمة العقد المنضود الخيرية</title>
+  <title>منظمة العقد المنضود الخيرية — بوابة الأعضاء</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --primary: #0f766e;
-      --emerald: #0d6b4b;
-      --dark: #063d31;
-      --accent: #d97706;
-      --accent-soft: #fef3c7;
-      --mint-soft: #e6f4ef;
-      --bg: #f2f6f4;
-      --card: #ffffff;
-      --border: #d8e4df;
-      --muted: #52655f;
-      --text: #15221f;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(15, 118, 110, 0.08), transparent 42%),
-        radial-gradient(circle at 90% 10%, rgba(217, 119, 6, 0.08), transparent 38%),
-        var(--bg);
-      color: var(--text);
-    }
-    header {
-      background:
-        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.24), transparent 45%),
-        linear-gradient(135deg, var(--dark) 0%, var(--emerald) 55%, var(--primary) 100%);
-      color: #fff;
-      padding: 26px 20px 30px;
-      border-bottom: 4px solid var(--accent);
-      box-shadow: 0 8px 24px rgba(6, 61, 49, 0.16);
-    }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
-    .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
-    .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .header-logo {
-      width: 68px;
-      height: 54px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .welcome-line { font-size: 0.9rem; color: #fde68a; font-weight: 800; margin-bottom: 2px; }
-    .aya-header {
-      margin-top: 6px;
-      font-size: 0.9rem;
-      color: #ecfdf5;
-      background: rgba(0, 0, 0, 0.16);
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-    }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25); }
-    .nav-link {
-      color: #fff;
-      text-decoration: none;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-    .nav-link:hover { background: rgba(255, 255, 255, 0.26); }
-    .hero-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 18px; }
-    .box { background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 14px; padding: 15px 16px; }
-    button, select { border-radius: 9px; padding: 8px 14px; font-family: inherit; transition: transform 0.15s ease, filter 0.2s ease; }
-    button { background: linear-gradient(135deg, #f59e0b, var(--accent)); color: #fff; border: 0; font-weight: 700; cursor: pointer; }
-    button:hover { transform: translateY(-1px); filter: brightness(1.04); }
-    select { border: 1px solid var(--border); background: #fff; color: var(--text); font-weight: 600; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 18px 0; box-shadow: 0 6px 20px rgba(6, 61, 49, 0.05); }
-    .card h2 { margin-top: 0; color: var(--dark); display: flex; align-items: center; gap: 8px; }
-    .card h2::before { content: ""; width: 6px; height: 22px; border-radius: 999px; background: linear-gradient(180deg, var(--accent), var(--primary)); display: inline-block; }
-
-    /* خلفيات الأخبار الأربعة */
-    .news-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
-    .news-card {
-      border-radius: 16px;
-      padding: 18px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-      position: relative;
-      overflow: hidden;
-    }
-    .news-card.cat-nutrition {
-      background:
-        radial-gradient(circle at 92% 15%, rgba(22, 163, 74, 0.18), transparent 45%),
-        linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
-      border-color: #86efac;
-    }
-    .news-card.cat-joy {
-      background:
-        radial-gradient(circle at 92% 15%, rgba(245, 158, 11, 0.24), transparent 45%),
-        linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border-color: #fcd34d;
-    }
-    .news-card.cat-social {
-      background:
-        radial-gradient(circle at 92% 15%, rgba(14, 165, 233, 0.2), transparent 45%),
-        linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-      border-color: #7dd3fc;
-    }
-    .news-card.cat-sports {
-      background:
-        radial-gradient(circle at 92% 15%, rgba(234, 88, 12, 0.2), transparent 45%),
-        linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
-      border-color: #fdba74;
-    }
-    .news-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .news-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.85);
-      color: var(--dark);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-    }
-    .news-date { font-size: 0.78rem; color: #475569; font-weight: 600; }
-    .news-title { margin: 0 0 8px; font-size: 1.08rem; color: #0f172a; }
-    .news-body { margin: 0; font-size: 0.92rem; line-height: 1.65; color: #1e293b; white-space: pre-line; }
-
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    .months-table { min-width: 1080px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 10px 6px; text-align: center; vertical-align: middle; }
-    th { background: linear-gradient(180deg, #edf5f2, #e3efe9); color: var(--dark); font-weight: 700; }
-    tbody tr:nth-child(even) { background: #fafdfb; }
-    .sub-line { display: block; font-size: 0.76rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-    .ok { color: #0f766e; font-weight: 700; }
-    .def { color: #c2410c; font-weight: 700; }
-    .region-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); }
-    .region-box { border: 1px solid var(--border); border-radius: 14px; padding: 15px; background: linear-gradient(180deg, #ffffff, #f7fbf9); }
-    .region-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; color: var(--dark); }
-    .region-meta { font-size: 0.88rem; color: #334640; margin: 5px 0; display: flex; justify-content: space-between; }
-    .bar { height: 9px; background: #e3ece8; border-radius: 999px; overflow: hidden; margin-top: 10px; }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--emerald), #14b8a6); border-radius: 999px; }
-    .notice { background: var(--accent-soft); border: 1px solid #f59e0b; color: #78350f; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.88rem; display: none; }
-    .kpi-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
-    .kpi-box { border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 14px; padding: 16px 14px; background: #fafdfb; text-align: center; }
-    .kpi-box:nth-child(2) { border-top-color: var(--accent); background: #fffcf5; }
-    .kpi-box:nth-child(3) { border-top-color: #0d9488; }
-    .kpi-box:nth-child(4) { border-top-color: #0284c7; }
-    .kpi-box:nth-child(5) { border-top-color: #7c3aed; }
-    .kpi-box:nth-child(6) { border-top-color: #b45309; background: #fffcf5; }
-    .kpi-box span { display: block; font-size: 0.84rem; color: var(--muted); font-weight: 600; }
-    .kpi-box b { display: block; font-size: 1.55rem; color: var(--dark); margin-top: 6px; }
-    .proj-card { margin: 0; border: 1px solid var(--border); border-radius: 14px; padding: 16px; background: #fff; }
-    .proj-card.active { border-color: #10b981; background: linear-gradient(180deg, #ffffff, #f3fbf7); }
-    .proj-card.active .bar > i { background: linear-gradient(90deg, var(--accent), #f59e0b); }
-    .proj-badge { display: inline-block; font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; font-weight: 700; background: var(--mint-soft); color: var(--emerald); }
-    .proj-badge.muted { background: #eef2f1; color: var(--muted); }
+    :root { --primary:#0f5c4c; --dark:#093b31; --accent:#b8862d; --bg:#f3f6f5; --card:#fff; --border:#dce4e1; --muted:#5c6b66; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:#182220; line-height:1.6; }
+    header { background:linear-gradient(135deg,var(--dark),var(--primary)); color:#fff; padding:22px 20px; border-bottom:4px solid var(--accent); }
+    .wrap { max-width:1280px; margin:0 auto; padding:0 16px; }
+    .welcome-line { text-align:center; font-size:1rem; color:#fde68a; font-weight:700; margin-bottom:6px; }
+    .header-verse { text-align:center; font-size:1.2rem; font-weight:700; color:#fff; margin:0 0 6px; }
+    .header-verse-sub { text-align:center; font-size:.86rem; color:rgba(255,255,255,0.85); margin:0 0 8px; }
+    .hero-bar { display:grid; gap:12px; grid-template-columns:minmax(320px, 2.5fr) minmax(210px, 0.8fr); margin-top:14px; align-items:stretch; }
+    @media (max-width:820px) { .hero-bar { grid-template-columns:1fr; } }
+    .box { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:14px; }
+    .hero-projects-track { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); margin-top:8px; }
+    .hero-proj-card { background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.24); border-radius:10px; padding:11px 12px; }
+    .hero-proj-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .hero-proj-title { font-size:.9rem; font-weight:700; color:#fff; }
+    .hero-proj-meta { font-size:.79rem; color:rgba(255,255,255,0.92); margin-top:5px; line-height:1.45; }
+    .hero-bar-progress { height:7px; background:rgba(255,255,255,0.2); border-radius:999px; overflow:hidden; margin-top:7px; }
+    .hero-bar-progress > i { display:block; height:100%; background:#f5c451; }
+    button, select { border-radius:8px; padding:7px 12px; font-family:inherit; }
+    button { background:var(--accent); color:#fff; border:0; font-weight:700; cursor:pointer; }
+    select { border:1px solid var(--border); background:#fff; color:#182220; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin:16px 0; box-shadow:0 6px 18px rgba(15, 92, 76, 0.04); }
+    .table-wrap { overflow-x:visible; width:100%; }
+    table { width:100%; border-collapse:collapse; font-size:0.78rem; }
+    .months-table { width:100%; min-width:0; table-layout:fixed; }
+    th,td { border-bottom:1px solid var(--border); padding:7px 2px; text-align:center; vertical-align:middle; word-break:break-word; }
+    th { background:#f5f8f7; color:var(--dark); font-weight:700; font-size:0.72rem; line-height:1.25; }
+    .col-compact { width:6.2%; font-size:0.68rem; padding-left:1px; padding-right:1px; }
+    .col-month { width:5.4%; }
+    .sub-line { display:block; font-size:0.64rem; color:var(--muted); line-height:1.2; margin-top:2px; }
+    .ok { color:#0f5c4c; font-weight:700; }
+    .def { color:#b42318; font-weight:700; }
+    .region-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+    .region-box { border:1px solid var(--border); border-radius:10px; padding:14px; background:#fafcfb; }
+    .region-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:700; color:var(--dark); }
+    .region-meta { font-size:0.88rem; color:#33413d; margin:4px 0; display:flex; justify-content:space-between; }
+    .bar { height:8px; background:#e5ece9; border-radius:999px; overflow:hidden; margin-top:8px; }
+    .bar > i { display:block; height:100%; background:var(--primary); }
+    .notice { background:#fff8eb; border:1px solid #f0cf8b; color:#7a4b00; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:.88rem; display:none; }
+    .kpi-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); }
+    .kpi-box { border:1px solid var(--border); border-radius:10px; padding:14px; background:#fafcfb; text-align:center; }
+    .kpi-box span { display:block; font-size:.84rem; color:var(--muted); }
+    .kpi-box b { display:block; font-size:1.45rem; color:var(--dark); margin-top:6px; }
+    .proj-badge { display:inline-block; font-size:.74rem; padding:2px 8px; border-radius:999px; font-weight:700; background:#e6f4ef; color:#0f5c4c; white-space:nowrap; }
+    .proj-badge.muted { background:#eef2f1; color:#5c6b66; }
+    .news-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); }
+    .news-card { border:1px solid var(--border); border-radius:12px; padding:15px; background:#fafcfb; display:flex; flex-direction:column; gap:8px; }
+    .news-card.cat-nutrition { background:#f0fdf4; border-color:#bbf7d0; }
+    .news-card.cat-joy { background:#fffbeb; border-color:#fde68a; }
+    .news-card.cat-social { background:#f0f9ff; border-color:#bae6fd; }
+    .news-card.cat-sports { background:#fff7ed; border-color:#fed7aa; }
+    .news-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .news-tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:700; background:#e6f4ef; color:#0f5c4c; }
+    .news-card.cat-nutrition .news-tag { background:#dcfce7; color:#166534; }
+    .news-card.cat-joy .news-tag { background:#fef3c7; color:#92400e; }
+    .news-card.cat-social .news-tag { background:#e0f2fe; color:#075985; }
+    .news-card.cat-sports .news-tag { background:#ffedd5; color:#9a3412; }
+    .news-title { margin:0; font-size:1.02rem; color:var(--dark); }
+    .news-body { margin:0; font-size:.92rem; color:#2b3834; white-space:pre-line; }
+    .news-date { font-size:.8rem; color:var(--muted); }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="header-top">
-        <div class="brand-row">
-          <div class="header-logo" aria-hidden="true">
-            <svg viewBox="0 0 96 64" width="54" height="36" fill="none">
-              <circle cx="48" cy="32" r="28" fill="rgba(255,255,255,0.12)" stroke="#fde68a" stroke-width="2"/>
-              <path d="M22 36l13-11 13 7 10-6" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M74 36l-13-11-13 7-10-6" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M38 39l10 7 10-6 7 5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div>
-            <div class="welcome-line">مرحباً بكم في منظمة العقد المنضود الخيرية</div>
-            <h1 style="margin:0;font-size:1.85rem;">صفحة الأعضاء — العقد المنضود</h1>
-            <div style="opacity:.92;margin-top:4px;">الاشتراك الشهري: 25 ريال (أو ما يعادله بالجنيه) • تبدأ من عام 2023</div>
-            <div class="aya-header">قال تعالى: <strong>﴿وَاعْتَصِمُوا بِحَبْلِ اللَّهِ جَمِيعًا وَلَا تَفَرَّقُوا﴾</strong> (آل عمران: 103)</div>
-          </div>
-        </div>
-        <div class="header-actions">
-          <a class="nav-link" href="./admin.html">لوحة الإدارة</a>
-          <div class="live-badge">
-            <span class="live-dot"></span>
-            <span id="liveTag">جاري الاتصال...</span>
-          </div>
-        </div>
-      </div>
-      <div class="hero-grid">
+      <div class="welcome-line">مرحباً بكم في البوابة الإلكترونية لمنظمة العقد المنضود الخيرية</div>
+      <p class="header-verse">﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾</p>
+      <p class="header-verse-sub">سورة المائدة — الآية (2)</p>
+      <div style="text-align:center;opacity:.92;margin-top:4px;">الاشتراك الشهري: 25 ريال (أو ما يعادله بالجنيه)</div>
+
+      <div class="hero-bar">
         <div class="box">
-          <div style="font-size:.85rem;opacity:.88;">حساب بنكك</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;">
-            <strong id="bankAcc" style="font-size:1.35rem;letter-spacing:.5px;">9800000</strong>
+          <div style="font-size:.9rem;font-weight:700;color:#fde68a;">المشاريع القائمة وسريانها (بالريال والجنيه)</div>
+          <div id="activeProjectsBar" class="hero-projects-track">
+            <div class="hero-proj-card">جاري التحميل...</div>
+          </div>
+        </div>
+        <div class="box" style="display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:.82rem;opacity:.9;">حساب بنكك</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+            <strong id="bankAcc" style="font-size:1.1rem;">9800000</strong>
             <button type="button" id="copyBank">نسخ</button>
           </div>
-        </div>
-        <div class="box">
-          <div style="font-size:.85rem;opacity:.88;">نظام المتابعة والشفافية</div>
-          <div style="font-size:1rem;font-weight:700;margin-top:8px;color:#fde68a;">عرض مباشر للأخبار والاشتراكات والمناطق والمشاريع</div>
         </div>
       </div>
     </div>
@@ -224,21 +96,16 @@
 
   <main class="wrap">
     <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;">أخبار المنظمة (الأمانة العامة)</h2>
-        <select id="newsFilter">
-          <option value="الكل">كل الأخبار</option>
-          <option value="تغذية">تغذية</option>
-          <option value="فرح">فرح</option>
-          <option value="اجتماعية">اجتماعية</option>
-          <option value="رياضية">رياضية</option>
-        </select>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;">أخبار مدينة العقدة المغاربة</h2>
+        <span style="font-size:.85rem;color:var(--muted);">تُحدّث تلقائياً فور النشر</span>
       </div>
+      <div id="newsNotice" class="notice"></div>
       <div id="newsGrid" class="news-grid"></div>
     </section>
 
     <section class="card">
-      <h2>إحصائيات الأسر والطلاب</h2>
+      <h2 style="margin-top:0;">إحصائيات الأسر والطلاب</h2>
       <div id="famNotice" class="notice"></div>
       <div class="kpi-grid">
         <div class="kpi-box"><span>عدد الأسر</span><b id="statFamilies">0</b></div>
@@ -251,12 +118,12 @@
     </section>
 
     <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <h2 style="margin:0;">قائمة الأعضاء والاشتراكات الشهرية (1 – 12)</h2>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <label for="yearFilter" style="font-weight:700;color:var(--dark);">السنة:</label>
+          <label for="yearFilter" style="font-weight:700;">السنة:</label>
           <select id="yearFilter"></select>
-          <div id="summaryBar" style="font-size:.92rem;font-weight:700;color:var(--emerald);background:var(--mint-soft);padding:6px 12px;border-radius:9px;"></div>
+          <div id="summaryBar" style="font-size:.92rem;font-weight:700;color:var(--dark);"></div>
         </div>
       </div>
       <div id="subsNotice" class="notice"></div>
@@ -264,12 +131,12 @@
         <table class="months-table">
           <thead>
             <tr>
-              <th>مجموع الأعضاء</th>
-              <th>عدد المساهمين</th>
-              <th>ش1</th><th>ش2</th><th>ش3</th><th>ش4</th><th>ش5</th><th>ش6</th>
-              <th>ش7</th><th>ش8</th><th>ش9</th><th>ش10</th><th>ش11</th><th>ش12</th>
-              <th>نسبة السداد الإجمالية</th>
-              <th>نسبة العجز الإجمالية</th>
+              <th class="col-compact">الأعضاء</th>
+              <th class="col-compact">المساهمون</th>
+              <th class="col-month">ش1</th><th class="col-month">ش2</th><th class="col-month">ش3</th><th class="col-month">ش4</th><th class="col-month">ش5</th><th class="col-month">ش6</th>
+              <th class="col-month">ش7</th><th class="col-month">ش8</th><th class="col-month">ش9</th><th class="col-month">ش10</th><th class="col-month">ش11</th><th class="col-month">ش12</th>
+              <th class="col-compact">السداد</th>
+              <th class="col-compact">العجز</th>
             </tr>
           </thead>
           <tbody id="membersSummaryBody"></tbody>
@@ -278,13 +145,8 @@
     </section>
 
     <section class="card">
-      <h2>عدد الأعضاء حسب الدول والمناطق ونسبة دفع الاشتراكات</h2>
+      <h2 style="margin-top:0;">عدد الأعضاء حسب الدول والمناطق ونسبة دفع الاشتراكات</h2>
       <div id="regionsGrid" class="region-grid"></div>
-    </section>
-
-    <section class="card">
-      <h2>المشاريع القائمة وسريانها (بالريال والجنيه)</h2>
-      <div id="projectsList" class="hero-grid"></div>
     </section>
   </main>
 
@@ -296,38 +158,10 @@
     const DEFAULT_FACTOR = 600;
     const MONTHS_COUNT = 12;
     const START_YEAR = 2023;
-    let cachedNews = [];
 
     const escapeHtml = (v) => String(v ?? "")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-
-    function getNewsTheme(cat) {
-      if (cat === "تغذية") return { cls: "cat-nutrition", icon: "🥗", label: "تغذية" };
-      if (cat === "فرح") return { cls: "cat-joy", icon: "🎉", label: "فرح" };
-      if (cat === "رياضية") return { cls: "cat-sports", icon: "⚽", label: "رياضية" };
-      return { cls: "cat-social", icon: "🤝", label: "اجتماعية" };
-    }
-
-    function renderNewsCards() {
-      const filterVal = document.getElementById("newsFilter")?.value || "الكل";
-      const rows = filterVal === "الكل"
-        ? cachedNews
-        : cachedNews.filter(n => n.category === filterVal);
-
-      document.getElementById("newsGrid").innerHTML = rows.map(n => {
-        const theme = getNewsTheme(n.category);
-        const dt = String(n.created_at || "").slice(0, 10);
-        return `<article class="news-card ${theme.cls}">
-          <div class="news-top">
-            <span class="news-badge">${theme.icon} ${escapeHtml(theme.label)}</span>
-            <span class="news-date">${escapeHtml(dt)}</span>
-          </div>
-          <h3 class="news-title">${escapeHtml(n.title)}</h3>
-          <p class="news-body">${escapeHtml(n.body)}</p>
-        </article>`;
-      }).join("") || `<p style="color:var(--muted);margin:0;">لا توجد أخبار منشورة حالياً.</p>`;
-    }
 
     const yearSelect = document.getElementById("yearFilter");
 
@@ -389,7 +223,49 @@
       return stats;
     }
 
-    async function loadMembersPage() {
+    function getNewsCatClass(cat) {
+      if (cat === "تغذية") return "cat-nutrition";
+      if (cat === "فرح") return "cat-joy";
+      if (cat === "رياضية") return "cat-sports";
+      return "cat-social";
+    }
+
+    function getNewsBadgeLabel(cat) {
+      const c = String(cat || "").trim();
+      if (!c || c === "اجتماعية") return "خبر";
+      return c;
+    }
+
+    function renderNewsCards(rows, errorObj) {
+      const grid = document.getElementById("newsGrid");
+      const notice = document.getElementById("newsNotice");
+      if (errorObj) {
+        notice.style.display = "block";
+        notice.textContent = "تعذر تحميل أخبار مدينة العقدة المغاربة حالياً.";
+        grid.innerHTML = "";
+        return;
+      }
+      notice.style.display = "none";
+      if (!rows.length) {
+        grid.innerHTML = `<p style="color:var(--muted);margin:0;">لا توجد أخبار منشورة حالياً.</p>`;
+        return;
+      }
+      grid.innerHTML = rows.map(n => {
+        const catClass = getNewsCatClass(n.category);
+        const badgeLabel = getNewsBadgeLabel(n.category);
+        const dt = String(n.created_at || "").slice(0, 10) || "";
+        return `<article class="news-card ${catClass}">
+          <div class="news-top">
+            <span class="news-tag">${escapeHtml(badgeLabel)}</span>
+            <span class="news-date">${escapeHtml(dt)}</span>
+          </div>
+          <h3 class="news-title">${escapeHtml(n.title || "")}</h3>
+          <p class="news-body">${escapeHtml(n.body || "")}</p>
+        </article>`;
+      }).join("");
+    }
+
+    async function loadPublicPortal() {
       populateYearSelect(yearSelect, START_YEAR, 0);
       const selectedYear = yearSelect.value;
       const [settingsRes, statsRes, projectsRes, donationsRes, subsRes, familiesRes, newsRes] = await Promise.all([
@@ -404,8 +280,7 @@
         sb.from("news").select("*").order("created_at", { ascending: false })
       ]);
 
-      cachedNews = Array.isArray(newsRes.data) ? newsRes.data : [];
-      renderNewsCards();
+      renderNewsCards(newsRes.data || [], newsRes.error);
 
       const factor = Number(settingsRes.data?.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
       document.getElementById("bankAcc").textContent = settingsRes.data?.bank_account || "9800000";
@@ -494,10 +369,10 @@
         const count = totalMembers > 0 ? Math.min(totalMembers, Number(rawCount || 0)) : 0;
         const paidPct = totalMembers > 0 ? Math.min(100, Math.round((count / denom) * 100)) : 0;
         const defPct = Math.max(0, 100 - paidPct);
-        return `<td>
+        return `<td class="col-month">
           <strong>${count}</strong>
-          <span class="sub-line ok">سداد ${paidPct}%</span>
-          <span class="sub-line def">عجز ${defPct}%</span>
+          <span class="sub-line ok">${paidPct}%</span>
+          <span class="sub-line def">${defPct}%</span>
         </td>`;
       }).join("");
 
@@ -510,11 +385,11 @@
         `سنة ${selectedYear} • مجموع الأعضاء: ${totalMembers} • عدد المساهمين: ${contributorsCount}`;
 
       document.getElementById("membersSummaryBody").innerHTML = `<tr>
-        <td><strong>${totalMembers}</strong></td>
-        <td><strong class="ok">${contributorsCount}</strong></td>
+        <td class="col-compact"><strong>${totalMembers}</strong></td>
+        <td class="col-compact"><strong class="ok">${contributorsCount}</strong></td>
         ${monthCellsHtml}
-        <td><strong class="ok">${overallPaidPct}%</strong></td>
-        <td><strong class="def">${overallDefPct}%</strong></td>
+        <td class="col-compact"><strong class="ok">${overallPaidPct}%</strong></td>
+        <td class="col-compact"><strong class="def">${overallDefPct}%</strong></td>
       </tr>`;
 
       document.getElementById("regionsGrid").innerHTML = stats.map(row => {
@@ -546,46 +421,48 @@
         donatedByProj[d.project_id] = (donatedByProj[d.project_id] || 0) + Number(d.amount_sar || 0);
       });
 
-      const sortedProjects = [...(projectsRes.data || [])].sort((a, b) => {
+      const allProjects = projectsRes.data || [];
+      const sortedProjects = [...allProjects].sort((a, b) => {
         const aActive = (a.status || "نشط") === "نشط" ? 0 : 1;
         const bActive = (b.status || "نشط") === "نشط" ? 0 : 1;
         return aActive - bActive;
       });
 
-      document.getElementById("projectsList").innerHTML = sortedProjects.map(p => {
-        const status = p.status || "نشط";
-        const isActive = status === "نشط";
-        const target = Number(p.target_sar || 0);
-        const donated = Number(donatedByProj[p.id] || 0);
-        const rem = Math.max(0, target - donated);
-        const pct = target > 0 ? Math.min(100, Math.round((donated / target) * 100)) : 0;
-        return `<div class="proj-card ${isActive ? "active" : ""}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="color:var(--dark);font-size:1rem;">${escapeHtml(p.title)}</strong>
-            <span class="proj-badge ${isActive ? "" : "muted"}">${escapeHtml(status)}</span>
-          </div>
-          <div style="color:var(--muted);font-size:.88rem;margin-top:8px;">الإجمالي: ${target.toLocaleString("ar-SA")} ر.س (${Math.round(target*factor).toLocaleString("ar-SA")} ج.م)</div>
-          <div style="font-size:.88rem;margin-top:3px;">المتبرع به: <strong class="ok">${donated.toLocaleString("ar-SA")} ر.س (${Math.round(donated*factor).toLocaleString("ar-SA")} ج.م)</strong></div>
-          <div style="font-size:.88rem;margin-top:3px;">المتبقي: <strong class="def">${rem.toLocaleString("ar-SA")} ر.س (${Math.round(rem*factor).toLocaleString("ar-SA")} ج.م)</strong></div>
-          <div class="bar"><i style="width:${pct}%"></i></div>
-        </div>`;
-      }).join("") || `<p>لا توجد مشاريع قائمة</p>`;
+      document.getElementById("activeProjectsBar").innerHTML = sortedProjects.length
+        ? sortedProjects.map(p => {
+            const status = p.status || "نشط";
+            const isActive = status === "نشط";
+            const target = Number(p.target_sar || 0);
+            const donated = Number(donatedByProj[p.id] || 0);
+            const rem = Math.max(0, target - donated);
+            const pct = target > 0 ? Math.min(100, Math.round((donated / target) * 100)) : 0;
+            return `<div class="hero-proj-card">
+              <div class="hero-proj-top">
+                <span class="hero-proj-title">${escapeHtml(p.title)}</span>
+                <span class="proj-badge ${isActive ? "" : "muted"}">${escapeHtml(status)}</span>
+              </div>
+              <div class="hero-proj-meta">
+                الإجمالي: ${target.toLocaleString("ar-SA")} ر.س (${Math.round(target*factor).toLocaleString("ar-SA")} ج.م)<br>
+                المتبرع به: ${donated.toLocaleString("ar-SA")} ر.س (${Math.round(donated*factor).toLocaleString("ar-SA")} ج.م)<br>
+                المتبقي: ${rem.toLocaleString("ar-SA")} ر.س (${Math.round(rem*factor).toLocaleString("ar-SA")} ج.م) • <strong>${pct}%</strong>
+              </div>
+              <div class="hero-bar-progress"><i style="width:${pct}%"></i></div>
+            </div>`;
+          }).join("")
+        : `<div class="hero-proj-card">لا توجد مشاريع قائمة حالياً</div>`;
     }
 
-    yearSelect.addEventListener("change", loadMembersPage);
-    document.getElementById("newsFilter")?.addEventListener("change", renderNewsCards);
+    yearSelect.addEventListener("change", loadPublicPortal);
 
-    sb.channel("aqd-members-page-live")
-      .on("postgres_changes", { event: "*", schema: "public", table: "donations" }, () => loadMembersPage())
-      .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => loadMembersPage())
-      .on("postgres_changes", { event: "*", schema: "public", table: "families" }, () => loadMembersPage())
-      .on("postgres_changes", { event: "*", schema: "public", table: "subscriptions" }, () => loadMembersPage())
-      .on("postgres_changes", { event: "*", schema: "public", table: "news" }, () => loadMembersPage())
-      .subscribe(st => {
-        document.getElementById("liveTag").textContent = st === "SUBSCRIBED" ? "تحديث تلقائي نشط" : st;
-      });
+    sb.channel("aqd-members-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "donations" }, () => loadPublicPortal())
+      .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => loadPublicPortal())
+      .on("postgres_changes", { event: "*", schema: "public", table: "families" }, () => loadPublicPortal())
+      .on("postgres_changes", { event: "*", schema: "public", table: "subscriptions" }, () => loadPublicPortal())
+      .on("postgres_changes", { event: "*", schema: "public", table: "news" }, () => loadPublicPortal())
+      .subscribe();
 
-    loadMembersPage();
+    loadPublicPortal();
   </script>
 </body>
 </html>
