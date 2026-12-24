@@ -18,7 +18,7 @@
       --danger: #b91c1c;
       --success: #15803d;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
@@ -37,152 +37,68 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .brand-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.14);
-      display: grid;
-      place-items: center;
+      width: 48px; height: 48px; border-radius: 12px;
+      background: rgba(255,255,255,0.14); display: grid; place-items: center;
       border: 1px solid rgba(255,255,255,0.28);
     }
     header h1 { margin: 0; font-size: 1.2rem; }
     header p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.92; }
     .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
+      border: 0; border-radius: 10px; padding: 9px 14px; font-size: 0.92rem;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #475569; color: #fff; }
     .btn-ghost {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
+      background: rgba(255,255,255,0.14); color: #fff;
       border: 1px solid rgba(255,255,255,0.3);
     }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .container {
-      max-width: 1120px;
-      margin: 28px auto;
-      padding: 0 16px 48px;
-    }
+    .container { max-width: 1120px; margin: 28px auto; padding: 0 16px 48px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 8px 24px rgba(15, 107, 71, 0.06);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; box-shadow: 0 8px 24px rgba(15, 107, 71, 0.06); margin-bottom: 16px;
     }
-    .login-card {
-      max-width: 440px;
-      margin: 24px auto;
-      text-align: center;
-    }
+    .login-card { max-width: 440px; margin: 24px auto; text-align: center; }
     .verse {
-      background: #eef6f2;
-      border: 1px solid #cce3d8;
-      color: var(--primary-dark);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      margin: 12px 0 20px;
+      background: #eef6f2; border: 1px solid #cce3d8; color: var(--primary-dark);
+      padding: 10px 14px; border-radius: 12px; font-size: 0.95rem; margin: 12px 0 20px;
     }
-    .field {
-      text-align: right;
-      margin-bottom: 14px;
-    }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
+    .field { text-align: right; margin-bottom: 14px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      background: #fff;
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; font-family: inherit; background: #fff;
     }
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(15, 107, 71, 0.25);
-      border-color: var(--primary);
+      outline: 2px solid rgba(15, 107, 71, 0.25); border-color: var(--primary);
     }
-    .msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      display: none;
-    }
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
     .msg.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .msg.ok { display: block; background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .tab {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .stat-label { font-size: 0.85rem; color: var(--muted); }
     .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-      text-align: right;
-    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: right; vertical-align: top; }
     th { background: #f4f8f6; font-weight: 700; }
+    .news-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .cat-nutrition { background: #dcfce7; color: #166534; }
+    .cat-joy { background: #fef3c7; color: #92400e; }
+    .cat-social { background: #e0f2fe; color: #075985; }
+    .cat-sports { background: #ffedd5; color: #9a3412; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
+    .modal-box { background: #fff; border-radius: 14px; padding: 20px; width: min(680px, 95vw); max-height: 90vh; overflow: auto; }
     .hidden { display: none !important; }
     .panel { display: none; }
     .panel.active { display: block; }
@@ -253,51 +169,101 @@
           <div id="statPayments" class="stat-value">0</div>
         </div>
         <div class="card">
-          <div class="stat-label">عدد القرارات</div>
-          <div id="statDecisions" class="stat-value">0</div>
+          <div class="stat-label">عدد الأخبار</div>
+          <div id="statNews" class="stat-value">0</div>
         </div>
       </div>
 
       <div class="tabs">
-        <button class="tab active" data-tab="membersPanel" type="button">الأعضاء</button>
+        <button class="tab active" data-tab="newsPanel" type="button">الأخبار</button>
+        <button class="tab" data-tab="membersPanel" type="button">الأعضاء</button>
         <button class="tab" data-tab="paymentsPanel" type="button">الاشتراكات</button>
         <button class="tab" data-tab="decisionsPanel" type="button">القرارات</button>
       </div>
 
-      <div id="membersPanel" class="card panel active">
-        <table>
-          <thead>
-            <tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th></tr>
-          </thead>
-          <tbody id="membersTbody"></tbody>
-        </table>
+      <div id="newsPanel" class="card panel active">
+        <h3 style="margin-top:0;">إدارة أخبار الأمانة العامة</h3>
+        <form id="newsForm" class="grid" style="grid-template-columns:1fr;">
+          <div class="grid">
+            <input id="newsTitle" placeholder="عنوان الخبر" required />
+            <select id="newsCategory" required>
+              <option value="تغذية">خلفية تغذية</option>
+              <option value="فرح">خلفية فرح</option>
+              <option value="اجتماعية" selected>خلفية اجتماعية</option>
+              <option value="رياضية">خلفية رياضية</option>
+            </select>
+          </div>
+          <textarea id="newsBody" rows="3" placeholder="اكتب نص الخبر هنا..." required></textarea>
+          <div><button class="btn btn-primary" type="submit">نشر الخبر</button></div>
+        </form>
+        <div id="newsMsg" class="msg"></div>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr><th>التاريخ</th><th>النوع</th><th>العنوان</th><th>النص</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody id="newsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="membersPanel" class="card panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th></tr></thead>
+            <tbody id="membersTbody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="paymentsPanel" class="card panel">
-        <table>
-          <thead>
-            <tr><th>العضو</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr>
-          </thead>
-          <tbody id="paymentsTbody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العضو</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+            <tbody id="paymentsTbody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div id="decisionsPanel" class="card panel">
-        <table>
-          <thead>
-            <tr><th>العنوان</th><th>التاريخ</th><th>الحالة</th></tr>
-          </thead>
-          <tbody id="decisionsTbody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>العنوان</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+            <tbody id="decisionsTbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
+  <div id="editNewsModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تعديل / تحديث الخبر</h3>
+      <form id="editNewsForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="enId" />
+        <div class="grid">
+          <input id="enTitle" required placeholder="عنوان الخبر" />
+          <select id="enCategory" required>
+            <option value="تغذية">خلفية تغذية</option>
+            <option value="فرح">خلفية فرح</option>
+            <option value="اجتماعية">خلفية اجتماعية</option>
+            <option value="رياضية">خلفية رياضية</option>
+          </select>
+        </div>
+        <textarea id="enBody" rows="4" required placeholder="نص الخبر"></textarea>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" type="submit">تحديث الخبر</button>
+          <button id="closeEditNewsBtn" class="btn btn-danger" type="button">إغلاق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // استبدل القيمتين التاليتين ببيانات مشروعك من Supabase -> Project Settings -> API
-    const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+    const SUPABASE_URL = "https://vxedzkdjwbyhoyopivmp.supabase.co";
     const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
     const ALLOWED_ROLES = ["owner", "president", "secretary", "finance"];
+    const NEWS_MANAGERS = ["owner", "secretary"];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -306,24 +272,31 @@
     const loginForm = document.getElementById("loginForm");
     const loginMsg = document.getElementById("loginMsg");
     const logoutBtn = document.getElementById("logoutBtn");
+    const newsMsg = document.getElementById("newsMsg");
+    const editNewsModal = document.getElementById("editNewsModal");
 
-    function showMsg(text, type) {
-      loginMsg.textContent = text;
-      loginMsg.className = "msg " + type;
+    let currentRole = null;
+    let newsCache = [];
+
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = "msg " + type;
     }
 
     function escapeHtml(val) {
       return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getCatMeta(cat) {
+      if (cat === "تغذية") return { cls: "cat-nutrition", label: "تغذية" };
+      if (cat === "فرح") return { cls: "cat-joy", label: "فرح" };
+      if (cat === "رياضية") return { cls: "cat-sports", label: "رياضية" };
+      return { cls: "cat-social", label: "اجتماعية" };
     }
 
     function downloadCsv(filename, rows) {
-      const csv = rows
-        .map((r) => r.map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","))
-        .join("\n");
+      const csv = rows.map((r) => r.map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -340,19 +313,47 @@
       });
     });
 
+    function renderNews() {
+      const canManage = NEWS_MANAGERS.includes(currentRole);
+      document.getElementById("statNews").textContent = newsCache.length;
+      document.getElementById("newsTbody").innerHTML = newsCache.map((n) => {
+        const meta = getCatMeta(n.category);
+        const dt = String(n.created_at || "").slice(0, 10) || "-";
+        const actions = canManage
+          ? `<button class="btn btn-secondary" type="button" data-edit-news="${escapeHtml(n.id)}">تعديل / تحديث</button>
+             <button class="btn btn-danger" type="button" data-del-news="${escapeHtml(n.id)}">حذف</button>`
+          : "-";
+        return `<tr>
+          <td>${escapeHtml(dt)}</td>
+          <td><span class="news-tag ${meta.cls}">${escapeHtml(meta.label)}</span></td>
+          <td><strong>${escapeHtml(n.title)}</strong></td>
+          <td>${escapeHtml(n.body)}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">${actions}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="5">لا توجد أخبار بعد.</td></tr>`;
+    }
+
+    async function loadNews() {
+      const { data, error } = await sb.from("news").select("*").order("created_at", { ascending: false });
+      if (error) {
+        showMsg(newsMsg, "تعذر جلب الأخبار: " + error.message, "error");
+        return;
+      }
+      newsCache = data || [];
+      renderNews();
+    }
+
     async function loadDashboard(user) {
       const { data: profile, error } = await sb
-        .from("profiles")
-        .select("role, full_name")
-        .eq("id", user.id)
-        .maybeSingle();
+        .from("profiles").select("role, full_name").eq("id", user.id).maybeSingle();
 
       if (error || !profile || !ALLOWED_ROLES.includes(profile.role)) {
         await sb.auth.signOut();
-        showMsg("هذا الحساب غير مخوّل لدخول لوحة الإدارة.", "error");
+        showMsg(loginMsg, "هذا الحساب غير مخوّل لدخول لوحة الإدارة.", "error");
         return;
       }
 
+      currentRole = profile.role;
       loginSection.classList.add("hidden");
       dashboardSection.classList.remove("hidden");
       logoutBtn.classList.remove("hidden");
@@ -371,18 +372,17 @@
 
       document.getElementById("statMembers").textContent = members.length;
       document.getElementById("statPayments").textContent = payments.length;
-      document.getElementById("statDecisions").textContent = decisions.length;
 
       document.getElementById("membersTbody").innerHTML = members
-        .map((m) => "<tr><td>" + escapeHtml(m.full_name) + "</td><td>" + escapeHtml(m.email) + "</td><td>" + escapeHtml(m.role) + "</td><td>" + escapeHtml(m.status) + "</td></tr>")
+        .map((m) => `<tr><td>${escapeHtml(m.full_name)}</td><td>${escapeHtml(m.email)}</td><td>${escapeHtml(m.role)}</td><td>${escapeHtml(m.status)}</td></tr>`)
         .join("");
 
       document.getElementById("paymentsTbody").innerHTML = payments
-        .map((p) => "<tr><td>" + escapeHtml(p.member_name) + "</td><td>" + escapeHtml(p.amount) + "</td><td>" + escapeHtml(p.paid_at) + "</td><td>" + escapeHtml(p.status) + "</td></tr>")
+        .map((p) => `<tr><td>${escapeHtml(p.member_name)}</td><td>${escapeHtml(p.amount)}</td><td>${escapeHtml(p.paid_at)}</td><td>${escapeHtml(p.status)}</td></tr>`)
         .join("");
 
       document.getElementById("decisionsTbody").innerHTML = decisions
-        .map((d) => "<tr><td>" + escapeHtml(d.title) + "</td><td>" + escapeHtml(d.decided_at) + "</td><td>" + escapeHtml(d.status) + "</td></tr>")
+        .map((d) => `<tr><td>${escapeHtml(d.title)}</td><td>${escapeHtml(d.decided_at)}</td><td>${escapeHtml(d.status)}</td></tr>`)
         .join("");
 
       document.getElementById("exportMembersCsvBtn").onclick = () => {
@@ -391,36 +391,84 @@
           ...members.map((m) => [m.full_name, m.email, m.role, m.status]),
         ]);
       };
+
+      await loadNews();
     }
+
+    document.getElementById("newsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!NEWS_MANAGERS.includes(currentRole)) {
+        return showMsg(newsMsg, "النشر والتعديل والحذف متاح للأمانة العامة أو المالك فقط.", "error");
+      }
+      const { data: authData } = await sb.auth.getUser();
+      const { error } = await sb.from("news").insert({
+        title: document.getElementById("newsTitle").value.trim(),
+        category: document.getElementById("newsCategory").value,
+        body: document.getElementById("newsBody").value.trim(),
+        created_by: authData?.user?.id || null,
+      });
+      if (error) return showMsg(newsMsg, "خطأ أثناء النشر: " + error.message, "error");
+      showMsg(newsMsg, "تم نشر الخبر بنجاح.", "ok");
+      e.target.reset();
+      await loadNews();
+    });
+
+    document.getElementById("newsTbody").addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-edit-news]");
+      if (editBtn) {
+        const item = newsCache.find((x) => String(x.id) === editBtn.dataset.editNews);
+        if (!item) return;
+        document.getElementById("enId").value = item.id;
+        document.getElementById("enTitle").value = item.title || "";
+        document.getElementById("enCategory").value = item.category || "اجتماعية";
+        document.getElementById("enBody").value = item.body || "";
+        editNewsModal.classList.remove("hidden");
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-news]");
+      if (delBtn && confirm("حذف هذا الخبر؟")) {
+        const { error } = await sb.from("news").delete().eq("id", delBtn.dataset.delNews);
+        if (error) return showMsg(newsMsg, "تعذر الحذف: " + error.message, "error");
+        showMsg(newsMsg, "تم حذف الخبر.", "ok");
+        await loadNews();
+      }
+    });
+
+    document.getElementById("closeEditNewsBtn").addEventListener("click", () => editNewsModal.classList.add("hidden"));
+    document.getElementById("editNewsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("enId").value;
+      const { error } = await sb.from("news").update({
+        title: document.getElementById("enTitle").value.trim(),
+        category: document.getElementById("enCategory").value,
+        body: document.getElementById("enBody").value.trim(),
+      }).eq("id", id);
+      if (error) return showMsg(newsMsg, "تعذر التحديث: " + error.message, "error");
+      editNewsModal.classList.add("hidden");
+      showMsg(newsMsg, "تم تحديث الخبر بنجاح.", "ok");
+      await loadNews();
+    });
 
     document.getElementById("csvMembersInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const lines = (await file.text())
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      showMsg("تمت قراءة " + lines.length + " سطر من ملف CSV.", "ok");
+      const lines = (await file.text()).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      showMsg(loginMsg, "تمت قراءة " + lines.length + " سطر من ملف CSV.", "ok");
     });
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
-      if (!email || !password) {
-        showMsg("يرجى إدخال البريد الإلكتروني وكلمة المرور.", "error");
-        return;
-      }
+      if (!email || !password) return showMsg(loginMsg, "يرجى إدخال البريد الإلكتروني وكلمة المرور.", "error");
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        showMsg("فشل تسجيل الدخول: " + error.message, "error");
-        return;
-      }
+      if (error) return showMsg(loginMsg, "فشل تسجيل الدخول: " + error.message, "error");
       await loadDashboard(data.user);
     });
 
     logoutBtn.addEventListener("click", async () => {
       await sb.auth.signOut();
+      currentRole = null;
       dashboardSection.classList.add("hidden");
       loginSection.classList.remove("hidden");
       logoutBtn.classList.add("hidden");
@@ -428,11 +476,9 @@
 
     (async () => {
       const { data } = await sb.auth.getSession();
-      if (data?.session?.user) {
-        await loadDashboard(data.session.user);
-      }
+      if (data?.session?.user) await loadDashboard(data.session.user);
     })();
   </script>
 </body>
 </html>
-```[cite: 9]
+```[cite: 8, 9]
