@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة منظمة العقد المنضود الخيرية</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --primary:#0f5c4c; --dark:#093b31; --accent:#b8862d; --bg:#f4f6f5; --border:#dce4e1; --danger:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:#1a2422; }
+    header { background:var(--dark); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center; }
+    .wrap { max-width:1360px; margin:18px auto; padding:0 16px; }
+    .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
+    .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
+    .stat { border:1px solid var(--border); border-radius:10px; padding:12px; background:#fafcfb; }
+    .stat b { font-size:1.1rem; color:var(--dark); display:block; margin-top:4px; }
+    input,select,textarea { width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:inherit; }
+    button { background:var(--primary); color:#fff; border:0; border-radius:8px; padding:7px 12px; font-weight:600; cursor:pointer; }
+    button.warn { background:var(--accent); }
+    button.danger { background:var(--danger); }
+    button.secondary { background:#5c6b66; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .tab.active, .rep-tab.active { background:var(--accent); }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:.87rem; }
+    th,td { border-bottom:1px solid var(--border); padding:8px; text-align:right; vertical-align:top; overflow-wrap:anywhere; }
+    th { background:#f3f7f5; }
+    .notif { background:#fff8eb; border:1px solid #f0cf8b; color:#7a4b00; border-radius:10px; padding:12px 14px; margin-bottom:12px; font-weight:700; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+    .toast { border-radius:10px; padding:10px 14px; margin-bottom:12px; font-weight:600; border:1px solid transparent; }
+    .toast.err { background:#fef3f2; border-color:#fecdca; color:#b42318; }
+    .toast.ok { background:#ecfdf3; border-color:#abefc6; color:#067647; }
+    .badge-paid { display:inline-block; background:#e6f4ef; color:#0f5c4c; border:1px solid #b6dfd2; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; }
+    .badge-unpaid { display:inline-block; background:#f7f7f7; color:#666; border:1px solid #ddd; padding:2px 8px; border-radius:999px; font-size:.78rem; }
+    .donors-list { margin-top:6px; font-size:.8rem; color:#33413d; background:#f7faf9; border-radius:6px; padding:6px 8px; border:1px solid #e2ebe8; }
+    .months-box { display:flex; flex-wrap:wrap; gap:6px; }
+    .month-chip { display:inline-flex; align-items:center; gap:4px; padding:5px 9px; border:1px solid var(--border); border-radius:8px; background:#fafcfb; font-size:.83rem; cursor:pointer; }
+    .month-chip input { width:auto; margin:0; }
+    .child-row { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); align-items:center; border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:8px; background:#fafcfb; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:99; }
+    .modal-box { background:#fff; border-radius:12px; padding:18px; width:min(760px,95vw); max-height:90vh; overflow:auto; }
+    .pending-item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; background:#fafcfb; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .hidden { display:none!important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>لوحة الإدارة — العقد المنضود</strong>
+      <span id="roleTag" style="margin-right:8px;opacity:.88;"></span>
+      <span id="rtTag" style="margin-right:8px;font-size:.8rem;opacity:.75;"></span>
+    </div>
+    <button type="button" id="logoutBtn" class="hidden">خروج</button>
+  </header>
+
+  <div class="wrap">
+    <div id="toastBox" class="toast hidden"></div>
+
+    <section id="loginCard" class="card" style="max-width:400px;margin:40px auto;">
+      <h3>تسجيل الدخول</h3>
+      <form id="loginForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="email" id="email" required placeholder="البريد الإلكتروني" />
+        <input type="password" id="password" required placeholder="كلمة المرور" />
+        <button type="submit">دخول</button>
+      </form>
+    </section>
+
+    <main id="dash" class="hidden">
+      <div id="notifBar" class="notif hidden">
+        <span id="notifText"></span>
+        <span style="text-decoration:underline;font-size:.85rem;">اضغط لعرض المعلقات</span>
+      </div>
+
+      <section class="card grid">
+        <div class="stat"><span>إجمالي الرصيد العام (الصندوق)</span><b id="balGeneral">0</b></div>
+        <div class="stat"><span>إجمالي رصيد الاشتراكات</span><b id="balSubs">0</b></div>
+        <div class="stat"><span>إجمالي رصيد التبرعات</span><b id="balDonations">0</b></div>
+        <div class="stat"><span>سعر الصرف اليومي (جنيه / 1 ريال)</span><b id="rateShow">600</b></div>
+      </section>
+
+      <section class="card">
+        <form id="settingsForm" class="grid">
+          <div>
+            <label>سعر الصرف (كتابة يدوية مفتوحة — جنيه لكل 1 ريال)</label>
+            <input type="number" step="any" min="0.0001" id="rateInput" required />
+          </div>
+          <div>
+            <label>رقم بنكك</label>
+            <input id="bankInput" required />
+          </div>
+          <div style="display:flex;align-items:end;">
+            <button type="submit" data-role="owner,finance">حفظ السعر والحساب</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="tabs">
+        <button type="button" class="tab active" data-t="projects">المشاريع</button>
+        <button type="button" class="tab" data-t="members">الأعضاء والاشتراكات</button>
+        <button type="button" class="tab" data-t="donations">التبرعات</button>
+        <button type="button" class="tab" data-t="expenses">طلبات الصرف</button>
+        <button type="button" class="tab" data-t="families">سجلات الأسر</button>
+        <button type="button" class="tab" data-t="reports">التقارير</button>
+      </div>
+
+      <!-- المشاريع -->
+      <section id="t-projects" class="card panel">
+        <h3>إضافة مشروع (الأمانة العامة) — الإدخال بالجنيه أو الريال</h3>
+        <form id="projForm" class="grid">
+          <input id="pTitle" placeholder="اسم المشروع" required />
+          <input id="pType" placeholder="النوع" required />
+          <input type="number" step="any" id="pTargetSdg" placeholder="التكلفة بالجنيه (أساسي)" />
+          <input type="number" step="any" id="pTargetSar" placeholder="أو بالريال (تحويل تلقائي)" />
+          <select id="pStatus"><option value="نشط">نشط</option><option value="منفذ">منفذ</option><option value="مؤرشف">مؤرشف</option></select>
+          <button type="submit" data-role="owner,secretary">إضافة مشروع</button>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>المشروع والمتبرعون</th>
+                <th>الإجمالي (جنيه / ريال)</th>
+                <th>المدفوع (جنيه / ريال)</th>
+                <th>المتبقي (جنيه / ريال)</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="pBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- الأعضاء والاشتراكات -->
+      <section id="t-members" class="card panel hidden">
+        <h3>إضافة عضو (الأمانة العامة)</h3>
+        <form id="memForm" class="grid">
+          <input id="mName" placeholder="الاسم" required />
+          <input id="mCountry" placeholder="الدولة" required />
+          <input id="mRegion" placeholder="المنطقة" required />
+          <input id="mPhone" placeholder="رقم الجوال" required />
+          <button type="submit" data-role="owner,secretary">إضافة عضو</button>
+        </form>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:.88rem;font-weight:600;">استيراد أعضاء من Excel (CSV: name,country,region,phone):</label>
+          <input type="file" id="csvMembersInput" accept=".csv,text/csv" style="max-width:280px;" data-role="owner,secretary" />
+        </div>
+        <h4 style="margin-top:14px;">قائمة الأعضاء والاشتراكات</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>الاسم</th><th>الدولة</th><th>المنطقة</th><th>الجوال</th><th>الشهور المسددة والمبلغ</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody id="mBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- التبرعات -->
+      <section id="t-donations" class="card panel hidden">
+        <h3>إضافة تبرع (الأمانة العامة / المالية) — الإدخال بالجنيه أو الريال</h3>
+        <form id="donForm" class="grid">
+          <select id="dSourceType">
+            <option value="general">تبرع عام (يدوي)</option>
+            <option value="member">تبرع من عضو</option>
+          </select>
+          <select id="dMemberSelect" class="hidden"></select>
+          <input id="dName" placeholder="اسم المتبرع" required />
+          <select id="dProject"></select>
+          <input type="date" id="dDate" required />
+          <div>
+            <label style="font-size:.78rem;color:#5c6b66;">سعر الصرف للتاريخ المحدد</label>
+            <input type="number" step="any" min="0.0001" id="dRate" placeholder="سعر الصرف" required />
+          </div>
+          <input type="number" step="any" id="dAmountSdg" placeholder="المبلغ بالجنيه (أساسي)" />
+          <input type="number" step="any" id="dAmountSar" placeholder="أو بالريال (تحويل تلقائي)" />
+          <button type="submit" data-role="owner,secretary,finance">إضافة تبرع</button>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table>
+            <thead><tr><th>التاريخ</th><th>المشروع</th><th>المتبرع</th><th>المبلغ (جنيه / ريال)</th><th>سعر الصرف</th><th>الحالة</th><th>تأكيد / اعتماد</th></tr></thead>
+            <tbody id="dBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- الصرف -->
+      <section id="t-expenses" class="card panel hidden">
+        <h3>طلب صرف (الأمانة العامة → المالية → الرئيس → تنفيذ المالية)</h3>
+        <form id="expForm" class="grid">
+          <select id="expCat">
+            <option value="project">مشروع مضاف</option>
+            <option value="family">أسرة مسجلة</option>
+            <option value="admin_general">مصروفات عمومية وإدارية</option>
+          </select>
+          <select id="expProject"></select>
+          <select id="expFamily" class="hidden"></select>
+          <select id="expFund">
+            <option value="project">من رصيد المشروع</option>
+            <option value="subscriptions">من رصيد الاشتراكات</option>
+            <option value="general_fund">من الصندوق العام</option>
+          </select>
+          <input id="expDesc" placeholder="البيان" required />
+          <input type="date" id="expDate" required />
+          <div>
+            <label style="font-size:.78rem;color:#5c6b66;">سعر الصرف للتاريخ المحدد</label>
+            <input type="number" step="any" min="0.0001" id="expRate" placeholder="سعر الصرف" required />
+          </div>
+          <input type="number" step="any" id="expAmountSdg" placeholder="المبلغ بالجنيه (تحويل تلقائي)" />
+          <input type="number" step="any" id="expAmount" placeholder="المبلغ بالريال" />
+          <button type="submit" data-role="owner,secretary,finance">إرسال طلب الصرف</button>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;">
+          <table><thead><tr><th>التاريخ</th><th>الوجهة</th><th>البيان</th><th>المبلغ (جنيه / ريال)</th><th>المرحلة</th><th>إجراء</th></tr></thead><tbody id="expBody"></tbody></table>
+        </div>
+      </section>
+
+      <!-- سجلات الأسر -->
+      <section id="t-families" class="card panel hidden">
+        <h3>سجلات الأسر والأبناء</h3>
+        <form id="famForm" class="grid">
+          <input id="fName" placeholder="اسم الأسرة" required />
+          <input id="fPhone" placeholder="رقم التواصل" required />
+          <select id="fStatus">
+            <option value="متزوج">متزوج</option>
+            <option value="أرملة">أرملة</option>
+            <option value="مطلقة">مطلقة</option>
+            <option value="أيتام">أيتام</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+          <select id="fNeed">
+            <option value="دعم غذاء">احتياج الأسرة: دعم غذاء</option>
+            <option value="دعم علاج">احتياج الأسرة: دعم علاج</option>
+            <option value="دعم تعليم">احتياج الأسرة: دعم تعليم</option>
+            <option value="دعم كسوة">احتياج الأسرة: دعم كسوة</option>
+            <option value="أخرى">احتياج الأسرة: أخرى</option>
+          </select>
+          <select id="fHealth">
+            <option value="سليم">الحالة الصحية: سليم</option>
+            <option value="مريض">الحالة الصحية: مريض</option>
+          </select>
+          <input id="fDisease" placeholder="ذكر المرض (إن وجد)" />
+          <select id="fExpat">
+            <option value="no">يوجد مغترب؟ لا</option>
+            <option value="yes">يوجد مغترب؟ نعم</option>
+          </select>
+          <input type="number" min="0" id="fExpatCount" placeholder="عدد المغتربين" />
+          <input id="fExpatCountry" placeholder="دولة المغترب" />
+        </form>
+
+        <div style="margin-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong>الأبناء (طالب / طفل) والمرحلة الدراسية والصف والحالة الصحية</strong>
+            <button type="button" class="warn" id="addChildBtn">+ إضافة ابن / ابنة</button>
+          </div>
+          <div id="famChildrenContainer"></div>
+          <button type="button" data-role="owner,secretary" id="saveFamilyBtn">حفظ سجل الأسرة</button>
+        </div>
+
+        <h4 style="margin-top:18px;">قائمة الأسر المسجلة</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الأسرة والتواصل</th>
+                <th>الحالة الاجتماعية</th>
+                <th>احتياج الأسرة</th>
+                <th>الحالة الصحية</th>
+                <th>الاغتراب</th>
+                <th>الأبناء والمراحل الدراسية</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="famBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- التقارير -->
+      <section id="t-reports" class="card panel hidden">
+        <h3>التقارير (متاحة لجميع الإدارة)</h3>
+        <div class="tabs">
+          <button type="button" class="rep-tab active" data-r="members">تقرير الأعضاء</button>
+          <button type="button" class="rep-tab" data-r="subs">تقرير سداد الاشتراكات</button>
+          <button type="button" class="rep-tab" data-r="projects">تقرير المشاريع</button>
+          <button type="button" class="rep-tab" data-r="donations">تقرير التبرعات (جنيه / ريال)</button>
+          <button type="button" class="rep-tab" data-r="contributors">مشاركات الأعضاء وفاعلي الخير</button>
+          <button type="button" class="rep-tab" data-r="families_status">تقارير الأسر (أرملة/مطلقة/أيتام)</button>
+          <button type="button" class="rep-tab" data-r="students">تقارير الطلاب بالمراحل</button>
+          <button type="button" class="rep-tab" data-r="families_all">تقرير الأسر الشامل</button>
+          <button type="button" class="rep-tab" data-r="fiscal_year">السنة المالية</button>
+        </div>
+
+        <div id="rep-sec-members" class="rep-panel">
+          <div class="grid" style="margin-bottom:10px;">
+            <input id="repMemCountry" placeholder="بحث بالدولة" />
+            <input id="repMemName" placeholder="بحث باسم العضو" />
+            <button type="button" id="runRepMembers">تحديث</button>
+            <button type="button" class="warn" id="exportRepMembers">تصدير CSV</button>
+          </div>
+          <div id="repMemSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap"><table><thead><tr><th>الدولة</th><th>المنطقة</th><th>اسم العضو</th><th>رقم الجوال</th></tr></thead><tbody id="repMembers"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-subs" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <input id="repSubCountry" placeholder="بحث بالدولة" />
+            <input id="repSubMember" placeholder="بحث باسم العضو" />
+            <select id="repSubYear"></select>
+            <button type="button" id="runRepSubs">تحديث</button>
+            <button type="button" class="warn" id="exportRepSubs">تصدير CSV</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>العضو</th><th>الدولة</th><th>الأشهر المدفوعة</th><th>الأشهر المتبقية</th><th>المدفوع (جنيه)</th><th>المدفوع (ريال)</th></tr></thead><tbody id="repSubs"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-projects" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <input id="repProjName" placeholder="بحث باسم المشروع" />
+            <input type="date" id="repProjFrom" />
+            <input type="date" id="repProjTo" />
+            <button type="button" id="runRepProjects">تحديث</button>
+            <button type="button" class="warn" id="exportRepProjects">تصدير CSV</button>
+          </div>
+          <div id="repProjSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap"><table><thead><tr><th>المشروع</th><th>الحالة</th><th>المتبرعون</th><th>الإجمالي (جنيه / ريال)</th><th>المدفوع (جنيه / ريال)</th><th>العجز</th></tr></thead><tbody id="repProjects"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-donations" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <input id="repDonQuery" placeholder="بحث باسم المتبرع أو المشروع" />
+            <input type="date" id="repDonFrom" />
+            <input type="date" id="repDonTo" />
+            <button type="button" id="runRepDonations">تحديث</button>
+            <button type="button" class="warn" id="exportRepDonations">تصدير CSV</button>
+          </div>
+          <div id="repDonSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المشروع</th><th>المتبرع</th><th>القيمة بالجنيه</th><th>ما يساويها بالريال</th><th>الحالة</th></tr></thead><tbody id="repDonations"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-contributors" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <input id="repContribSearch" placeholder="بحث بالاسم (عضو أو فاعل خير)" />
+            <button type="button" id="runRepContributors">تحديث</button>
+            <button type="button" class="warn" id="exportRepContributors">تصدير CSV</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>إجمالي الاشتراكات (جنيه / ريال)</th><th>إجمالي التبرعات (جنيه / ريال)</th></tr></thead><tbody id="repContributors"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-families_status" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <select id="repFamStatusFilter">
+              <option value="أرملة">الأرامل</option>
+              <option value="مطلقة">المطلقات</option>
+              <option value="أيتام">الأيتام</option>
+              <option value="متزوج">متزوج</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+            <button type="button" id="runRepFamStatus">تحديث</button>
+            <button type="button" class="warn" id="exportRepFamStatus">تصدير CSV</button>
+          </div>
+          <div id="repFamStatusSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap"><table><thead><tr><th>اسم الأسرة</th><th>التواصل</th><th>الحالة</th><th>الاحتياج</th><th>الحالة الصحية</th><th>عدد الأبناء</th></tr></thead><tbody id="repFamStatus"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-students" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <select id="repStageFilter">
+              <option value="">كل المراحل</option>
+              <option value="ابتدائي">ابتدائي</option>
+              <option value="متوسط">متوسط</option>
+              <option value="ثانوي">ثانوي</option>
+              <option value="جامعي">جامعي</option>
+              <option value="خريج">خريج</option>
+            </select>
+            <button type="button" id="runRepStudents">تحديث</button>
+            <button type="button" class="warn" id="exportRepStudents">تصدير CSV</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الأسرة</th><th>النوع</th><th>الصفة</th><th>المرحلة والصف</th><th>الحالة الصحية</th></tr></thead><tbody id="repStudents"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-families_all" class="rep-panel hidden">
+          <div class="grid" style="margin-bottom:10px;">
+            <button type="button" id="runRepFamAll">تحديث</button>
+            <button type="button" class="warn" id="exportRepFamAll">تصدير CSV</button>
+          </div>
+          <div id="repFamAllSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>اسم الأسرة</th><th>عدد الأبناء</th><th>الحالة</th><th>الاحتياج</th><th>الاغتراب</th></tr></thead><tbody id="repFamAll"></tbody></table></div>
+        </div>
+
+        <div id="rep-sec-fiscal_year" class="rep-panel hidden">
+          <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label for="repFiscalYear" style="font-weight:700;">السنة المالية:</label>
+            <select id="repFiscalYear"></select>
+            <button type="button" id="btnPrintFiscal" class="ghost">طباعة السنة المالية</button>
+          </div>
+          <div id="repFiscalSummary" style="margin-bottom:10px;font-weight:600;color:#0f5c4c;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الجانب المالي</th>
+                  <th>العدد / السجلات</th>
+                  <th>الإجمالي (جنيه)</th>
+                  <th>الإجمالي (ريال)</th>
+                  <th>ملاحظات / تفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="repFiscalBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة تعديل تبرع -->
+  <div id="editDonModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تعديل بيانات التبرع</h3>
+      <form id="editDonForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="edId" />
+        <div class="grid">
+          <div><label>اسم المتبرع</label><input id="edName" required /></div>
+          <div><label>المشروع المتبرع له</label><select id="edProject"></select></div>
+          <div><label>التاريخ</label><input type="date" id="edDate" required /></div>
+          <div><label>سعر الصرف (جنيه / 1 ريال)</label><input type="number" step="any" min="0.0001" id="edRate" required /></div>
+        </div>
+        <div class="grid">
+          <div><label>المبلغ بالجنيه (أساسي)</label><input type="number" step="any" id="edAmountSdg" /></div>
+          <div><label>أو بالريال (تحويل تلقائي)</label><input type="number" step="any" id="edAmountSar" /></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit">حفظ التعديل</button>
+          <button type="button" class="danger" id="closeEditDonBtn">إغلاق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل عضو -->
+  <div id="editMemModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تعديل بيانات عضو</h3>
+      <form id="editMemForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="emId" />
+        <div class="grid">
+          <div><label>الاسم</label><input id="emName" required /></div>
+          <div><label>الدولة</label><input id="emCountry" required /></div>
+          <div><label>المنطقة</label><input id="emRegion" required /></div>
+          <div><label>الجوال</label><input id="emPhone" required /></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit">حفظ التعديل</button>
+          <button type="button" class="danger" id="closeEditMemBtn">إغلاق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل مشروع -->
+  <div id="editProjModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تعديل مشروع</h3>
+      <form id="editProjForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="epId" />
+        <div class="grid">
+          <div><label>اسم المشروع</label><input id="epTitle" required /></div>
+          <div><label>النوع</label><input id="epType" required /></div>
+        </div>
+        <div class="grid">
+          <div><label>التكلفة بالجنيه (أساسي)</label><input type="number" step="any" id="epTargetSdg" /></div>
+          <div><label>التكلفة بالريال (تحويل تلقائي)</label><input type="number" step="any" id="epTargetSar" /></div>
+          <div><label>الحالة</label><select id="epStatus"><option value="نشط">نشط</option><option value="منفذ">منفذ</option><option value="مؤرشف">مؤرشف</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit">حفظ التعديل</button>
+          <button type="button" class="danger" id="closeEditProjBtn">إغلاق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة المعلقات -->
+  <div id="pendingModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">المعلقات بانتظار الإجراء</h3>
+        <button type="button" class="danger" id="closePendingBtn">إغلاق</button>
+      </div>
+      <div id="pendingList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل اشتراك -->
+  <div id="subModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تسجيل اشتراك عضو</h3>
+      <form id="subModalForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="smMemberId" />
+        <div><label>اسم العضو</label><input id="smMemberName" readonly style="background:#f3f7f5;font-weight:700;" /></div>
+        <div class="grid">
+          <div><label>السنة</label><input type="number" id="smYear" value="2026" min="2023" max="2035" required /></div>
+          <div><label>تاريخ الدفع</label><input type="date" id="smDate" required /></div>
+          <div><label>قيمة الشهر (ريال)</label><input type="number" step="0.01" id="smDue" value="25" required /></div>
+        </div>
+        <div class="grid">
+          <div><label>المبلغ بالجنيه</label><input type="number" step="any" id="smPaidSdg" /></div>
+          <div><label>المبلغ بالريال</label><input type="number" step="any" id="smPaidSar" /></div>
+        </div>
+        <div>
+          <label>أشهر السنة المسددة</label>
+          <div id="smMonthsBox" class="months-box"></div>
+          <div id="smMonthsCount" style="margin-top:6px;font-size:.85rem;color:#0f5c4c;font-weight:600;">عدد الأشهر المحددة: 0</div>
+        </div>
+        <div style="display:flex;gap:8px;"><button type="submit">حفظ الاشتراك</button><button type="button" class="danger" id="closeSubBtn">إغلاق</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل اشتراك -->
+  <div id="editSubModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">تعديل اشتراك عضو</h3>
+      <form id="editSubForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="esSubId" /><input type="hidden" id="esMemberId" />
+        <div><label>اسم العضو</label><input id="esMemberName" readonly style="background:#f3f7f5;font-weight:700;" /></div>
+        <div class="grid">
+          <div><label>السنة</label><input type="number" id="esYear" min="2023" max="2035" required /></div>
+          <div><label>قيمة الشهر (ريال)</label><input type="number" step="0.01" id="esDue" required /></div>
+        </div>
+        <div class="grid">
+          <div><label>المبلغ بالجنيه</label><input type="number" step="any" id="esPaidSdg" /></div>
+          <div><label>المبلغ بالريال</label><input type="number" step="any" id="esPaidSar" required /></div>
+        </div>
+        <div style="display:flex;gap:8px;"><button type="submit">حفظ التعديل</button><button type="button" class="danger" id="closeEditSubBtn">إغلاق</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة تبرع للمشروع -->
+  <div id="projDonModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="projDonTitle" style="margin-top:0;">إضافة تبرع للمشروع</h3>
+      <form id="projDonForm" class="grid" style="grid-template-columns:1fr;">
+        <input type="hidden" id="pdProjId" />
+        <select id="pdSourceType"><option value="general">تبرع عام (اسم يدوي)</option><option value="member">تبرع من عضو</option></select>
+        <select id="pdMemberSelect" class="hidden"></select>
+        <input id="pdDonorName" placeholder="اسم المتبرع" required />
+        <div class="grid">
+          <div><label>التاريخ</label><input type="date" id="pdDate" required /></div>
+          <div><label>سعر الصرف للتاريخ المحدد</label><input type="number" step="any" min="0.0001" id="pdRate" required /></div>
+        </div>
+        <div class="grid">
+          <div><label>المبلغ بالجنيه (أساسي)</label><input type="number" step="any" id="pdAmountSdg" /></div>
+          <div><label>أو بالريال (تحويل تلقائي)</label><input type="number" step="any" id="pdAmountSar" /></div>
+        </div>
+        <div style="display:flex;gap:8px;"><button type="submit">حفظ التبرع تحت المشروع</button><button type="button" class="danger" id="closeProjDonBtn">إغلاق</button></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.supabase.createClient(
+      "https://vxedzkdjwbyhoyopivmp.supabase.co",
+      "sb_publishable_wDfRDE0YyBMwV7y5WI8SVA_LPzTrsHQ"
+    );
+    const DEFAULT_FACTOR = 600;
+    const MONTHS_COUNT = 12;
+    const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    const GRADE_OPTIONS = {
+      "ابتدائي": ["الصف الأول","الصف الثاني","الصف الثالث","الصف الرابع","الصف الخامس","الصف السادس"],
+      "متوسط": ["الأول متوسط","الثاني متوسط","الثالث متوسط"],
+      "ثانوي": ["الأول ثانوي","الثاني ثانوي","الثالث ثانوي"],
+      "جامعي": ["مستوى/سنة جامعية"],
+      "خريج": ["خريج"]
+    };
+
+    const escapeHtml = (v) => String(v ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+    let toastTimer = null;
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.className = `toast ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function getDonationSdg(d, fallbackFactor = getFactor()) {
+      const storedSdg = Number(d?.amount_sdg);
+      if (Number.isFinite(storedSdg) && storedSdg > 0) return Math.round(storedSdg);
+      const rate = Number(d?.rate_at_entry) > 0 ? Number(d.rate_at_entry) : fallbackFactor;
+      return Math.round(Number(d?.amount_sar || 0) * rate);
+    }
+
+    function resolveAmountPair(sdgVal, sarVal, rate) {
+      const r = Number(rate) > 0 ? Number(rate) : getFactor();
+      const hasSdg = sdgVal !== "" && sdgVal !== null && sdgVal !== undefined;
+      const sdgNum = Number(sdgVal);
+      if (hasSdg && Number.isFinite(sdgNum) && sdgNum > 0) {
+        const sdg = Math.round(sdgNum);
+        return { sdg, sar: sdg / r };
+      }
+      const hasSar = sarVal !== "" && sarVal !== null && sarVal !== undefined;
+      const sarNum = Number(sarVal);
+      if (hasSar && Number.isFinite(sarNum) && sarNum > 0) {
+        return { sdg: Math.round(sarNum * r), sar: sarNum };
+      }
+      return { sdg: 0, sar: 0 };
+    }
+
+    function resolveSarAmount(sdgVal, sarVal, rate) {
+      return resolveAmountPair(sdgVal, sarVal, rate).sar;
+    }
+
+    let role = null, settings = { exchange_rate: DEFAULT_FACTOR, bank_account: "9800000" };
+    let projects=[], members=[], donations=[], expenses=[], subscriptions=[], families=[];
+
+    function getFactor() {
+      const f = Number(settings.exchange_rate);
+      return Number.isFinite(f) && f > 0 ? f : DEFAULT_FACTOR;
+    }
+
+    function getRateForDate(dateStr) {
+      const today = new Date().toISOString().slice(0, 10);
+      const currentRate = getFactor();
+      if (!dateStr || dateStr === today) return currentRate;
+      const donMatch = donations.find(d => d.date === dateStr && Number(d.rate_at_entry) > 0);
+      if (donMatch) return Number(donMatch.rate_at_entry);
+      const expMatch = expenses.find(e => e.date === dateStr && Number(e.rate_at_entry) > 0);
+      if (expMatch) return Number(expMatch.rate_at_entry);
+      return currentRate;
+    }
+
+    function bindCurrencyPair(sdgEl, sarEl, rateGetter) {
+      sdgEl.addEventListener("input", () => {
+        const rate = rateGetter(), v = Number(sdgEl.value);
+        sarEl.value = Number.isFinite(v) && sdgEl.value !== "" ? (v / rate).toFixed(6) : "";
+      });
+      sarEl.addEventListener("input", () => {
+        const rate = rateGetter(), v = Number(sarEl.value);
+        sdgEl.value = Number.isFinite(v) && sarEl.value !== "" ? String(Math.round(v * rate)) : "";
+      });
+    }
+
+    function bindDateRateSync(dateEl, rateEl, sdgEl, sarEl) {
+      const sync = () => {
+        rateEl.value = getRateForDate(dateEl.value);
+        const rate = Number(rateEl.value) || getFactor();
+        if (sdgEl.value !== "") sarEl.value = (Number(sdgEl.value) / rate).toFixed(6);
+        else if (sarEl.value !== "") sdgEl.value = String(Math.round(Number(sarEl.value) * rate));
+      };
+      dateEl.addEventListener("change", sync);
+      rateEl.addEventListener("input", () => {
+        const rate = Number(rateEl.value);
+        if (!Number.isFinite(rate) || rate <= 0) return;
+        if (sdgEl.value !== "") sarEl.value = (Number(sdgEl.value) / rate).toFixed(6);
+        else if (sarEl.value !== "") sdgEl.value = String(Math.round(Number(sarEl.value) * rate));
+      });
+      return sync;
+    }
+
+    bindCurrencyPair(pTargetSdg, pTargetSar, getFactor);
+    bindCurrencyPair(epTargetSdg, epTargetSar, getFactor);
+    bindCurrencyPair(dAmountSdg, dAmountSar, () => Number(dRate.value) || getFactor());
+    bindCurrencyPair(pdAmountSdg, pdAmountSar, () => Number(pdRate.value) || getFactor());
+    bindCurrencyPair(edAmountSdg, edAmountSar, () => Number(edRate.value) || getFactor());
+    bindCurrencyPair(expAmountSdg, expAmount, () => Number(expRate.value) || getFactor());
+    bindCurrencyPair(smPaidSdg, smPaidSar, getFactor);
+    bindCurrencyPair(esPaidSdg, esPaidSar, getFactor);
+
+    const syncDonDateRate = bindDateRateSync(dDate, dRate, dAmountSdg, dAmountSar);
+    const syncProjDonDateRate = bindDateRateSync(pdDate, pdRate, pdAmountSdg, pdAmountSar);
+    const syncExpDateRate = bindDateRateSync(expDate, expRate, expAmountSdg, expAmount);
+
+    function syncExpenseTargetUI() {
+      const cat = expCat.value;
+      expProject.classList.toggle("hidden", cat !== "project");
+      expFamily.classList.toggle("hidden", cat !== "family");
+      if (cat === "family" && expFamily.selectedOptions[0]?.dataset?.name) {
+        expDesc.value = `صرف لأسرة: ${expFamily.selectedOptions[0].dataset.name}`;
+      }
+    }
+    expCat.addEventListener("change", syncExpenseTargetUI);
+    expFamily.addEventListener("change", () => {
+      const famName = expFamily.selectedOptions[0]?.dataset?.name;
+      if (famName) expDesc.value = `صرف لأسرة: ${famName}`;
+    });
+
+    smMonthsBox.innerHTML = MONTHS.map((m, i) =>
+      `<label class="month-chip"><input type="checkbox" class="sm-month" value="${i+1}" />${escapeHtml(m)}</label>`
+    ).join("");
+
+    function updateMonthsCountLabel() {
+      smMonthsCount.textContent = `عدد الأشهر المحددة: ${document.querySelectorAll(".sm-month:checked").length}`;
+    }
+    document.querySelectorAll(".sm-month").forEach(cb => cb.addEventListener("change", () => {
+      updateMonthsCountLabel();
+      const c = document.querySelectorAll(".sm-month:checked").length;
+      if (c > 0) {
+        const sar = c * Number(smDue.value || 25);
+        smPaidSar.value = sar.toFixed(2);
+        smPaidSdg.value = String(Math.round(sar * getFactor()));
+      }
+    }));
+
+    function switchTab(t) {
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.t === t));
+      document.querySelectorAll(".panel").forEach(x => x.classList.add("hidden"));
+      document.getElementById("t-" + t).classList.remove("hidden");
+    }
+
+    function applyRoleUI() {
+      document.querySelectorAll("[data-role]").forEach(el => {
+        el.disabled = !role || !el.dataset.role.split(",").includes(role);
+      });
+    }
+
+    function getPendingItems() {
+      const items = [], pMap = Object.fromEntries(projects.map(p => [p.id, p.title])), factor = getFactor();
+      donations.forEach(d => {
+        const sdg = getDonationSdg(d, factor);
+        const amt = `${sdg.toLocaleString("ar-SA")} ج.م (${Number(d.amount_sar||0)} ر.س)`;
+        const label = `${escapeHtml(d.donor_name)} — ${escapeHtml(pMap[d.project_id]||"تبرع عام")} — ${amt}`;
+        if (!d.finance_confirmed && ["owner","finance"].includes(role)) items.push({ type:"تأكيد تبرع (مالية)", text:label, tab:"donations", act:"confirm-don", id:d.id, btnLabel:"تأكيد المالية", cls:"warn" });
+        if (d.status === "pending_secretary" && ["owner","secretary"].includes(role)) items.push({ type:"اعتماد تبرع (الأمانة)", text:label, tab:"donations", act:"don-sec", id:d.id, btnLabel:"اعتماد الأمانة", cls:"" });
+        if (d.status === "pending_president" && ["owner","president"].includes(role)) items.push({ type:"اعتماد تبرع (الرئيس)", text:label, tab:"donations", act:"don-pres", id:d.id, btnLabel:"اعتماد الرئيس", cls:"" });
+      });
+      expenses.forEach(e => {
+        const rate = Number(e.rate_at_entry) > 0 ? Number(e.rate_at_entry) : factor;
+        const amt = `${Math.round(Number(e.amount_sar||0)*rate).toLocaleString("ar-SA")} ج.م (${Number(e.amount_sar||0)} ر.س)`;
+        const label = `${escapeHtml(e.description)} — ${amt}`;
+        if (e.status === "pending_finance" && ["owner","finance"].includes(role)) items.push({ type:"مراجعة صرف (مالية)", text:label, tab:"expenses", act:"exp-fin", id:e.id, btnLabel:"مراجعة المالية", cls:"" });
+        if (e.status === "pending_president" && ["owner","president"].includes(role)) items.push({ type:"اعتماد صرف (الرئيس)", text:label, tab:"expenses", act:"exp-pres", id:e.id, btnLabel:"اعتماد الرئيس", cls:"" });
+        if (e.status === "approved_for_payment" && ["owner","finance"].includes(role)) items.push({ type:"تنفيذ صرف (مالية)", text:label, tab:"expenses", act:"exp-pay", id:e.id, btnLabel:"تنفيذ الصرف", cls:"" });
+      });
+      return items;
+    }
+
+    function renderNotifications() {
+      const pending = getPendingItems();
+      if (!pending.length) { notifBar.classList.add("hidden"); return; }
+      notifText.textContent = `إشعارات معلقة بانتظار اعتمادك: ${pending.length} عنصر`;
+      notifBar.classList.remove("hidden");
+    }
+
+    function openPendingModal() {
+      const pending = getPendingItems();
+      pendingList.innerHTML = pending.map(i => `
+        <div class="pending-item">
+          <div><strong>${escapeHtml(i.type)}</strong><div style="font-size:.86rem;color:#33413d;margin-top:2px;">${i.text}</div></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="${i.cls}" data-pend-act="${i.act}" data-id="${escapeHtml(i.id)}">${escapeHtml(i.btnLabel)}</button>
+            <button type="button" class="secondary" data-open-tab="${i.tab}">فتح الصفحة</button>
+          </div>
+        </div>
+      `).join("") || `<p>لا توجد عناصر معلقة حالياً.</p>`;
+      pendingModal.classList.remove("hidden");
+    }
+    notifBar.addEventListener("click", openPendingModal);
+    closePendingBtn.addEventListener("click", () => pendingModal.classList.add("hidden"));
+
+    pendingList.addEventListener("click", async (e) => {
+      const openTab = e.target.closest("[data-open-tab]")?.dataset.openTab;
+      if (openTab) { switchTab(openTab); pendingModal.classList.add("hidden"); return; }
+      const btn = e.target.closest("[data-pend-act]");
+      if (!btn) return;
+      const { pendAct, id } = btn.dataset;
+      if (pendAct === "confirm-don") await runMutation(() => sb.from("donations").update({ finance_confirmed:true }).eq("id", id), "تم تأكيد التبرع مالياً");
+      if (pendAct === "don-sec") await runMutation(() => sb.from("donations").update({ status:"pending_president", approved:false }).eq("id", id), "تم اعتماد الأمانة");
+      if (pendAct === "don-pres") await runMutation(() => sb.from("donations").update({ status:"approved", approved:true }).eq("id", id), "تم اعتماد الرئيس");
+      if (pendAct === "exp-fin") await runMutation(() => sb.from("expenses").update({ finance_checked:true, status:"pending_president" }).eq("id", id), "تمت مراجعة المالية");
+      if (pendAct === "exp-pres") await runMutation(() => sb.from("expenses").update({ status:"approved_for_payment" }).eq("id", id), "تم اعتماد الصرف");
+      if (pendAct === "exp-pay") await runMutation(() => sb.from("expenses").update({ status:"paid", paid_at:new Date().toISOString() }).eq("id", id), "تم تنفيذ الصرف");
+    });
+
+    async function runMutation(fn, successMsg) {
+      const { error } = await fn();
+      if (error) {
+        alert("خطأ في الحفظ: " + error.message);
+        showToast("تعذر تنفيذ العملية: " + error.message, "err");
+        return false;
+      }
+      if (successMsg) showToast(successMsg, "ok");
+      await loadAll();
+      return true;
+    }
+
+    async function loadAll() {
+      const [s, p, m, d, e, sub, f] = await Promise.all([
+        sb.from("app_settings").select("*").eq("id", 1).single(),
+        sb.from("projects").select("*").order("created_at", { ascending:false }),
+        sb.from("members").select("*").order("created_at", { ascending:false }),
+        sb.from("donations").select("*").order("date", { ascending:false }),
+        sb.from("expenses").select("*").order("date", { ascending:false }),
+        sb.from("subscriptions").select("*").order("period_date", { ascending:false }),
+        sb.from("families").select("*").order("created_at", { ascending:false })
+      ]);
+      const firstErr = [s,p,m,d,e,sub,f].find(r => r.error)?.error;
+      if (firstErr) showToast("تحذير أثناء تحميل بعض البيانات: " + firstErr.message, "err");
+      settings = s.data || settings;
+      projects = p.data || []; members = m.data || [];
+      donations = d.data || []; expenses = e.data || []; subscriptions = sub.data || [];
+      families = Array.isArray(f.data) ? f.data : [];
+      render();
+      if (!pendingModal.classList.contains("hidden")) openPendingModal();
+    }
+
+    function getMemberSubSummary(memberId, year = "2026") {
+      const mSubs = subscriptions.filter(s => s.member_id === memberId && String(s.period_date || "").startsWith(String(year)));
+      const paidSar = mSubs.reduce((a, b) => a + Number(b.paid_sar || 0), 0);
+      const fee = Number(mSubs[0]?.due_sar || 25) || 25;
+      return { count: mSubs.length, monthsCount: Math.min(MONTHS_COUNT, Math.max(0, Math.floor(paidSar / fee))), paidSar };
+    }
+
+    function render() {
+      const factor = getFactor();
+      rateShow.textContent = factor;
+      rateInput.value = factor;
+      bankInput.value = settings.bank_account || "9800000";
+
+      if (!dRate.value) syncDonDateRate();
+      if (!pdRate.value) syncProjDonDateRate();
+      if (!expRate.value) syncExpDateRate();
+
+      const appDonDons = donations.filter(x => x.status === "approved");
+      const appDon = appDonDons.reduce((a,b)=>a+Number(b.amount_sar||0),0);
+      const appDonSdg = appDonDons.reduce((a,b)=>a+getDonationSdg(b, factor),0);
+      const subPaid = subscriptions.reduce((a,b)=>a+Number(b.paid_sar||0),0);
+      const paidExp = expenses.filter(x => x.status === "paid").reduce((a,b)=>a+Number(b.amount_sar||0),0);
+      const generalBal = (appDon + subPaid) - paidExp;
+      const generalBalSdg = (appDonSdg + Math.round(subPaid * factor)) - Math.round(paidExp * factor);
+
+      balGeneral.textContent = `${generalBalSdg.toLocaleString("ar-SA")} ج.م (${generalBal.toLocaleString("ar-SA")} ر.س)`;
+      balSubs.textContent = `${Math.round(subPaid*factor).toLocaleString("ar-SA")} ج.م (${subPaid.toLocaleString("ar-SA")} ر.س)`;
+      balDonations.textContent = `${appDonSdg.toLocaleString("ar-SA")} ج.م (${appDon.toLocaleString("ar-SA")} ر.س)`;
+
+      const pMap = Object.fromEntries(projects.map(p=>[p.id,p.title]));
+      const fMap = Object.fromEntries(families.map(f=>[f.id,f.family_name]));
+      const pOpts = '<option value="">-- بدون مشروع (تبرع عام) --</option>' + projects.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.title)}</option>`).join("");
+      dProject.innerHTML = pOpts;
+      expProject.innerHTML = pOpts;
+      expFamily.innerHTML = '<option value="">-- اختر الأسرة المسجلة --</option>' + families.map(f=>`<option value="${escapeHtml(f.id)}" data-name="${escapeHtml(f.family_name)}">${escapeHtml(f.family_name)} (${escapeHtml(f.need_type||"دعم")})</option>`).join("");
+      syncExpenseTargetUI();
+
+      const mOpts = '<option value="">-- اختر العضو --</option>' + members.map(x=>`<option value="${escapeHtml(x.id)}" data-name="${escapeHtml(x.name)}">${escapeHtml(x.name)} (${escapeHtml(x.country)})</option>`).join("");
+      dMemberSelect.innerHTML = mOpts;
+      pdMemberSelect.innerHTML = mOpts;
+
+      const donByP = {}, donSdgByP = {}, donorRowsByP = {};
+      donations.filter(x=>x.status==="approved").forEach(x=>{
+        if (!x.project_id) return;
+        const amt = Number(x.amount_sar||0);
+        const sdg = getDonationSdg(x, factor);
+        donByP[x.project_id] = (donByP[x.project_id]||0) + amt;
+        donSdgByP[x.project_id] = (donSdgByP[x.project_id]||0) + sdg;
+        (donorRowsByP[x.project_id] ||= []).push(`• ${escapeHtml(x.donor_name)}: ${sdg.toLocaleString("ar-SA")} ج.م (${amt.toLocaleString("ar-SA")} ر.س)`);
+      });
+
+      pBody.innerHTML = projects.map(x=>{
+        const t = Number(x.target_sar||0), paid = Number(donByP[x.id]||0), rem = Math.max(0, t-paid);
+        const paidSdg = Number(donSdgByP[x.id] ?? Math.round(paid * factor));
+        const isActive = (x.status || "نشط") === "نشط";
+        const canEdit = ["owner","secretary"].includes(role);
+        const canDonate = ["owner","secretary","finance"].includes(role);
+        const donorsList = donorRowsByP[x.id] || [];
+        const donorsHtml = donorsList.length ? `<div class="donors-list"><strong>المتبرعون:</strong><br>${donorsList.join("<br>")}</div>` : "";
+        return `<tr>
+          <td><strong>${escapeHtml(x.title)}</strong> <small>(${escapeHtml(x.status || "نشط")})</small>${donorsHtml}</td>
+          <td>${Math.round(t*factor).toLocaleString("ar-SA")} ج.م<br><small>${t.toLocaleString("ar-SA")} ر.س</small></td>
+          <td>${paidSdg.toLocaleString("ar-SA")} ج.م<br><small>${paid.toLocaleString("ar-SA")} ر.س</small></td>
+          <td>${Math.round(rem*factor).toLocaleString("ar-SA")} ج.م<br><small>${rem.toLocaleString("ar-SA")} ر.س</small></td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${isActive && canDonate ? `<button type="button" class="warn" data-act="proj-don" data-id="${escapeHtml(x.id)}">إضافة تبرع</button>` : ""}
+            ${canEdit ? `<button type="button" data-act="proj-edit" data-id="${escapeHtml(x.id)}">تعديل</button><button type="button" class="danger" data-act="proj-del" data-id="${escapeHtml(x.id)}">حذف</button>` : ""}
+          </td>
+        </tr>`;
+      }).join("");
+
+      const currentYear = String(new Date().getFullYear());
+      mBody.innerHTML = members.map(m=>{
+        const canEdit = ["owner","secretary"].includes(role), canSub = ["owner","finance","secretary"].includes(role);
+        const latestSub = subscriptions.find(s => s.member_id === m.id && String(s.period_date || "").startsWith(currentYear)) || subscriptions.find(s => s.member_id === m.id) || null;
+        const sum = getMemberSubSummary(m.id, currentYear);
+        const subCell = sum.paidSar > 0 ? `<span class="badge-paid">دافع • ${sum.monthsCount} شهر</span><br><small>${Math.round(sum.paidSar*factor).toLocaleString("ar-SA")} ج.م (${sum.paidSar.toLocaleString("ar-SA")} ر.س)</small>` : `<span class="badge-unpaid">لم يسدد</span>`;
+        return `<tr>
+          <td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.country)}</td><td>${escapeHtml(m.region)}</td><td>${escapeHtml(m.phone)}</td><td>${subCell}</td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${canSub ? `<button type="button" class="warn" data-act="sub-add" data-id="${escapeHtml(m.id)}">تسجيل اشتراك</button>` : ""}
+            ${canSub && latestSub ? `<button type="button" data-act="sub-edit" data-id="${escapeHtml(m.id)}" data-sub-id="${escapeHtml(latestSub.id)}">تعديل اشتراك</button>` : ""}
+            ${canSub && sum.count > 0 ? `<button type="button" class="danger" data-act="sub-del" data-id="${escapeHtml(m.id)}">حذف اشتراك</button>` : ""}
+            ${canEdit ? `<button type="button" data-act="mem-edit" data-id="${escapeHtml(m.id)}">تعديل</button><button type="button" class="danger" data-act="mem-del" data-id="${escapeHtml(m.id)}">حذف</button>` : ""}
+          </td>
+        </tr>`;
+      }).join("");
+
+      dBody.innerHTML = donations.map(x=>{
+        const btns = [];
+        if (!x.finance_confirmed && ["owner","finance"].includes(role)) btns.push(`<button type="button" class="warn" data-act="don-fin" data-id="${escapeHtml(x.id)}">تأكيد المالية</button>`);
+        if (["owner","secretary","finance"].includes(role)) btns.push(`<button type="button" class="secondary" data-act="don-edit" data-id="${escapeHtml(x.id)}">تعديل</button>`);
+        if (x.status==="pending_secretary" && ["owner","secretary"].includes(role)) btns.push(`<button type="button" data-act="don-sec" data-id="${escapeHtml(x.id)}">اعتماد الأمانة</button>`);
+        if (x.status==="pending_president" && ["owner","president"].includes(role)) btns.push(`<button type="button" data-act="don-pres" data-id="${escapeHtml(x.id)}">اعتماد الرئيس</button>`);
+        const sar = Number(x.amount_sar||0);
+        const rate = Number(x.rate_at_entry) > 0 ? Number(x.rate_at_entry) : factor;
+        const sdg = getDonationSdg(x, factor);
+        const projLabel = x.project_id ? (pMap[x.project_id] || "مشروع") : "تبرع عام";
+        return `<tr>
+          <td>${escapeHtml(x.date)}</td>
+          <td><strong>${escapeHtml(projLabel)}</strong></td>
+          <td>${escapeHtml(x.donor_name)}</td>
+          <td>${sdg.toLocaleString("ar-SA")} ج.م<br><small>${sar.toLocaleString("ar-SA")} ر.س</small></td>
+          <td>${rate}</td>
+          <td>${escapeHtml(x.status)} ${x.finance_confirmed ? "(مؤكد ماليًا)" : "(بانتظار المالية)"}</td>
+          <td style="display:flex;gap:5px;flex-wrap:wrap;">${btns.join("")}</td>
+        </tr>`;
+      }).join("");
+
+      expBody.innerHTML = expenses.map(x=>{
+        const proj = projects.find(p=>p.id===x.project_id), sar = Number(x.amount_sar||0);
+        const rate = Number(x.rate_at_entry) > 0 ? Number(x.rate_at_entry) : factor;
+        let targetLabel = "عمومية وإدارية";
+        if (x.category === "project") targetLabel = proj?.title || "مشروع";
+        else if (x.category === "family") targetLabel = `أسرة: ${fMap[x.family_id] || x.target_label || "أسرة مسجلة"}`;
+        let btn = "";
+        if (x.status==="pending_finance" && ["owner","finance"].includes(role)) btn = `<button type="button" data-act="exp-fin" data-id="${escapeHtml(x.id)}">مراجعة المالية</button>`;
+        else if (x.status==="pending_president" && ["owner","president"].includes(role)) btn = `<button type="button" data-act="exp-pres" data-id="${escapeHtml(x.id)}">اعتماد الرئيس</button>`;
+        else if (x.status==="approved_for_payment" && ["owner","finance"].includes(role)) btn = `<button type="button" data-act="exp-pay" data-id="${escapeHtml(x.id)}">تنفيذ الصرف</button>`;
+        return `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(targetLabel)}</td><td>${escapeHtml(x.description)}</td><td>${Math.round(sar*rate).toLocaleString("ar-SA")} ج.م (${sar.toLocaleString("ar-SA")} ر.س)</td><td>${escapeHtml(x.status)}</td><td>${btn}</td></tr>`;
+      }).join("");
+
+      renderFamiliesTable();
+      renderNotifications();
+      renderReports();
+      applyRoleUI();
+    }
+
+    // تفويض أحداث الجداول
+    pBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]"); if (!btn) return;
+      const { act, id } = btn.dataset;
+      const p = projects.find(x => x.id === id);
+      if (act === "proj-don" && p) {
+        pdProjId.value = p.id; projDonTitle.textContent = "إضافة تبرع للمشروع: " + p.title;
+        pdDate.value = new Date().toISOString().slice(0,10); syncProjDonDateRate();
+        pdAmountSdg.value = ""; pdAmountSar.value = ""; projDonModal.classList.remove("hidden");
+      } else if (act === "proj-edit" && p) {
+        const factor = getFactor(), sar = Number(p.target_sar||0);
+        epId.value = p.id; epTitle.value = p.title; epType.value = p.type || "";
+        epTargetSar.value = sar; epTargetSdg.value = String(Math.round(sar * factor)); epStatus.value = p.status || "نشط";
+        editProjModal.classList.remove("hidden");
+      } else if (act === "proj-del" && confirm("حذف المشروع؟")) {
+        await runMutation(() => sb.from("projects").delete().eq("id", id), "تم حذف المشروع");
+      }
+    });
+
+    mBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]"); if (!btn) return;
+      const { act, id, subId } = btn.dataset;
+      const m = members.find(x => x.id === id); if (!m) return;
+      if (act === "sub-add") {
+        smMemberId.value = m.id; smMemberName.value = m.name; smYear.value = String(new Date().getFullYear());
+        smDate.value = new Date().toISOString().slice(0,10); smDue.value = "25"; smPaidSar.value = ""; smPaidSdg.value = "";
+        document.querySelectorAll(".sm-month").forEach(cb => cb.checked = false); updateMonthsCountLabel();
+        subModal.classList.remove("hidden");
+      } else if (act === "sub-edit") {
+        const sub = subscriptions.find(s => s.id === subId); if (!sub) return;
+        const factor = getFactor(), sar = Number(sub.paid_sar||0);
+        esSubId.value = sub.id; esMemberId.value = m.id; esMemberName.value = m.name;
+        esYear.value = String(sub.period_date||"").slice(0,4) || String(new Date().getFullYear());
+        esDue.value = Number(sub.due_sar||25); esPaidSar.value = sar; esPaidSdg.value = String(Math.round(sar*factor));
+        editSubModal.classList.remove("hidden");
+      } else if (act === "sub-del" && confirm(`حذف جميع اشتراكات "${m.name}"؟`)) {
+        await runMutation(() => sb.from("subscriptions").delete().eq("member_id", m.id), "تم حذف اشتراكات العضو");
+      } else if (act === "mem-edit") {
+        emId.value = m.id; emName.value = m.name; emCountry.value = m.country; emRegion.value = m.region; emPhone.value = m.phone;
+        editMemModal.classList.remove("hidden");
+      } else if (act === "mem-del" && confirm("حذف العضو؟")) {
+        await runMutation(() => sb.from("members").delete().eq("id", m.id), "تم حذف العضو");
+      }
+    });
+
+    closeEditDonBtn.addEventListener("click", () => editDonModal.classList.add("hidden"));
+    editDonForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rate = Number(edRate.value) || getFactor();
+      const { sdg, sar } = resolveAmountPair(edAmountSdg.value, edAmountSar.value, rate);
+      if (sar <= 0 || sdg <= 0) return showToast("أدخل مبلغ التبرع بالجنيه أو الريال", "err");
+
+      const { data, error } = await sb.from("donations").update({
+        donor_name: edName.value.trim(),
+        project_id: edProject.value || null,
+        date: edDate.value,
+        rate_at_entry: rate,
+        amount_sar: sar,
+        amount_sdg: sdg
+      }).eq("id", edId.value).select();
+
+      if (error) {
+        alert("خطأ في الحفظ: " + error.message);
+        return showToast("تعذر تحديث التبرع: " + error.message, "err");
+      }
+      if (!data || !data.length) {
+        alert("لم يتم تحديث أي سجل (تحقق من صلاحيات RLS أو معرّف التبرع).");
+        return;
+      }
+      showToast("تم تحديث التبرع", "ok");
+      editDonModal.classList.add("hidden");
+      await loadAll();
+    });
+
+    dBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]"); if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === "don-edit") {
+        const d = donations.find(x => x.id === id); if (!d) return;
+        const factor = getFactor();
+        const rate = Number(d.rate_at_entry) > 0 ? Number(d.rate_at_entry) : factor;
+        const sar = Number(d.amount_sar || 0);
+        const sdg = getDonationSdg(d, factor);
+        edId.value = d.id;
+        edName.value = d.donor_name || "";
+        edProject.innerHTML = '<option value="">-- بدون مشروع (تبرع عام) --</option>' + projects.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.title)}</option>`).join("");
+        edProject.value = d.project_id || "";
+        edDate.value = d.date || new Date().toISOString().slice(0,10);
+        edRate.value = rate;
+        edAmountSdg.value = String(sdg);
+        edAmountSar.value = sar ? (sdg / rate).toFixed(6) : "";
+        editDonModal.classList.remove("hidden");
+        return;
+      }
+      if (act === "don-fin") await runMutation(() => sb.from("donations").update({ finance_confirmed:true }).eq("id", id), "تم تأكيد المالية");
+      if (act === "don-sec") await runMutation(() => sb.from("donations").update({ status:"pending_president", approved:false }).eq("id", id), "تم اعتماد الأمانة");
+      if (act === "don-pres") await runMutation(() => sb.from("donations").update({ status:"approved", approved:true }).eq("id", id), "تم اعتماد الرئيس");
+    });
+
+    expBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]"); if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === "exp-fin") await runMutation(() => sb.from("expenses").update({ finance_checked:true, status:"pending_president" }).eq("id", id), "تمت مراجعة المالية");
+      if (act === "exp-pres") await runMutation(() => sb.from("expenses").update({ status:"approved_for_payment" }).eq("id", id), "تم اعتماد الصرف");
+      if (act === "exp-pay") await runMutation(() => sb.from("expenses").update({ status:"paid", paid_at:new Date().toISOString() }).eq("id", id), "تم تنفيذ الصرف");
+    });
+
+    famBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-fam-del]"); if (!btn) return;
+      if (!confirm("حذف سجل الأسرة؟")) return;
+      await runMutation(() => sb.from("families").delete().eq("id", btn.dataset.famDel), "تم حذف سجل الأسرة");
+    });
+
+    // --- إدارة الأسر والأبناء ---
+    function fillGradeSelect(gradeEl, stage, selectedGrade = "") {
+      const opts = GRADE_OPTIONS[stage] || [];
+      gradeEl.innerHTML = opts.map(g => `<option value="${escapeHtml(g)}" ${g === selectedGrade ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
+    }
+
+    function addChildRow(data = {}) {
+      const div = document.createElement("div");
+      div.className = "child-row";
+      const roleType = data.role_type || "طالب";
+      const stage = data.stage || "ابتدائي";
+      div.innerHTML = `
+        <select class="c-gender"><option value="ذكر" ${data.gender==="ذكر"?"selected":""}>بنين (ذكر)</option><option value="أنثى" ${data.gender==="أنثى"?"selected":""}>بنات (أنثى)</option></select>
+        <input class="c-name" placeholder="اسم الابن / البنت" value="${escapeHtml(data.name||"")}" />
+        <select class="c-role"><option value="طالب" ${roleType==="طالب"?"selected":""}>طالب</option><option value="طفل" ${roleType==="طفل"?"selected":""}>طفل</option></select>
+        <select class="c-stage">
+          <option value="ابتدائي" ${stage==="ابتدائي"?"selected":""}>ابتدائي</option>
+          <option value="متوسط" ${stage==="متوسط"?"selected":""}>متوسط</option>
+          <option value="ثانوي" ${stage==="ثانوي"?"selected":""}>ثانوي</option>
+          <option value="جامعي" ${stage==="جامعي"?"selected":""}>جامعي</option>
+          <option value="خريج" ${stage==="خريج"?"selected":""}>خريج</option>
+        </select>
+        <select class="c-grade"></select>
+        <input class="c-health" placeholder="الحالة الصحية (سليم / مرض)" value="${escapeHtml(data.health||"سليم")}" />
+        <button type="button" class="danger" onclick="this.parentElement.remove()">حذف</button>
+      `;
+      const roleEl = div.querySelector(".c-role"), stageEl = div.querySelector(".c-stage"), gradeEl = div.querySelector(".c-grade");
+      const syncChildFields = () => {
+        const isStudent = roleEl.value === "طالب";
+        stageEl.classList.toggle("hidden", !isStudent);
+        gradeEl.classList.toggle("hidden", !isStudent);
+        if (isStudent) fillGradeSelect(gradeEl, stageEl.value, data.grade || "");
+      };
+      roleEl.addEventListener("change", syncChildFields);
+      stageEl.addEventListener("change", () => fillGradeSelect(gradeEl, stageEl.value));
+      syncChildFields();
+      famChildrenContainer.appendChild(div);
+    }
+    addChildBtn.addEventListener("click", () => addChildRow());
+    if (!famChildrenContainer.children.length) addChildRow();
+
+    saveFamilyBtn.addEventListener("click", async () => {
+      const name = fName.value.trim(), phone = fPhone.value.trim();
+      if (!name || !phone) return showToast("أدخل اسم الأسرة ورقم التواصل", "err");
+      const children = [...famChildrenContainer.querySelectorAll(".child-row")].map(r => {
+        const roleType = r.querySelector(".c-role").value;
+        return {
+          gender: r.querySelector(".c-gender").value,
+          name: r.querySelector(".c-name").value.trim(),
+          role_type: roleType,
+          stage: roleType === "طالب" ? r.querySelector(".c-stage").value : null,
+          grade: roleType === "طالب" ? r.querySelector(".c-grade").value : null,
+          health: r.querySelector(".c-health").value.trim() || "سليم"
+        };
+      }).filter(c => c.name);
+
+      const ok = await runMutation(() => sb.from("families").insert({
+        family_name: name, phone, marital_status: fStatus.value, need_type: fNeed.value,
+        health_status: fHealth.value, disease_notes: fDisease.value.trim() || null,
+        has_expat: fExpat.value === "yes", expat_count: Number(fExpatCount.value || 0),
+        expat_country: fExpatCountry.value.trim() || null, children
+      }), "تم حفظ سجل الأسرة");
+      if (ok) { famForm.reset(); famChildrenContainer.innerHTML = ""; addChildRow(); }
+    });
+
+    function renderFamiliesTable() {
+      famBody.innerHTML = families.map(f => {
+        const ch = Array.isArray(f.children) ? f.children : [];
+        const boys = ch.filter(c=>c.gender==="ذكر").length, girls = ch.filter(c=>c.gender==="أنثى").length;
+        const chHtml = ch.length ? `<small>بنين: ${boys} • بنات: ${girls}</small><br>` + ch.map(c => {
+          const edu = c.role_type === "طفل" ? "طفل" : `${escapeHtml(c.stage||"")}${c.grade ? " - "+escapeHtml(c.grade) : ""}`;
+          return `• ${escapeHtml(c.name)} (${escapeHtml(c.gender)} • ${edu} • ${escapeHtml(c.health||"سليم")})`;
+        }).join("<br>") : "-";
+        const expTxt = f.has_expat ? `نعم (${Number(f.expat_count||0)}) — ${escapeHtml(f.expat_country||"-")}` : "لا";
+        const healthTxt = `${escapeHtml(f.health_status||"سليم")}${f.disease_notes ? " ("+escapeHtml(f.disease_notes)+")" : ""}`;
+        return `<tr>
+          <td><strong>${escapeHtml(f.family_name)}</strong><br><small>${escapeHtml(f.phone)}</small></td>
+          <td>${escapeHtml(f.marital_status||"-")}</td><td>${escapeHtml(f.need_type||"-")}</td>
+          <td>${healthTxt}</td><td>${expTxt}</td><td>${chHtml}</td>
+          <td>${["owner","secretary"].includes(role) ? `<button type="button" class="danger" data-fam-del="${escapeHtml(f.id)}">حذف</button>` : ""}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7">لا توجد أسر مسجلة</td></tr>`;
+    }
+
+    // --- النوافذ والنماذج ---
+    closeEditMemBtn.addEventListener("click", () => editMemModal.classList.add("hidden"));
+    editMemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ok = await runMutation(() => sb.from("members").update({
+        name: emName.value.trim(), country: emCountry.value.trim(), region: emRegion.value.trim(), phone: emPhone.value.trim()
+      }).eq("id", emId.value), "تم تحديث بيانات العضو");
+      if (ok) editMemModal.classList.add("hidden");
+    });
+
+    closeEditProjBtn.addEventListener("click", () => editProjModal.classList.add("hidden"));
+    editProjForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sar = resolveSarAmount(epTargetSdg.value, epTargetSar.value, getFactor());
+      if (sar <= 0) return showToast("أدخل تكلفة صحيحة بالجنيه أو الريال", "err");
+      const ok = await runMutation(() => sb.from("projects").update({
+        title: epTitle.value.trim(), type: epType.value.trim(), target_sar: sar, status: epStatus.value
+      }).eq("id", epId.value), "تم تحديث المشروع");
+      if (ok) editProjModal.classList.add("hidden");
+    });
+
+    closeSubBtn.addEventListener("click", () => subModal.classList.add("hidden"));
+    closeEditSubBtn.addEventListener("click", () => editSubModal.classList.add("hidden"));
+    editSubForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sub = subscriptions.find(s => s.id === esSubId.value);
+      const mp = String(sub?.period_date || "").slice(5,7) || "01";
+      const ok = await runMutation(() => sb.from("subscriptions").update({
+        period_date: `${esYear.value}-${mp}-01`, due_sar: Number(esDue.value||25), paid_sar: Number(esPaidSar.value), rate_at_entry: getFactor()
+      }).eq("id", esSubId.value), "تم تحديث الاشتراك");
+      if (ok) editSubModal.classList.add("hidden");
+    });
+
+    subModalForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const due = Number(smDue.value||25), checked = [...document.querySelectorAll(".sm-month:checked")].map(x => Number(x.value));
+      let paidSar = resolveSarAmount(smPaidSdg.value, smPaidSar.value, getFactor());
+      if (!paidSar && checked.length) paidSar = checked.length * due;
+      if (paidSar <= 0) return showToast("أدخل المبلغ أو اختر شهراً", "err");
+      const fm = checked.length ? Math.min(...checked) : 1;
+      const ok = await runMutation(() => sb.from("subscriptions").insert({
+        member_id: smMemberId.value, period_date: `${smYear.value}-${String(fm).padStart(2,"0")}-01`,
+        due_sar: due, paid_sar: paidSar, rate_at_entry: getFactor()
+      }), "تم تسجيل الاشتراك");
+      if (ok) subModal.classList.add("hidden");
+    });
+
+    closeProjDonBtn.addEventListener("click", () => projDonModal.classList.add("hidden"));
+
+    csvMembersInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const lines = (await file.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean), rows = [];
+      for (let i = 0; i < lines.length; i++) {
+        const c = lines[i].split(",").map(x => x.trim().replace(/^"|"$/g,""));
+        if (i === 0 && c[0].toLowerCase() === "name") continue;
+        if (c[0]) rows.push({ name:c[0], country:c[1]||"-", region:c[2]||"-", phone:c[3]||"-" });
+      }
+      if (!rows.length) return showToast("لا توجد صفوف صالحة في ملف CSV", "err");
+      const ok = await runMutation(() => sb.from("members").insert(rows), `تم استيراد ${rows.length} عضو`);
+      e.target.value = "";
+      if (!ok) return;
+    });
+
+    const bindDonorSource = (typeEl, selEl, nameEl) => {
+      typeEl.addEventListener("change", () => { const isM = typeEl.value === "member"; selEl.classList.toggle("hidden", !isM); nameEl.readOnly = isM; if (!isM) nameEl.value = ""; });
+      selEl.addEventListener("change", () => { const opt = selEl.selectedOptions[0]; if (opt?.dataset?.name) nameEl.value = opt.dataset.name; });
+    };
+    bindDonorSource(dSourceType, dMemberSelect, dName);
+    bindDonorSource(pdSourceType, pdMemberSelect, pdDonorName);
+
+    projDonForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rate = Number(pdRate.value) || getFactor();
+      const { sdg, sar } = resolveAmountPair(pdAmountSdg.value, pdAmountSar.value, rate);
+      if (sar <= 0 || sdg <= 0) return showToast("أدخل مبلغ التبرع بالجنيه أو الريال", "err");
+      const ok = await runMutation(() => sb.from("donations").insert({
+        project_id: pdProjId.value, donor_type: pdSourceType.value,
+        member_id: pdSourceType.value === "member" ? (pdMemberSelect.value || null) : null,
+        donor_name: pdDonorName.value.trim(), amount_sar: sar, amount_sdg: sdg, date: pdDate.value, rate_at_entry: rate,
+        added_by_role: role, finance_confirmed: role === "finance", status: "pending_secretary", approved: false
+      }), "تم إضافة التبرع تحت المشروع");
+      if (ok) { projDonModal.classList.add("hidden"); projDonForm.reset(); syncProjDonDateRate(); }
+    });
+
+    donForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rate = Number(dRate.value) || getFactor();
+      const { sdg, sar } = resolveAmountPair(dAmountSdg.value, dAmountSar.value, rate);
+      if (sar <= 0 || sdg <= 0) return showToast("أدخل مبلغ التبرع بالجنيه أو الريال", "err");
+      const ok = await runMutation(() => sb.from("donations").insert({
+        project_id: dProject.value || null, donor_type: dSourceType.value,
+        member_id: dSourceType.value === "member" ? (dMemberSelect.value || null) : null,
+        donor_name: dName.value.trim(), amount_sar: sar, amount_sdg: sdg, date: dDate.value, rate_at_entry: rate,
+        added_by_role: role, finance_confirmed: role === "finance", status: "pending_secretary", approved: false
+      }), "تم إضافة التبرع");
+      if (ok) { donForm.reset(); dDate.value = new Date().toISOString().slice(0,10); syncDonDateRate(); }
+    });
+
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.t)));
+
+    settingsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rate = Number(rateInput.value);
+      if (!Number.isFinite(rate) || rate <= 0) return showToast("أدخل سعر صرف صحيح", "err");
+      const ok = await runMutation(() => sb.from("app_settings").upsert({
+        id: 1, exchange_rate: rate, bank_account: bankInput.value.trim(), updated_at: new Date().toISOString()
+      }, { onConflict: "id" }), "تم حفظ سعر الصرف ورقم الحساب");
+      if (ok) { syncDonDateRate(); syncProjDonDateRate(); syncExpDateRate(); }
+    });
+
+    projForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sar = resolveSarAmount(pTargetSdg.value, pTargetSar.value, getFactor());
+      if (sar <= 0) return showToast("أدخل تكلفة المشروع بالجنيه أو الريال", "err");
+      const ok = await runMutation(() => sb.from("projects").insert({
+        title: pTitle.value.trim(), type: pType.value.trim(), target_sar: sar, status: pStatus.value
+      }), "تم إضافة المشروع");
+      if (ok) projForm.reset();
+    });
+
+    memForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ok = await runMutation(() => sb.from("members").insert({
+        name: mName.value.trim(), country: mCountry.value.trim(), region: mRegion.value.trim(), phone: mPhone.value.trim()
+      }), "تم إضافة العضو");
+      if (ok) memForm.reset();
+    });
+
+    expForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rate = Number(expRate.value) || getFactor();
+      const sar = resolveSarAmount(expAmountSdg.value, expAmount.value, rate);
+      if (sar <= 0) return showToast("أدخل مبلغ الصرف بالجنيه أو الريال", "err");
+      const cat = expCat.value;
+      const famId = cat === "family" ? (expFamily.value || null) : null;
+      const famName = famId ? (families.find(f => f.id === famId)?.family_name || "") : "";
+      const desc = expDesc.value.trim() || (famName ? `صرف لأسرة: ${famName}` : "");
+      const ok = await runMutation(() => sb.from("expenses").insert({
+        category: cat, project_id: cat === "project" ? (expProject.value || null) : null,
+        family_id: famId, funding_source: expFund.value, description: desc, amount_sar: sar,
+        rate_at_entry: rate, date: expDate.value, target_label: famName || desc, target_type: cat, status: "pending_finance"
+      }), "تم إرسال طلب الصرف");
+      if (ok) { expForm.reset(); expDate.value = new Date().toISOString().slice(0,10); syncExpDateRate(); syncExpenseTargetUI(); }
+    });
+
+    // --- التقارير ---
+    function downloadCsv(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type:"text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+
+    function renderRepMembers() {
+      const c = (repMemCountry.value||"").trim().toLowerCase(), n = (repMemName.value||"").trim().toLowerCase();
+      const list = members.filter(m => (!c||(m.country||"").toLowerCase().includes(c)) && (!n||(m.name||"").toLowerCase().includes(n)));
+      repMemSummary.textContent = `إجمالي الأعضاء المطابقين: ${list.length}`;
+      repMembers.innerHTML = list.map(m=>`<tr><td>${escapeHtml(m.country)}</td><td>${escapeHtml(m.region)}</td><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.phone)}</td></tr>`).join("") || `<tr><td colspan="4">لا توجد بيانات</td></tr>`;
+      return list;
+    }
+
+    function renderRepSubs() {
+      const c = (repSubCountry.value||"").trim().toLowerCase(), n = (repSubMember.value||"").trim().toLowerCase(), year = repSubYear.value, factor = getFactor();
+      const rows = members.filter(m => (!c||(m.country||"").toLowerCase().includes(c)) && (!n||(m.name||"").toLowerCase().includes(n))).map(m => {
+        const sum = getMemberSubSummary(m.id, year);
+        return { name:m.name, country:m.country, paidNames:`${sum.monthsCount} شهر`, remNames:`${Math.max(0,MONTHS_COUNT-sum.monthsCount)} شهر`, paidSdg:(sum.paidSar*factor).toFixed(0), paidSar:sum.paidSar };
+      });
+      repSubs.innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.country)}</td><td>${escapeHtml(r.paidNames)}</td><td>${escapeHtml(r.remNames)}</td><td>${Number(r.paidSdg).toLocaleString("ar-SA")}</td><td>${r.paidSar.toLocaleString("ar-SA")}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepProjects() {
+      const nameQ = (repProjName.value||"").trim().toLowerCase(), fromD = repProjFrom.value, toD = repProjTo.value, factor = getFactor();
+      const filtered = projects.filter(p => {
+        if (nameQ && !(p.title||"").toLowerCase().includes(nameQ)) return false;
+        const d = (p.created_at||"").slice(0,10);
+        if ((fromD && d && d < fromD) || (toD && d && d > toD)) return false;
+        return true;
+      });
+      repProjSummary.textContent = `عدد المشاريع: ${filtered.length} • المنفذة: ${filtered.filter(p=>(p.status||"").includes("منفذ")).length}`;
+      const rows = filtered.map(p => {
+        const pDons = donations.filter(d=>d.project_id===p.id && d.status==="approved");
+        const donors = [...new Set(pDons.map(d=>d.donor_name))].join("، ") || "-";
+        const total = Number(p.target_sar||0), paid = pDons.reduce((a,b)=>a+Number(b.amount_sar||0),0), def = Math.max(0,total-paid);
+        const paidSdg = pDons.reduce((a,b)=>a+getDonationSdg(b, factor),0);
+        return { title:p.title, status:p.status||"نشط", donors, totalSdg:(total*factor).toFixed(0), total, paidSdg, paid, defSdg:(def*factor).toFixed(0), def };
+      });
+      repProjects.innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.donors)}</td><td>${r.totalSdg} ج.م / ${r.total} ر.س</td><td>${r.paidSdg} ج.م / ${r.paid} ر.س</td><td>${r.defSdg} ج.م / ${r.def} ر.س</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepDonations() {
+      const q = (repDonQuery.value||"").trim().toLowerCase(), fromD = repDonFrom.value, toD = repDonTo.value, factor = getFactor();
+      const pMap = Object.fromEntries(projects.map(p=>[p.id,p.title]));
+      const rows = donations.filter(d => {
+        const pName = (pMap[d.project_id]||"تبرع عام").toLowerCase();
+        if (q && !(d.donor_name||"").toLowerCase().includes(q) && !pName.includes(q)) return false;
+        if ((fromD && d.date && d.date < fromD) || (toD && d.date && d.date > toD)) return false;
+        return true;
+      }).map(d => {
+        const sar = Number(d.amount_sar||0);
+        const sdg = getDonationSdg(d, factor);
+        return { date:d.date, project:pMap[d.project_id]||"تبرع عام", donor:d.donor_name, sdg, sar, status:d.status };
+      });
+      const sumSdg = rows.reduce((a,b)=>a+b.sdg,0), sumSar = rows.reduce((a,b)=>a+b.sar,0);
+      repDonSummary.textContent = `إجمالي التبرعات المعروضة: ${sumSdg.toLocaleString("ar-SA")} ج.م (ما يساوي ${sumSar.toLocaleString("ar-SA")} ر.س)`;
+      repDonations.innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.project)}</td><td>${escapeHtml(r.donor)}</td><td>${r.sdg.toLocaleString("ar-SA")} ج.م</td><td>${r.sar.toLocaleString("ar-SA")} ر.س</td><td>${escapeHtml(r.status)}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepContributors() {
+      const q = (repContribSearch.value||"").trim().toLowerCase(), factor = getFactor();
+      const map = new Map();
+      const ensure = (name, roleLabel) => {
+        const key = name.trim();
+        if (!map.has(key)) map.set(key, { name:key, roleLabel, subSar:0, donSar:0, donSdg:0 });
+        return map.get(key);
+      };
+      members.forEach(m => ensure(m.name, "عضو"));
+      subscriptions.forEach(s => { const m = members.find(x=>x.id===s.member_id); if (m) ensure(m.name, "عضو").subSar += Number(s.paid_sar||0); });
+      donations.filter(d=>d.status==="approved").forEach(d => {
+        const entry = ensure(d.donor_name || "فاعل خير", d.donor_type==="member" ? "عضو" : "فاعل خير");
+        const sar = Number(d.amount_sar||0);
+        entry.donSar += sar; entry.donSdg += getDonationSdg(d, factor);
+      });
+      const rows = [...map.values()].filter(r => (r.subSar > 0 || r.donSar > 0) && (!q || r.name.toLowerCase().includes(q)));
+      repContributors.innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.roleLabel)}</td><td>${Math.round(r.subSar*factor).toLocaleString("ar-SA")} ج.م / ${r.subSar.toLocaleString("ar-SA")} ر.س</td><td>${Math.round(r.donSdg).toLocaleString("ar-SA")} ج.م / ${r.donSar.toLocaleString("ar-SA")} ر.س</td></tr>`).join("") || `<tr><td colspan="4">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepFamStatus() {
+      const st = repFamStatusFilter.value;
+      const rows = families.filter(f => f.marital_status === st);
+      repFamStatusSummary.textContent = `العدد الإجمالي (${st}): ${rows.length}`;
+      repFamStatus.innerHTML = rows.map(f=>`<tr><td>${escapeHtml(f.family_name)}</td><td>${escapeHtml(f.phone)}</td><td>${escapeHtml(f.marital_status)}</td><td>${escapeHtml(f.need_type||"-")}</td><td>${escapeHtml(f.health_status)}${f.disease_notes?" ("+escapeHtml(f.disease_notes)+")":""}</td><td>${(f.children||[]).length}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepStudents() {
+      const stage = repStageFilter.value;
+      const rows = [];
+      families.forEach(f => (f.children||[]).forEach(c => {
+        if (c.role_type === "طفل") return;
+        if (!stage || c.stage === stage) rows.push({ name:c.name, family:f.family_name, gender:c.gender, roleType:c.role_type||"طالب", stageGrade:`${c.stage||""}${c.grade?" - "+c.grade:""}`, health:c.health });
+      }));
+      repStudents.innerHTML = rows.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.family)}</td><td>${escapeHtml(r.gender)}</td><td>${escapeHtml(r.roleType)}</td><td>${escapeHtml(r.stageGrade)}</td><td>${escapeHtml(r.health)}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return rows;
+    }
+
+    function renderRepFamAll() {
+      const totalKids = families.reduce((a,f)=>a+(f.children||[]).length,0);
+      repFamAllSummary.textContent = `عدد الأسر: ${families.length} • إجمالي الأبناء: ${totalKids}`;
+      repFamAll.innerHTML = families.map((f,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(f.family_name)}</td><td>${(f.children||[]).length}</td><td>${escapeHtml(f.marital_status)}</td><td>${escapeHtml(f.need_type||"-")}</td><td>${f.has_expat?`نعم (${Number(f.expat_count||0)})`:`لا`}</td></tr>`).join("") || `<tr><td colspan="6">لا توجد بيانات</td></tr>`;
+      return families;
+    }
+
+    function renderReports() {
+      renderRepMembers(); renderRepSubs(); renderRepProjects(); renderRepDonations();
+      renderRepContributors(); renderRepFamStatus(); renderRepStudents(); renderRepFamAll();
+    }
+
+    document.querySelectorAll(".rep-tab").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".rep-tab").forEach(b=>b.classList.remove("active")); btn.classList.add("active");
+      document.querySelectorAll(".rep-panel").forEach(p=>p.classList.add("hidden"));
+      document.getElementById("rep-sec-" + btn.dataset.r).classList.remove("hidden");
+    }));
+
+    runRepMembers.onclick = renderRepMembers; runRepSubs.onclick = renderRepSubs; runRepProjects.onclick = renderRepProjects; runRepDonations.onclick = renderRepDonations;
+    runRepContributors.onclick = renderRepContributors; runRepFamStatus.onclick = renderRepFamStatus; runRepStudents.onclick = renderRepStudents; runRepFamAll.onclick = renderRepFamAll;
+
+    exportRepMembers.onclick = () => downloadCsv("report-members.csv", [["الدولة","المنطقة","الاسم","الجوال"], ...renderRepMembers().map(m=>[m.country,m.region,m.name,m.phone])]);
+    exportRepSubs.onclick = () => downloadCsv("report-subscriptions.csv", [["العضو","الدولة","الأشهر المدفوعة","الأشهر المتبقية","جنيه","ريال"], ...renderRepSubs().map(r=>[r.name,r.country,r.paidNames,r.remNames,r.paidSdg,r.paidSar])]);
+    exportRepProjects.onclick = () => downloadCsv("report-projects.csv", [["المشروع","الحالة","المتبرعون","جنيه","ريال","المدفوع جنيه","المدفوع ريال"], ...renderRepProjects().map(r=>[r.title,r.status,r.donors,r.totalSdg,r.total,r.paidSdg,r.paid])]);
+    exportRepDonations.onclick = () => downloadCsv("report-donations.csv", [["التاريخ","المشروع","المتبرع","جنيه","ريال","الحالة"], ...renderRepDonations().map(r=>[r.date,r.project,r.donor,r.sdg,r.sar,r.status])]);
+    exportRepContributors.onclick = () => downloadCsv("report-contributors.csv", [["الاسم","الصفة","اشتراكات جنيه","اشتراكات ريال","تبرعات جنيه","تبرعات ريال"], ...renderRepContributors().map(r=>[r.name,r.roleLabel,Math.round(r.subSar*getFactor()),r.subSar,Math.round(r.donSdg),r.donSar])]);
+    exportRepFamStatus.onclick = () => downloadCsv("report-families-status.csv", [["الأسرة","التواصل","الحالة","الاحتياج","الصحة","عدد الأبناء"], ...renderRepFamStatus().map(f=>[f.family_name,f.phone,f.marital_status,f.need_type,f.health_status,(f.children||[]).length])]);
+    exportRepStudents.onclick = () => downloadCsv("report-students.csv", [["الاسم","الأسرة","النوع","الصفة","المرحلة والصف","الصحة"], ...renderRepStudents().map(r=>[r.name,r.family,r.gender,r.roleType,r.stageGrade,r.health])]);
+    exportRepFamAll.onclick = () => downloadCsv("report-families-all.csv", [["#","الأسرة","عدد الأبناء","الحالة","الاحتياج","الاغتراب"], ...renderRepFamAll().map((f,i)=>[i+1,f.family_name,(f.children||[]).length,f.marital_status,f.need_type,f.has_expat?`نعم (${f.expat_count||0})`:"لا"])]);
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: email.value, password: password.value });
+      if (error) showToast(error.message, "err");
+    });
+    logoutBtn.addEventListener("click", () => sb.auth.signOut());
+
+    sb.channel("aqd-admin-live").on("postgres_changes",{ event:"*",schema:"public" },()=>{ if(role) loadAll(); }).subscribe(st=>{ rtTag.textContent=st==="SUBSCRIBED"?"• تزامن فوري":""; });
+    sb.auth.onAuthStateChange(async (_ev, session) => {
+      if (!session) { role = null; loginCard.classList.remove("hidden"); dash.classList.add("hidden"); logoutBtn.classList.add("hidden"); return; }
+      const { data: prof, error } = await sb.from("profiles").select("role").eq("id", session.user.id).single();
+      role = prof?.role || null;
+      logoutBtn.classList.remove("hidden");
+      if (error || !role) {
+        roleTag.textContent = "(غير مخوّل)";
+        loginCard.classList.add("hidden"); dash.classList.add("hidden");
+        showToast("الحساب مسجل ولكن لا يملك صلاحية إدارية في جدول profiles.", "err");
+        return;
+      }
+      roleTag.textContent = `(${role})`;
+      loginCard.classList.add("hidden"); dash.classList.remove("hidden");
+      const today = new Date().toISOString().slice(0,10);
+      dDate.value ||= today; expDate.value ||= today;
+      await loadAll();
+      syncDonDateRate(); syncProjDonDateRate(); syncExpDateRate();
+    });
+
+    function populateAdminYearSelect(selectEl, startYear = 2023, extraAhead = 0) {
+      if (!selectEl) return;
+      const nowYear = new Date().getFullYear();
+      const maxYear = Math.max(startYear, nowYear + extraAhead);
+      const prev = selectEl.value;
+      const years = [];
+      for (let y = maxYear; y >= startYear; y--) years.push(String(y));
+      selectEl.innerHTML = years.map(y => `<option value="${y}">سنة ${y}</option>`).join("");
+      const cur = String(nowYear);
+      selectEl.value = years.includes(prev) ? prev : cur;
+    }
+
+    function renderFiscalYearReport() {
+      const fyEl = document.getElementById("repFiscalYear");
+      const tbody = document.getElementById("repFiscalBody");
+      const sumEl = document.getElementById("repFiscalSummary");
+      if (!fyEl || !tbody) return;
+
+      populateAdminYearSelect(fyEl, 2023, 0);
+      const year = Number(fyEl.value || new Date().getFullYear());
+      const factor = typeof getFactor === "function" ? getFactor() : 600;
+
+      const subsArr = typeof subscriptions !== "undefined" ? subscriptions : [];
+      const donsArr = typeof donations !== "undefined" ? donations : [];
+      const projsArr = typeof projects !== "undefined" ? projects : [];
+      const expsArr = typeof expenses !== "undefined" ? expenses : [];
+
+      const yearSubs = subsArr.filter(s =>
+        Number(s.year || String(s.period_date || "").slice(0, 4)) === year
+      );
+      const subPaidSar = yearSubs.reduce((a, s) => a + Number(s.paid_sar || 0), 0);
+      const subDueSar = yearSubs.reduce((a, s) => a + Number(s.due_sar || 0), 0);
+      const subPaidSdg = Math.round(subPaidSar * factor);
+
+      const yearDonations = donsArr.filter(d => {
+        const dt = String(d.date || d.created_at || d.donation_date || "");
+        return (d.status || "approved") === "approved" && Number(dt.slice(0, 4)) === year;
+      });
+      const donSar = yearDonations.reduce((a, d) => a + Number(d.amount_sar || 0), 0);
+      const donSdg = yearDonations.reduce(
+        (a, d) => a + getDonationSdg(d, factor),
+        0
+      );
+
+      const yearProjects = projsArr.filter(p => {
+        const dt = String(p.created_at || "");
+        return !dt || Number(dt.slice(0, 4)) <= year;
+      });
+      const projTargetSar = yearProjects.reduce((a, p) => a + Number(p.target_sar || 0), 0);
+      const projTargetSdg = Math.round(projTargetSar * factor);
+      const activeProjCount = yearProjects.filter(p => (p.status || "نشط") === "نشط").length;
+
+      const yearExpenses = expsArr.filter(e => {
+        const dt = String(e.date || e.created_at || e.expense_date || "");
+        return !dt || Number(dt.slice(0, 4)) === year;
+      });
+      const expSar = yearExpenses.reduce((a, e) => a + Number(e.amount_sar || 0), 0);
+      const expSdg = yearExpenses.reduce(
+        (a, e) => a + Number(e.amount_sdg || Math.round(Number(e.amount_sar || 0) * factor)),
+        0
+      );
+
+      if (sumEl) {
+        const totalInSar = subPaidSar + donSar;
+        const totalInSdg = subPaidSdg + donSdg;
+        sumEl.textContent =
+          `السنة المالية ${year} • إجمالي الداخل (اشتراكات + تبرعات): ${totalInSdg.toLocaleString("ar-SA")} ج.م (${totalInSar.toLocaleString("ar-SA")} ر.س)`;
+      }
+
+      const rows = [
+        {
+          side: "اشتراكات الأعضاء",
+          count: yearSubs.length,
+          sdg: subPaidSdg,
+          sar: subPaidSar,
+          notes: `المستحق: ${subDueSar.toLocaleString("ar-SA")} ر.س`
+        },
+        {
+          side: "التبرعات المعتمدة",
+          count: yearDonations.length,
+          sdg: donSdg,
+          sar: donSar,
+          notes: "التبرعات الموافق عليها خلال السنة"
+        },
+        {
+          side: "المشروعات",
+          count: yearProjects.length,
+          sdg: projTargetSdg,
+          sar: projTargetSar,
+          notes: `المشاريع النشطة: ${activeProjCount}`
+        },
+        {
+          side: "الدعم والمصروفات",
+          count: yearExpenses.length,
+          sdg: expSdg,
+          sar: expSar,
+          notes: "إجمالي الدعم/المصروفات المسجلة"
+        }
+      ];
+
+      tbody.innerHTML = rows.map(r => `<tr>
+        <td><strong>${escapeHtml(r.side)}</strong></td>
+        <td>${Number(r.count).toLocaleString("ar-SA")}</td>
+        <td>${Number(r.sdg).toLocaleString("ar-SA")}</td>
+        <td>${Number(r.sar).toLocaleString("ar-SA")}</td>
+        <td>${escapeHtml(r.notes)}</td>
+      </tr>`).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      populateAdminYearSelect(document.getElementById("repSubYear"), 2023, 0);
+      populateAdminYearSelect(document.getElementById("repFiscalYear"), 2023, 0);
+      document.getElementById("repFiscalYear")?.addEventListener("change", renderFiscalYearReport);
+      document.getElementById("btnPrintFiscal")?.addEventListener("click", () => window.print());
+      document.querySelectorAll('.rep-tab[data-r="fiscal_year"]').forEach(btn => {
+        btn.addEventListener("click", () => setTimeout(renderFiscalYearReport, 0));
+      });
+    });
+  </script>
+</body>
+</html>
