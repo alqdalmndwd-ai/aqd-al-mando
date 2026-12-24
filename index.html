@@ -12,7 +12,7 @@
     header { background:linear-gradient(135deg,var(--dark),var(--primary)); color:#fff; padding:18px 20px 22px; border-bottom:4px solid var(--accent); }
     .wrap { max-width:1280px; margin:0 auto; padding:0 16px; }
 
-    .top-clock-row { display:flex; justify-content:flex-start; margin-bottom:6px; }
+    .top-clock-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
     .clock-pill {
       display:inline-flex; align-items:center; gap:8px;
       background:rgba(0,0,0,0.22); border:1px solid rgba(253,230,138,0.35);
@@ -29,20 +29,84 @@
     .verse-track {
       display:inline-flex; align-items:center; gap:10px;
       padding-inline-start:100%;
-      animation:verseSlide 18s linear infinite;
-      font-size:1.15rem; font-weight:700; color:#fff;
+      animation:verseSlide 20s linear infinite;
+      font-size:1.08rem; font-weight:700; color:#fff;
     }
     .verse-say { color:#fde68a; font-size:.95rem; font-weight:700; }
+    .verse-ref { color:rgba(255,255,255,0.85); font-size:.86rem; font-weight:600; }
     @keyframes verseSlide {
       0% { transform:translateX(0); }
       100% { transform:translateX(100%); }
     }
+
+    /* شريط الأخبار المتحرك تحت شريط الآية */
+    .news-ticker {
+      overflow:hidden;
+      border-radius:10px;
+      background:rgba(0,0,0,0.22);
+      border:1px solid rgba(245,196,81,0.35);
+      padding:7px 12px;
+      margin:0 0 10px;
+    }
+    .news-ticker:hover .news-ticker-track { animation-play-state:paused; }
+    .news-ticker-track {
+      display:inline-flex;
+      align-items:center;
+      gap:24px;
+      white-space:nowrap;
+      padding-inline-start:100%;
+      animation:newsSlide 28s linear infinite;
+    }
+    @keyframes newsSlide {
+      0% { transform:translateX(0); }
+      100% { transform:translateX(100%); }
+    }
+    .news-ticker-item {
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      color:#fff;
+      font-size:.9rem;
+    }
+    .news-ticker-label {
+      color:#fde68a;
+      font-weight:700;
+      font-size:.8rem;
+    }
+    .news-ticker-title {
+      font-weight:700;
+      color:#fff;
+    }
+    .news-detail-btn {
+      background:var(--gold);
+      color:#093b31;
+      border:0;
+      border-radius:6px;
+      padding:3px 10px;
+      font-size:.78rem;
+      font-weight:700;
+      cursor:pointer;
+      margin-inline-end:4px;
+    }
+    .news-detail-btn:hover { filter:brightness(1.05); }
+    .news-ticker-status {
+      color:#fde68a;
+      font-size:.85rem;
+      font-weight:600;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .verse-track { animation:none; padding-inline-start:0; display:flex; justify-content:center; flex-wrap:wrap; white-space:normal; }
+      .verse-track, .news-ticker-track {
+        animation:none;
+        padding-inline-start:0;
+        display:flex;
+        justify-content:center;
+        flex-wrap:wrap;
+        white-space:normal;
+      }
     }
 
     .welcome-line { text-align:center; font-size:1rem; color:#fde68a; font-weight:700; margin-bottom:4px; }
-    .header-verse-sub { text-align:center; font-size:.86rem; color:rgba(255,255,255,0.85); margin:0 0 8px; }
     .hero-bar { display:grid; gap:12px; grid-template-columns:minmax(320px, 2.5fr) minmax(210px, 0.8fr); margin-top:14px; align-items:stretch; }
     @media (max-width:820px) { .hero-bar { grid-template-columns:1fr; } }
     .box { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:14px; }
@@ -83,7 +147,6 @@
     .bar > i { display:block; height:100%; background:var(--primary); }
     .notice { background:#fff8eb; border:1px solid #f0cf8b; color:#7a4b00; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:.88rem; display:none; }
 
-    /* تصغير مربعات إحصائيات الأسر والطلاب */
     .kpi-grid { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); }
     .kpi-box { border:1px solid var(--border); border-radius:9px; padding:8px 10px; background:#fafcfb; text-align:center; }
     .kpi-box span { display:block; font-size:.76rem; color:var(--muted); line-height:1.25; }
@@ -91,39 +154,46 @@
 
     .proj-badge { display:inline-block; font-size:.74rem; padding:2px 8px; border-radius:999px; font-weight:700; background:#e6f4ef; color:#0f5c4c; white-space:nowrap; }
     .proj-badge.muted { background:#eef2f1; color:#5c6b66; }
-    .news-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); }
-    .news-card { border:1px solid var(--border); border-radius:12px; padding:15px; background:#fafcfb; display:flex; flex-direction:column; gap:8px; }
-    .news-card.cat-nutrition { background:#f0fdf4; border-color:#bbf7d0; }
-    .news-card.cat-joy { background:#fffbeb; border-color:#fde68a; }
-    .news-card.cat-social { background:#f0f9ff; border-color:#bae6fd; }
-    .news-card.cat-sports { background:#fff7ed; border-color:#fed7aa; }
-    .news-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    .news-tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:700; background:#e6f4ef; color:#0f5c4c; }
-    .news-card.cat-nutrition .news-tag { background:#dcfce7; color:#166534; }
-    .news-card.cat-joy .news-tag { background:#fef3c7; color:#92400e; }
-    .news-card.cat-social .news-tag { background:#e0f2fe; color:#075985; }
-    .news-card.cat-sports .news-tag { background:#ffedd5; color:#9a3412; }
-    .news-title { margin:0; font-size:1.02rem; color:var(--dark); }
-    .news-body { margin:0; font-size:.92rem; color:#2b3834; white-space:pre-line; }
-    .news-date { font-size:.8rem; color:var(--muted); }
+
+    /* نافذة تفاصيل الخبر */
+    .news-modal-backdrop {
+      position:fixed; inset:0; background:rgba(0,0,0,0.55);
+      display:none; align-items:center; justify-content:center; padding:16px; z-index:999;
+    }
+    .news-modal-backdrop.open { display:flex; }
+    .news-modal {
+      background:#fff; color:#182220; border-radius:14px; max-width:560px; width:100%;
+      padding:20px; box-shadow:0 16px 40px rgba(0,0,0,0.28); border-top:4px solid var(--primary);
+    }
+    .news-modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; }
+    .news-modal-title { margin:0; font-size:1.12rem; color:var(--dark); }
+    .news-modal-meta { font-size:.82rem; color:var(--muted); margin-bottom:12px; }
+    .news-modal-body { margin:0 0 16px; white-space:pre-line; font-size:.96rem; color:#2b3834; }
+    .news-modal-close { background:var(--dark); color:#fff; padding:6px 14px; border-radius:8px; cursor:pointer; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap">
       <div class="top-clock-row">
-        <div class="clock-pill" id="liveClock">--:--:--</div>
+        <div class="clock-pill" id="liveClock">--</div>
       </div>
 
       <div class="verse-marquee" aria-label="آية قرآنية">
         <div class="verse-track">
           <span class="verse-say">قال تعالى:</span>
           <span>﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾</span>
+          <span class="verse-ref">— سورة المائدة (2)</span>
+        </div>
+      </div>
+
+      <div class="news-ticker" aria-label="شريط أخبار مدينة العقدة المغاربة">
+        <div id="newsTickerTrack" class="news-ticker-track">
+          <span class="news-ticker-status">جاري تحميل أخبار مدينة العقدة المغاربة...</span>
         </div>
       </div>
 
       <div class="welcome-line">مرحباً بكم في البوابة الإلكترونية لمنظمة العقد المنضود الخيرية</div>
-      <p class="header-verse-sub">سورة المائدة — الآية (2)</p>
       <div style="text-align:center;opacity:.92;margin-top:4px;">الاشتراك الشهري: 25 ريال (أو ما يعادله بالجنيه)</div>
 
       <div class="hero-bar">
@@ -144,16 +214,18 @@
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <h2 style="margin:0;">أخبار مدينة العقدة المغاربة</h2>
-        <span style="font-size:.85rem;color:var(--muted);">تُحدّث تلقائياً فور النشر</span>
+  <div id="newsModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
+    <div class="news-modal">
+      <div class="news-modal-head">
+        <h3 id="newsModalTitle" class="news-modal-title"></h3>
+        <button type="button" id="newsModalCloseX" class="news-modal-close">إغلاق</button>
       </div>
-      <div id="newsNotice" class="notice"></div>
-      <div id="newsGrid" class="news-grid"></div>
-    </section>
+      <div id="newsModalMeta" class="news-modal-meta"></div>
+      <p id="newsModalBody" class="news-modal-body"></p>
+    </div>
+  </div>
 
+  <main class="wrap">
     <section class="card">
       <h2 style="margin-top:0;">إحصائيات الأسر والطلاب</h2>
       <div id="famNotice" class="notice"></div>
@@ -208,6 +280,7 @@
     const DEFAULT_FACTOR = 600;
     const MONTHS_COUNT = 12;
     const START_YEAR = 2023;
+    let latestNewsRows = [];
 
     const escapeHtml = (v) => String(v ?? "")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -217,12 +290,54 @@
       const el = document.getElementById("liveClock");
       if (!el) return;
       const now = new Date();
+      const dateStr = now.toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
       const timeStr = now.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      const dateStr = now.toLocaleDateString("ar-SA", { day: "numeric", month: "short", year: "numeric" });
-      el.textContent = `${dateStr} • ${timeStr}`;
+      el.textContent = `اليوم: ${dateStr} • ${timeStr}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    const modalBackdrop = document.getElementById("newsModalBackdrop");
+    function openNewsModal(idx) {
+      const n = latestNewsRows[idx];
+      if (!n) return;
+      const cat = String(n.category || "").trim() || "خبر";
+      const dt = String(n.created_at || "").slice(0, 10);
+      document.getElementById("newsModalTitle").textContent = n.title || "تفاصيل الخبر";
+      document.getElementById("newsModalMeta").textContent = `أخبار مدينة العقدة المغاربة • ${cat}${dt ? " • " + dt : ""}`;
+      document.getElementById("newsModalBody").textContent = n.body || "لا توجد تفاصيل إضافية.";
+      modalBackdrop.classList.add("open");
+    }
+    function closeNewsModal() {
+      modalBackdrop.classList.remove("open");
+    }
+    document.getElementById("newsModalCloseX").addEventListener("click", closeNewsModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeNewsModal();
+    });
+
+    function renderNewsTicker(rows, errorObj) {
+      const track = document.getElementById("newsTickerTrack");
+      if (!track) return;
+      if (errorObj) {
+        latestNewsRows = [];
+        track.innerHTML = `<span class="news-ticker-status">أخبار مدينة العقدة المغاربة: تعذر التحميل حالياً.</span>`;
+        return;
+      }
+      latestNewsRows = Array.isArray(rows) ? rows : [];
+      if (!latestNewsRows.length) {
+        track.innerHTML = `<span class="news-ticker-status">أخبار مدينة العقدة المغاربة: لا توجد أخبار منشورة حالياً.</span>`;
+        return;
+      }
+      track.innerHTML = latestNewsRows.map((n, idx) => {
+        const title = escapeHtml(n.title || "خبر");
+        return `<span class="news-ticker-item">
+          <span class="news-ticker-label">أخبار مدينة العقدة المغاربة:</span>
+          <span class="news-ticker-title">${title}</span>
+          <button type="button" class="news-detail-btn" onclick="openNewsModal(${idx})">تفاصيل الخبر</button>
+        </span>`;
+      }).join("");
+    }
 
     const yearSelect = document.getElementById("yearFilter");
 
@@ -284,48 +399,6 @@
       return stats;
     }
 
-    function getNewsCatClass(cat) {
-      if (cat === "تغذية") return "cat-nutrition";
-      if (cat === "فرح") return "cat-joy";
-      if (cat === "رياضية") return "cat-sports";
-      return "cat-social";
-    }
-
-    function getNewsBadgeLabel(cat) {
-      const c = String(cat || "").trim();
-      if (!c || c === "اجتماعية") return "خبر";
-      return c;
-    }
-
-    function renderNewsCards(rows, errorObj) {
-      const grid = document.getElementById("newsGrid");
-      const notice = document.getElementById("newsNotice");
-      if (errorObj) {
-        notice.style.display = "block";
-        notice.textContent = "تعذر تحميل أخبار مدينة العقدة المغاربة حالياً.";
-        grid.innerHTML = "";
-        return;
-      }
-      notice.style.display = "none";
-      if (!rows.length) {
-        grid.innerHTML = `<p style="color:var(--muted);margin:0;">لا توجد أخبار منشورة حالياً.</p>`;
-        return;
-      }
-      grid.innerHTML = rows.map(n => {
-        const catClass = getNewsCatClass(n.category);
-        const badgeLabel = getNewsBadgeLabel(n.category);
-        const dt = String(n.created_at || "").slice(0, 10) || "";
-        return `<article class="news-card ${catClass}">
-          <div class="news-top">
-            <span class="news-tag">${escapeHtml(badgeLabel)}</span>
-            <span class="news-date">${escapeHtml(dt)}</span>
-          </div>
-          <h3 class="news-title">${escapeHtml(n.title || "")}</h3>
-          <p class="news-body">${escapeHtml(n.body || "")}</p>
-        </article>`;
-      }).join("");
-    }
-
     async function loadPublicPortal() {
       populateYearSelect(yearSelect, START_YEAR, 0);
       const selectedYear = yearSelect.value;
@@ -341,7 +414,7 @@
         sb.from("news").select("*").order("created_at", { ascending: false })
       ]);
 
-      renderNewsCards(newsRes.data || [], newsRes.error);
+      renderNewsTicker(newsRes.data || [], newsRes.error);
 
       const factor = Number(settingsRes.data?.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
       document.getElementById("bankAcc").textContent = settingsRes.data?.bank_account || "9800000";
