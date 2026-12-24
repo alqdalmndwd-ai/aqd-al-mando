@@ -6,42 +6,65 @@
   <title>إدارة منظمة العقد المنضود الخيرية</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --primary:#0f5c4c; --dark:#093b31; --accent:#b8862d; --bg:#f4f6f5; --border:#dce4e1; --danger:#b42318; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:#1a2422; }
-    header { background:var(--dark); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center; }
-    .wrap { max-width:1360px; margin:18px auto; padding:0 16px; }
-    .card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
-    .grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }
-    .stat { border:1px solid var(--border); border-radius:10px; padding:12px; background:#fafcfb; }
-    .stat b { font-size:1.1rem; color:var(--dark); display:block; margin-top:4px; }
-    input,select,textarea { width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:inherit; }
-    button { background:var(--primary); color:#fff; border:0; border-radius:8px; padding:7px 12px; font-weight:600; cursor:pointer; }
-    button.warn { background:var(--accent); }
-    button.danger { background:var(--danger); }
-    button.secondary { background:#5c6b66; }
-    button:disabled { opacity:.45; cursor:not-allowed; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-    .tab.active, .rep-tab.active { background:var(--accent); }
-    .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:.87rem; }
-    th,td { border-bottom:1px solid var(--border); padding:8px; text-align:right; vertical-align:top; overflow-wrap:anywhere; }
-    th { background:#f3f7f5; }
-    .notif { background:#fff8eb; border:1px solid #f0cf8b; color:#7a4b00; border-radius:10px; padding:12px 14px; margin-bottom:12px; font-weight:700; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
-    .toast { border-radius:10px; padding:10px 14px; margin-bottom:12px; font-weight:600; border:1px solid transparent; }
-    .toast.err { background:#fef3f2; border-color:#fecdca; color:#b42318; }
-    .toast.ok { background:#ecfdf3; border-color:#abefc6; color:#067647; }
-    .badge-paid { display:inline-block; background:#e6f4ef; color:#0f5c4c; border:1px solid #b6dfd2; padding:2px 8px; border-radius:999px; font-size:.78rem; font-weight:700; }
-    .badge-unpaid { display:inline-block; background:#f7f7f7; color:#666; border:1px solid #ddd; padding:2px 8px; border-radius:999px; font-size:.78rem; }
-    .donors-list { margin-top:6px; font-size:.8rem; color:#33413d; background:#f7faf9; border-radius:6px; padding:6px 8px; border:1px solid #e2ebe8; }
-    .months-box { display:flex; flex-wrap:wrap; gap:6px; }
-    .month-chip { display:inline-flex; align-items:center; gap:4px; padding:5px 9px; border:1px solid var(--border); border-radius:8px; background:#fafcfb; font-size:.83rem; cursor:pointer; }
-    .month-chip input { width:auto; margin:0; }
-    .child-row { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); align-items:center; border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:8px; background:#fafcfb; }
-    .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:99; }
-    .modal-box { background:#fff; border-radius:12px; padding:18px; width:min(760px,95vw); max-height:90vh; overflow:auto; }
-    .pending-item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; background:#fafcfb; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .hidden { display:none!important; }
+    :root {
+      --primary: #0d6b4b;
+      --dark: #07543a;
+      --accent: #d97706;
+      --bg: #f4f7f6;
+      --border: #e2e8e5;
+      --danger: #b42318;
+      --shadow: 0 6px 18px rgba(7, 84, 58, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: var(--bg); color: #1a2422; }
+    header {
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.07) 1.2px, transparent 1.2px),
+        linear-gradient(135deg, #06422e, var(--dark), var(--primary));
+      background-size: 22px 22px, 100% 100%;
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(7, 84, 58, 0.15);
+    }
+    .wrap { max-width: 1360px; margin: 18px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .stat { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fafcfb; }
+    .stat b { font-size: 1.15rem; color: var(--dark); display: block; margin-top: 4px; }
+    input, select, textarea { width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; }
+    button { background: var(--primary); color: #fff; border: 0; border-radius: 8px; padding: 8px 13px; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+    button:hover { opacity: .92; }
+    button.warn { background: var(--accent); }
+    button.danger { background: var(--danger); }
+    button.secondary { background: #5c6b66; }
+    button.ghost { background: #eaf3ef; color: var(--dark); border: 1px solid #c6dcd3; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab.active, .rep-tab.active { background: var(--accent); }
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: right; vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #f2f6f4; color: var(--dark); }
+    .notif { background: #fff8eb; border: 1px solid #f0cf8b; color: #7a4b00; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .toast { border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-weight: 600; border: 1px solid transparent; }
+    .toast.err { background: #fef3f2; border-color: #fecdca; color: #b42318; }
+    .toast.ok { background: #ecfdf3; border-color: #abefc6; color: #067647; }
+    .badge-paid { display: inline-block; background: #e6f4ef; color: var(--dark); border: 1px solid #b6dfd2; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+    .badge-unpaid { display: inline-block; background: #f7f7f7; color: #666; border: 1px solid #ddd; padding: 2px 8px; border-radius: 999px; font-size: .78rem; }
+    .donors-list { margin-top: 6px; font-size: .8rem; color: #33413d; background: #f7faf9; border-radius: 6px; padding: 6px 8px; border: 1px solid #e2ebe8; }
+    .months-box { display: flex; flex-wrap: wrap; gap: 6px; }
+    .month-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; background: #fafcfb; font-size: .83rem; cursor: pointer; }
+    .month-chip input { width: auto; margin: 0; }
+    .child-row { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #fafcfb; }
+    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 99; }
+    .modal-box { background: #fff; border-radius: 14px; padding: 20px; width: min(760px, 95vw); max-height: 90vh; overflow: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); }
+    .pending-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #fafcfb; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hidden { display: none!important; }
   </style>
 </head>
 <body>
@@ -298,7 +321,7 @@
             <button type="button" id="runRepMembers">تحديث</button>
             <button type="button" class="warn" id="exportRepMembers">تصدير CSV</button>
           </div>
-          <div id="repMemSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div id="repMemSummary" style="margin-bottom:8px;font-weight:600;color:var(--primary);"></div>
           <div class="table-wrap"><table><thead><tr><th>الدولة</th><th>المنطقة</th><th>اسم العضو</th><th>رقم الجوال</th></tr></thead><tbody id="repMembers"></tbody></table></div>
         </div>
 
@@ -321,7 +344,7 @@
             <button type="button" id="runRepProjects">تحديث</button>
             <button type="button" class="warn" id="exportRepProjects">تصدير CSV</button>
           </div>
-          <div id="repProjSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div id="repProjSummary" style="margin-bottom:8px;font-weight:600;color:var(--primary);"></div>
           <div class="table-wrap"><table><thead><tr><th>المشروع</th><th>الحالة</th><th>المتبرعون</th><th>الإجمالي (جنيه / ريال)</th><th>المدفوع (جنيه / ريال)</th><th>العجز</th></tr></thead><tbody id="repProjects"></tbody></table></div>
         </div>
 
@@ -333,7 +356,7 @@
             <button type="button" id="runRepDonations">تحديث</button>
             <button type="button" class="warn" id="exportRepDonations">تصدير CSV</button>
           </div>
-          <div id="repDonSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div id="repDonSummary" style="margin-bottom:8px;font-weight:600;color:var(--primary);"></div>
           <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>المشروع</th><th>المتبرع</th><th>القيمة بالجنيه</th><th>ما يساويها بالريال</th><th>الحالة</th></tr></thead><tbody id="repDonations"></tbody></table></div>
         </div>
 
@@ -358,7 +381,7 @@
             <button type="button" id="runRepFamStatus">تحديث</button>
             <button type="button" class="warn" id="exportRepFamStatus">تصدير CSV</button>
           </div>
-          <div id="repFamStatusSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div id="repFamStatusSummary" style="margin-bottom:8px;font-weight:600;color:var(--primary);"></div>
           <div class="table-wrap"><table><thead><tr><th>اسم الأسرة</th><th>التواصل</th><th>الحالة</th><th>الاحتياج</th><th>الحالة الصحية</th><th>عدد الأبناء</th></tr></thead><tbody id="repFamStatus"></tbody></table></div>
         </div>
 
@@ -383,17 +406,17 @@
             <button type="button" id="runRepFamAll">تحديث</button>
             <button type="button" class="warn" id="exportRepFamAll">تصدير CSV</button>
           </div>
-          <div id="repFamAllSummary" style="margin-bottom:8px;font-weight:600;color:#0f5c4c;"></div>
+          <div id="repFamAllSummary" style="margin-bottom:8px;font-weight:600;color:var(--primary);"></div>
           <div class="table-wrap"><table><thead><tr><th>#</th><th>اسم الأسرة</th><th>عدد الأبناء</th><th>الحالة</th><th>الاحتياج</th><th>الاغتراب</th></tr></thead><tbody id="repFamAll"></tbody></table></div>
         </div>
 
         <div id="rep-sec-fiscal_year" class="rep-panel hidden">
-          <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;align-items:center;display:flex;">
             <label for="repFiscalYear" style="font-weight:700;">السنة المالية:</label>
-            <select id="repFiscalYear"></select>
+            <select id="repFiscalYear" style="max-width:180px;"></select>
             <button type="button" id="btnPrintFiscal" class="ghost">طباعة السنة المالية</button>
           </div>
-          <div id="repFiscalSummary" style="margin-bottom:10px;font-weight:600;color:#0f5c4c;"></div>
+          <div id="repFiscalSummary" style="margin-bottom:10px;font-weight:600;color:var(--primary);"></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -510,7 +533,7 @@
         <div>
           <label>أشهر السنة المسددة</label>
           <div id="smMonthsBox" class="months-box"></div>
-          <div id="smMonthsCount" style="margin-top:6px;font-size:.85rem;color:#0f5c4c;font-weight:600;">عدد الأشهر المحددة: 0</div>
+          <div id="smMonthsCount" style="margin-top:6px;font-size:.85rem;color:var(--primary);font-weight:600;">عدد الأشهر المحددة: 0</div>
         </div>
         <div style="display:flex;gap:8px;"><button type="submit">حفظ الاشتراك</button><button type="button" class="danger" id="closeSubBtn">إغلاق</button></div>
       </form>
@@ -936,7 +959,6 @@
       applyRoleUI();
     }
 
-    // تفويض أحداث الجداول
     pBody.addEventListener("click", async (e) => {
       const btn = e.target.closest("button[data-act]"); if (!btn) return;
       const { act, id } = btn.dataset;
@@ -1049,7 +1071,6 @@
       await runMutation(() => sb.from("families").delete().eq("id", btn.dataset.famDel), "تم حذف سجل الأسرة");
     });
 
-    // --- إدارة الأسر والأبناء ---
     function fillGradeSelect(gradeEl, stage, selectedGrade = "") {
       const opts = GRADE_OPTIONS[stage] || [];
       gradeEl.innerHTML = opts.map(g => `<option value="${escapeHtml(g)}" ${g === selectedGrade ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
@@ -1133,7 +1154,6 @@
       }).join("") || `<tr><td colspan="7">لا توجد أسر مسجلة</td></tr>`;
     }
 
-    // --- النوافذ والنماذج ---
     closeEditMemBtn.addEventListener("click", () => editMemModal.classList.add("hidden"));
     editMemForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1278,7 +1298,6 @@
       if (ok) { expForm.reset(); expDate.value = new Date().toISOString().slice(0,10); syncExpDateRate(); syncExpenseTargetUI(); }
     });
 
-    // --- التقارير ---
     function downloadCsv(filename, rows) {
       const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g,'""')}"`).join(",")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type:"text/csv;charset=utf-8;" });
@@ -1391,6 +1410,7 @@
     function renderReports() {
       renderRepMembers(); renderRepSubs(); renderRepProjects(); renderRepDonations();
       renderRepContributors(); renderRepFamStatus(); renderRepStudents(); renderRepFamAll();
+      renderFiscalYearReport();
     }
 
     document.querySelectorAll(".rep-tab").forEach(btn => btn.addEventListener("click", () => {
@@ -1477,10 +1497,7 @@
         return (d.status || "approved") === "approved" && Number(dt.slice(0, 4)) === year;
       });
       const donSar = yearDonations.reduce((a, d) => a + Number(d.amount_sar || 0), 0);
-      const donSdg = yearDonations.reduce(
-        (a, d) => a + getDonationSdg(d, factor),
-        0
-      );
+      const donSdg = yearDonations.reduce((a, d) => a + getDonationSdg(d, factor), 0);
 
       const yearProjects = projsArr.filter(p => {
         const dt = String(p.created_at || "");
@@ -1508,34 +1525,10 @@
       }
 
       const rows = [
-        {
-          side: "اشتراكات الأعضاء",
-          count: yearSubs.length,
-          sdg: subPaidSdg,
-          sar: subPaidSar,
-          notes: `المستحق: ${subDueSar.toLocaleString("ar-SA")} ر.س`
-        },
-        {
-          side: "التبرعات المعتمدة",
-          count: yearDonations.length,
-          sdg: donSdg,
-          sar: donSar,
-          notes: "التبرعات الموافق عليها خلال السنة"
-        },
-        {
-          side: "المشروعات",
-          count: yearProjects.length,
-          sdg: projTargetSdg,
-          sar: projTargetSar,
-          notes: `المشاريع النشطة: ${activeProjCount}`
-        },
-        {
-          side: "الدعم والمصروفات",
-          count: yearExpenses.length,
-          sdg: expSdg,
-          sar: expSar,
-          notes: "إجمالي الدعم/المصروفات المسجلة"
-        }
+        { side: "اشتراكات الأعضاء", count: yearSubs.length, sdg: subPaidSdg, sar: subPaidSar, notes: `المستحق: ${subDueSar.toLocaleString("ar-SA")} ر.س` },
+        { side: "التبرعات المعتمدة", count: yearDonations.length, sdg: donSdg, sar: donSar, notes: "التبرعات الموافق عليها خلال السنة" },
+        { side: "المشروعات", count: yearProjects.length, sdg: projTargetSdg, sar: projTargetSar, notes: `المشاريع النشطة: ${activeProjCount}` },
+        { side: "الدعم والمصروفات", count: yearExpenses.length, sdg: expSdg, sar: expSar, notes: "إجمالي الدعم/المصروفات المسجلة" }
       ];
 
       tbody.innerHTML = rows.map(r => `<tr>
