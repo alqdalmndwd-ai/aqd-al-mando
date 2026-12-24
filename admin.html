@@ -210,7 +210,7 @@
       <div id="membersPanel" class="card panel">
         <div class="table-wrap">
           <table>
-            <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>البريد</th><th>الدور</th><th>الحالة</th></tr></thead>
             <tbody id="membersTbody"></tbody>
           </table>
         </div>
@@ -345,9 +345,13 @@
 
     async function loadDashboard(user) {
       const { data: profile, error } = await sb
-        .from("profiles").select("role, full_name").eq("id", user.id).maybeSingle();
+        .from("profiles").select("role").eq("id", user.id).maybeSingle();
 
-      if (error || !profile || !ALLOWED_ROLES.includes(profile.role)) {
+      if (error) {
+        showMsg(loginMsg, "خطأ في قراءة الصلاحية: " + error.message, "error");
+        return;
+      }
+      if (!profile || !ALLOWED_ROLES.includes(profile.role)) {
         await sb.auth.signOut();
         showMsg(loginMsg, "هذا الحساب غير مخوّل لدخول لوحة الإدارة.", "error");
         return;
@@ -361,7 +365,7 @@
       document.getElementById("userRoleLabel").textContent = "الدور: " + profile.role;
 
       const [membersRes, paymentsRes, decisionsRes] = await Promise.all([
-        sb.from("profiles").select("full_name, email, role, status").limit(200),
+        sb.from("profiles").select("email, role, status").limit(200),
         sb.from("payments").select("member_name, amount, paid_at, status").limit(200),
         sb.from("decisions").select("title, decided_at, status").limit(200),
       ]);
@@ -374,7 +378,7 @@
       document.getElementById("statPayments").textContent = payments.length;
 
       document.getElementById("membersTbody").innerHTML = members
-        .map((m) => `<tr><td>${escapeHtml(m.full_name)}</td><td>${escapeHtml(m.email)}</td><td>${escapeHtml(m.role)}</td><td>${escapeHtml(m.status)}</td></tr>`)
+        .map((m) => `<tr><td>${escapeHtml(m.email)}</td><td>${escapeHtml(m.role)}</td><td>${escapeHtml(m.status)}</td></tr>`)
         .join("");
 
       document.getElementById("paymentsTbody").innerHTML = payments
@@ -387,8 +391,8 @@
 
       document.getElementById("exportMembersCsvBtn").onclick = () => {
         downloadCsv("members.csv", [
-          ["full_name", "email", "role", "status"],
-          ...members.map((m) => [m.full_name, m.email, m.role, m.status]),
+          ["email", "role", "status"],
+          ...members.map((m) => [m.email, m.role, m.status]),
         ]);
       };
 
