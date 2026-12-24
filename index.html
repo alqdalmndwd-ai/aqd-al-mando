@@ -39,7 +39,6 @@
       100% { transform:translateX(100%); }
     }
 
-    /* شريط الأخبار المتحرك تحت شريط الآية */
     .news-ticker {
       overflow:hidden;
       border-radius:10px;
@@ -68,41 +67,18 @@
       color:#fff;
       font-size:.9rem;
     }
-    .news-ticker-label {
-      color:#fde68a;
-      font-weight:700;
-      font-size:.8rem;
-    }
-    .news-ticker-title {
-      font-weight:700;
-      color:#fff;
-    }
+    .news-ticker-label { color:#fde68a; font-weight:700; font-size:.8rem; }
+    .news-ticker-title { font-weight:700; color:#fff; }
     .news-detail-btn {
-      background:var(--gold);
-      color:#093b31;
-      border:0;
-      border-radius:6px;
-      padding:3px 10px;
-      font-size:.78rem;
-      font-weight:700;
-      cursor:pointer;
-      margin-inline-end:4px;
+      background:var(--gold); color:#093b31; border:0; border-radius:6px;
+      padding:3px 10px; font-size:.78rem; font-weight:700; cursor:pointer; margin-inline-end:4px;
     }
     .news-detail-btn:hover { filter:brightness(1.05); }
-    .news-ticker-status {
-      color:#fde68a;
-      font-size:.85rem;
-      font-weight:600;
-    }
+    .news-ticker-status { color:#fde68a; font-size:.85rem; font-weight:600; }
 
     @media (prefers-reduced-motion: reduce) {
       .verse-track, .news-ticker-track {
-        animation:none;
-        padding-inline-start:0;
-        display:flex;
-        justify-content:center;
-        flex-wrap:wrap;
-        white-space:normal;
+        animation:none; padding-inline-start:0; display:flex; justify-content:center; flex-wrap:wrap; white-space:normal;
       }
     }
 
@@ -120,10 +96,7 @@
       overflow:hidden; margin-top:7px; direction:rtl;
     }
     .hero-bar-progress > i {
-      display:block; height:100%;
-      background:var(--gold) !important;
-      border-radius:999px;
-      transition:width .35s ease;
+      display:block; height:100%; background:var(--gold) !important; border-radius:999px; transition:width .35s ease;
     }
     button, select { border-radius:8px; padding:7px 12px; font-family:inherit; }
     button { background:var(--accent); color:#fff; border:0; font-weight:700; cursor:pointer; }
@@ -155,7 +128,6 @@
     .proj-badge { display:inline-block; font-size:.74rem; padding:2px 8px; border-radius:999px; font-weight:700; background:#e6f4ef; color:#0f5c4c; white-space:nowrap; }
     .proj-badge.muted { background:#eef2f1; color:#5c6b66; }
 
-    /* نافذة تفاصيل الخبر */
     .news-modal-backdrop {
       position:fixed; inset:0; background:rgba(0,0,0,0.55);
       display:none; align-items:center; justify-content:center; padding:16px; z-index:999;
@@ -286,6 +258,8 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+    const normKey = (v) => String(v ?? "").trim().replace(/\s+/g, " ");
+
     function updateClock() {
       const el = document.getElementById("liveClock");
       if (!el) return;
@@ -308,13 +282,9 @@
       document.getElementById("newsModalBody").textContent = n.body || "لا توجد تفاصيل إضافية.";
       modalBackdrop.classList.add("open");
     }
-    function closeNewsModal() {
-      modalBackdrop.classList.remove("open");
-    }
+    function closeNewsModal() { modalBackdrop.classList.remove("open"); }
     document.getElementById("newsModalCloseX").addEventListener("click", closeNewsModal);
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeNewsModal();
-    });
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeNewsModal(); });
 
     function renderNewsTicker(rows, errorObj) {
       const track = document.getElementById("newsTickerTrack");
@@ -456,7 +426,7 @@
 
       if (subsRes.error) {
         const viewRes = await sb.from("subscription_public_monthly").select("*").eq("year", Number(selectedYear));
-        if (!viewRes.error && Array.isArray(viewRes.data) && viewRes.data.length) {
+        if (!viewRes.error && Array.isArray(viewRes.data)) {
           monthlyFromView = viewRes.data;
           noticeEl.style.display = "none";
         } else {
@@ -468,7 +438,30 @@
         subsRows = subsRes.data || [];
       }
 
-      const totalMembers = stats.reduce((a, r) => a + Number(r.members_count || 0), 0);
+      const mergedRegionsMap = new Map();
+      stats.forEach((row) => {
+        const country = normKey(row.country) || "غير محدد";
+        const region = normKey(row.region) || "غير محدد";
+        const key = `${country}__${region}`;
+        const prev = mergedRegionsMap.get(key) || {
+          country,
+          region,
+          members_count: 0,
+          paid_members_count: 0,
+          paid_sar: 0,
+          has_paid_members_count: false
+        };
+        prev.members_count += Number(row.members_count || 0);
+        if (typeof row.paid_members_count !== "undefined" && row.paid_members_count !== null) {
+          prev.paid_members_count += Number(row.paid_members_count || 0);
+          prev.has_paid_members_count = true;
+        }
+        prev.paid_sar += Number(row.paid_sar || 0);
+        mergedRegionsMap.set(key, prev);
+      });
+      const mergedRegions = Array.from(mergedRegionsMap.values());
+
+      const totalMembers = mergedRegions.reduce((a, r) => a + Number(r.members_count || 0), 0);
       const monthCounts = Array(MONTHS_COUNT).fill(0);
       let contributorsCount = 0;
 
@@ -526,14 +519,13 @@
         <td class="col-compact"><strong class="def">${overallDefPct}%</strong></td>
       </tr>`;
 
-      document.getElementById("regionsGrid").innerHTML = stats.map(row => {
-        const count = Number(row.members_count || 0);
-        const paidMembers = Number(row.paid_members_count ?? 0);
-        const paidSar = Number(row.paid_sar || 0);
+      document.getElementById("regionsGrid").innerHTML = mergedRegions.map(row => {
+        const count = row.members_count;
+        const paidMembers = row.paid_members_count;
         const dueSar = count * MONTHS_COUNT * 25;
-        const pct = typeof row.paid_members_count !== "undefined" && count > 0
+        const pct = row.has_paid_members_count && count > 0
           ? Math.min(100, Math.round((paidMembers / count) * 100))
-          : (dueSar > 0 ? Math.min(100, Math.round((paidSar / dueSar) * 100)) : 0);
+          : (dueSar > 0 ? Math.min(100, Math.round((row.paid_sar / dueSar) * 100)) : 0);
         const defPct = Math.max(0, 100 - pct);
 
         return `<div class="region-box">
@@ -542,7 +534,7 @@
             <span class="ok">${pct}%</span>
           </div>
           <div class="region-meta"><span>عدد الأعضاء</span><strong>${count}</strong></div>
-          <div class="region-meta"><span>عدد المساهمين</span><strong>${typeof row.paid_members_count !== "undefined" ? paidMembers : "-"}</strong></div>
+          <div class="region-meta"><span>عدد المساهمين</span><strong>${row.has_paid_members_count ? paidMembers : "-"}</strong></div>
           <div class="region-meta"><span>نسبة دفع الاشتراكات</span><span class="ok">${pct}%</span></div>
           <div class="region-meta"><span>نسبة العجز</span><span class="def">${defPct}%</span></div>
           <div class="bar"><i style="width:${pct}%"></i></div>
