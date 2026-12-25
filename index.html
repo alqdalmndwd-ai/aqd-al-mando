@@ -90,7 +90,12 @@
       font-size:.9rem;
     }
     .news-ticker-label { color:#fde68a; font-weight:700; font-size:.8rem; }
-    .news-ticker-title { font-weight:700; color:#fff; }
+    .news-ticker-title { font-weight:700; }
+    .news-cat-social { color:#ffffff; }
+    .news-cat-nutrition { color:#111827; background:#fde68a; padding:1px 7px; border-radius:6px; }
+    .news-cat-joy { color:#ff4fa3; text-shadow:0 0 8px rgba(255, 215, 0, 0.45); font-weight:800; }
+    .news-cat-sports { color:#fde68a; }
+
     .news-detail-btn {
       background:var(--gold); color:#093b31; border:0; border-radius:6px;
       padding:3px 10px; font-size:.78rem; font-weight:700; cursor:pointer;
@@ -230,7 +235,6 @@
     </div>
   </header>
 
-  <!-- نافذة تفاصيل الخبر -->
   <div id="newsModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
     <div class="news-modal">
       <div class="news-modal-head">
@@ -242,7 +246,6 @@
     </div>
   </div>
 
-  <!-- نافذة أرشيف الأخبار -->
   <div id="archiveModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
     <div class="news-modal">
       <div class="news-modal-head">
@@ -341,7 +344,6 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // نافذة تفاصيل الخبر
     const modalBackdrop = document.getElementById("newsModalBackdrop");
     function openNewsModalById(id) {
       const n = allNewsRows.find(x => String(x.id) === String(id));
@@ -357,7 +359,6 @@
     document.getElementById("newsModalCloseX").addEventListener("click", closeNewsModal);
     modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeNewsModal(); });
 
-    // نافذة أرشيف الأخبار
     const archiveBackdrop = document.getElementById("archiveModalBackdrop");
     const archiveSearch = document.getElementById("archiveSearch");
     const archiveCategory = document.getElementById("archiveCategory");
@@ -400,6 +401,26 @@
       if (btn) openNewsModalById(btn.dataset.newsId);
     });
 
+    function getNewsColorClass(category) {
+      const c = String(category || "").trim();
+      if (c === "تغذية") return "news-cat-nutrition";
+      if (c === "فرح") return "news-cat-joy";
+      if (c === "رياضية") return "news-cat-sports";
+      return "news-cat-social";
+    }
+
+    function isNewsActiveInTicker(n) {
+      const now = Date.now();
+      if (n.expires_at) {
+        const exp = Date.parse(n.expires_at);
+        if (Number.isFinite(exp)) return exp > now;
+      }
+      const days = Math.min(10, Math.max(1, Number(n.ticker_days || 3)));
+      const created = Date.parse(n.created_at || "");
+      if (!Number.isFinite(created)) return true;
+      return (created + days * 24 * 60 * 60 * 1000) > now;
+    }
+
     function renderNewsTicker(rows, errorObj) {
       if (!newsTickerTrack) return;
       if (errorObj) {
@@ -409,23 +430,24 @@
         return;
       }
       allNewsRows = Array.isArray(rows) ? rows : [];
-      // الاحتفاظ بأحدث 3 أخبار فقط في الشريط المتحرك (وعند إضافة رابع يخرج الأقدم تلقائياً)
-      tickerNewsRows = allNewsRows.slice(0, MAX_TICKER_NEWS);
+      tickerNewsRows = allNewsRows.filter(isNewsActiveInTicker).slice(0, MAX_TICKER_NEWS);
 
       if (!tickerNewsRows.length) {
-        newsTickerTrack.innerHTML = `<span class="news-ticker-status">أرشيف الأخبار: لا توجد أخبار منشورة حالياً.</span>`;
+        newsTickerTrack.innerHTML = `<span class="news-ticker-status">لا توجد أخبار سارية في الشريط حالياً — راجع أرشيف الأخبار.</span>`;
         return;
       }
 
-      const itemsHtml = tickerNewsRows.map(n => `
-        <span class="news-ticker-item">
-          <span class="news-ticker-label">أرشيف الأخبار:</span>
-          <span class="news-ticker-title">${escapeHtml(n.title || "خبر")}</span>
-          <button type="button" class="news-detail-btn" data-news-id="${escapeHtml(n.id)}">تفاصيل الخبر</button>
-        </span>
-      `).join("");
+      const itemsHtml = tickerNewsRows.map(n => {
+        const colorCls = getNewsColorClass(n.category);
+        return `
+          <span class="news-ticker-item">
+            <span class="news-ticker-label">أخبار العقدة:</span>
+            <span class="news-ticker-title ${colorCls}">${escapeHtml(n.title || "خبر")}</span>
+            <button type="button" class="news-detail-btn" data-news-id="${escapeHtml(n.id)}">تفاصيل الخبر</button>
+          </span>
+        `;
+      }).join("");
 
-      // تكرار خفيف لضمان استمرار الحركة بدون فراغ طويل
       newsTickerTrack.innerHTML = tickerNewsRows.length === 1 ? `${itemsHtml}${itemsHtml}` : itemsHtml;
     }
 
