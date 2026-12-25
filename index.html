@@ -20,33 +20,67 @@
       font-variant-numeric:tabular-nums;
     }
 
-    .verse-marquee {
+    .verse-marquee,
+    .news-ticker {
       overflow:hidden;
-      border-radius:10px; background:rgba(255,255,255,0.08);
+      position:relative;
+      border-radius:10px;
+      margin:0 0 8px;
+    }
+    .verse-marquee {
+      background:rgba(255,255,255,0.08);
       border:1px solid rgba(255,255,255,0.16);
-      padding:8px 16px; margin:0 0 8px;
-      text-align:center;
+      padding:7px 12px;
     }
     .verse-track {
-      display:inline-flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
-      font-size:1.05rem; font-weight:700; color:#fff;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+      padding-inline:16px;
+      font-size:1.05rem;
+      font-weight:700;
+      color:#fff;
+      will-change:transform;
+      animation:marqueeRtl 24s linear infinite;
     }
     .verse-say { color:#fde68a; font-size:.95rem; font-weight:700; }
     .verse-ref { color:rgba(255,255,255,0.85); font-size:.86rem; font-weight:600; }
 
     .news-ticker {
-      overflow:hidden;
-      border-radius:10px;
       background:rgba(0,0,0,0.22);
       border:1px solid rgba(245,196,81,0.35);
-      padding:8px 14px;
-      margin:0 0 10px;
-    }
-    .news-ticker-track {
+      padding:7px 12px;
+      margin-bottom:10px;
       display:flex;
       align-items:center;
-      gap:14px;
-      flex-wrap:wrap;
+      gap:10px;
+    }
+    .news-ticker-viewport {
+      overflow:hidden;
+      flex:1;
+      min-width:0;
+    }
+    .news-ticker:hover .news-ticker-track,
+    .verse-marquee:hover .verse-track {
+      animation-play-state:paused;
+    }
+    .news-ticker-track {
+      display:inline-flex;
+      align-items:center;
+      gap:24px;
+      white-space:nowrap;
+      padding-inline:16px;
+      will-change:transform;
+      animation:newsSlideRtl 28s linear infinite;
+    }
+    @keyframes marqueeRtl {
+      0%   { transform:translateX(-100%); }
+      100% { transform:translateX(100%); }
+    }
+    @keyframes newsSlideRtl {
+      0%   { transform:translateX(-100%); }
+      100% { transform:translateX(100%); }
     }
     .news-ticker-item {
       display:inline-flex;
@@ -54,9 +88,6 @@
       gap:8px;
       color:#fff;
       font-size:.9rem;
-      background:rgba(255,255,255,0.07);
-      padding:4px 10px;
-      border-radius:8px;
     }
     .news-ticker-label { color:#fde68a; font-weight:700; font-size:.8rem; }
     .news-ticker-title { font-weight:700; color:#fff; }
@@ -65,7 +96,26 @@
       padding:3px 10px; font-size:.78rem; font-weight:700; cursor:pointer;
     }
     .news-detail-btn:hover { filter:brightness(1.05); }
+    .archive-btn {
+      background:rgba(255,255,255,0.16);
+      color:#fde68a;
+      border:1px solid rgba(253,230,138,0.45);
+      border-radius:8px;
+      padding:5px 12px;
+      font-size:.8rem;
+      font-weight:700;
+      cursor:pointer;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+    .archive-btn:hover { background:rgba(255,255,255,0.26); }
     .news-ticker-status { color:#fde68a; font-size:.85rem; font-weight:600; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .verse-track, .news-ticker-track {
+        animation:none; display:flex; flex-wrap:wrap; white-space:normal;
+      }
+    }
 
     .welcome-line { text-align:center; font-size:1rem; color:#fde68a; font-weight:700; margin-bottom:4px; }
     .hero-bar { display:grid; gap:12px; grid-template-columns:minmax(320px, 2.5fr) minmax(210px, 0.8fr); margin-top:14px; align-items:stretch; }
@@ -83,9 +133,9 @@
     .hero-bar-progress > i {
       display:block; height:100%; background:var(--gold) !important; border-radius:999px; transition:width .35s ease;
     }
-    button, select { border-radius:8px; padding:7px 12px; font-family:inherit; }
+    button, select, input { border-radius:8px; padding:7px 12px; font-family:inherit; }
     button { background:var(--accent); color:#fff; border:0; font-weight:700; cursor:pointer; }
-    select { border:1px solid var(--border); background:#fff; color:#182220; }
+    select, input { border:1px solid var(--border); background:#fff; color:#182220; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin:16px 0; box-shadow:0 6px 18px rgba(15, 92, 76, 0.04); }
     .table-wrap { overflow-x:auto; width:100%; }
     table { width:100%; border-collapse:collapse; font-size:0.78rem; }
@@ -119,7 +169,8 @@
     }
     .news-modal-backdrop.open { display:flex; }
     .news-modal {
-      background:#fff; color:#182220; border-radius:14px; max-width:560px; width:100%;
+      background:#fff; color:#182220; border-radius:14px; max-width:720px; width:100%;
+      max-height:88vh; overflow:auto;
       padding:20px; box-shadow:0 16px 40px rgba(0,0,0,0.28); border-top:4px solid var(--primary);
     }
     .news-modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px; }
@@ -127,6 +178,11 @@
     .news-modal-meta { font-size:.82rem; color:var(--muted); margin-bottom:12px; }
     .news-modal-body { margin:0 0 16px; white-space:pre-line; font-size:.96rem; color:#2b3834; }
     .news-modal-close { background:var(--dark); color:#fff; padding:6px 14px; border-radius:8px; cursor:pointer; }
+    .archive-controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .archive-item { border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; background:#fafcfb; }
+    .archive-item-head { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:.82rem; color:var(--muted); margin-bottom:4px; }
+    .archive-item-title { margin:0 0 6px; font-size:1rem; color:var(--dark); }
+    .archive-item-body { margin:0; white-space:pre-line; font-size:.9rem; color:#2b3834; }
   </style>
 </head>
 <body>
@@ -145,9 +201,12 @@
       </div>
 
       <div class="news-ticker" aria-label="شريط أخبار مدينة العقدة المغاربة">
-        <div id="newsTickerTrack" class="news-ticker-track">
-          <span class="news-ticker-status">جاري تحميل أخبار مدينة العقدة المغاربة...</span>
+        <div class="news-ticker-viewport">
+          <div id="newsTickerTrack" class="news-ticker-track">
+            <span class="news-ticker-status">جاري تحميل أخبار مدينة العقدة المغاربة...</span>
+          </div>
         </div>
+        <button type="button" id="openArchiveBtn" class="archive-btn">أرشيف الأخبار</button>
       </div>
 
       <div class="welcome-line">مرحباً بكم في البوابة الإلكترونية لمنظمة العقد المنضود الخيرية</div>
@@ -171,6 +230,7 @@
     </div>
   </header>
 
+  <!-- نافذة تفاصيل الخبر -->
   <div id="newsModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
     <div class="news-modal">
       <div class="news-modal-head">
@@ -179,6 +239,27 @@
       </div>
       <div id="newsModalMeta" class="news-modal-meta"></div>
       <p id="newsModalBody" class="news-modal-body"></p>
+    </div>
+  </div>
+
+  <!-- نافذة أرشيف الأخبار -->
+  <div id="archiveModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+    <div class="news-modal">
+      <div class="news-modal-head">
+        <h3 id="archiveModalTitle" class="news-modal-title">أرشيف الأخبار</h3>
+        <button type="button" id="archiveModalCloseX" class="news-modal-close">إغلاق</button>
+      </div>
+      <div class="archive-controls">
+        <input id="archiveSearch" placeholder="بحث في الأرشيف..." style="flex:1;min-width:180px;" />
+        <select id="archiveCategory">
+          <option value="">كل التصنيفات</option>
+          <option value="تغذية">تغذية</option>
+          <option value="فرح">فرح</option>
+          <option value="اجتماعية">اجتماعية</option>
+          <option value="رياضية">رياضية</option>
+        </select>
+      </div>
+      <div id="archiveList"></div>
     </div>
   </div>
 
@@ -238,7 +319,10 @@
     const DEFAULT_FACTOR = 600;
     const MONTHS_COUNT = 12;
     const START_YEAR = 2023;
-    let latestNewsRows = [];
+    const MAX_TICKER_NEWS = 3;
+
+    let allNewsRows = [];
+    let tickerNewsRows = [];
 
     const escapeHtml = (v) => String(v ?? "")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -257,14 +341,15 @@
     updateClock();
     setInterval(updateClock, 1000);
 
+    // نافذة تفاصيل الخبر
     const modalBackdrop = document.getElementById("newsModalBackdrop");
-    function openNewsModal(idx) {
-      const n = latestNewsRows[idx];
+    function openNewsModalById(id) {
+      const n = allNewsRows.find(x => String(x.id) === String(id));
       if (!n) return;
       const cat = String(n.category || "").trim() || "خبر";
       const dt = String(n.created_at || "").slice(0, 10);
       document.getElementById("newsModalTitle").textContent = n.title || "تفاصيل الخبر";
-      document.getElementById("newsModalMeta").textContent = `أخبار مدينة العقدة المغاربة • ${cat}${dt ? " • " + dt : ""}`;
+      document.getElementById("newsModalMeta").textContent = `أرشيف الأخبار • ${cat}${dt ? " • " + dt : ""}`;
       document.getElementById("newsModalBody").textContent = n.body || "لا توجد تفاصيل إضافية.";
       modalBackdrop.classList.add("open");
     }
@@ -272,32 +357,76 @@
     document.getElementById("newsModalCloseX").addEventListener("click", closeNewsModal);
     modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeNewsModal(); });
 
+    // نافذة أرشيف الأخبار
+    const archiveBackdrop = document.getElementById("archiveModalBackdrop");
+    const archiveSearch = document.getElementById("archiveSearch");
+    const archiveCategory = document.getElementById("archiveCategory");
+    const archiveList = document.getElementById("archiveList");
+
+    function renderArchiveList() {
+      const q = (archiveSearch.value || "").trim().toLowerCase();
+      const cat = archiveCategory.value;
+      const filtered = allNewsRows.filter(n => {
+        if (cat && n.category !== cat) return false;
+        if (q && !`${n.title || ""} ${n.body || ""} ${n.category || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      archiveList.innerHTML = filtered.length
+        ? filtered.map(n => `
+          <article class="archive-item">
+            <div class="archive-item-head">
+              <span><strong>${escapeHtml(n.category || "خبر")}</strong></span>
+              <span>${escapeHtml(String(n.created_at || "").slice(0, 10))}</span>
+            </div>
+            <h4 class="archive-item-title">${escapeHtml(n.title || "خبر")}</h4>
+            <p class="archive-item-body">${escapeHtml(n.body || "")}</p>
+          </article>
+        `).join("")
+        : `<p style="color:var(--muted);">لا توجد أخبار مطابقة في الأرشيف.</p>`;
+    }
+
+    document.getElementById("openArchiveBtn").addEventListener("click", () => {
+      renderArchiveList();
+      archiveBackdrop.classList.add("open");
+    });
+    document.getElementById("archiveModalCloseX").addEventListener("click", () => archiveBackdrop.classList.remove("open"));
+    archiveBackdrop.addEventListener("click", (e) => { if (e.target === archiveBackdrop) archiveBackdrop.classList.remove("open"); });
+    archiveSearch.addEventListener("input", renderArchiveList);
+    archiveCategory.addEventListener("change", renderArchiveList);
+
     const newsTickerTrack = document.getElementById("newsTickerTrack");
     newsTickerTrack.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-news-idx]");
-      if (btn) openNewsModal(Number(btn.dataset.newsIdx));
+      const btn = e.target.closest("[data-news-id]");
+      if (btn) openNewsModalById(btn.dataset.newsId);
     });
 
     function renderNewsTicker(rows, errorObj) {
       if (!newsTickerTrack) return;
       if (errorObj) {
-        latestNewsRows = [];
-        newsTickerTrack.innerHTML = `<span class="news-ticker-status">أخبار مدينة العقدة المغاربة: تعذر التحميل حالياً (${escapeHtml(errorObj.message || "خطأ")}).</span>`;
+        allNewsRows = [];
+        tickerNewsRows = [];
+        newsTickerTrack.innerHTML = `<span class="news-ticker-status">أرشيف الأخبار: تعذر التحميل حالياً (${escapeHtml(errorObj.message || "خطأ")}).</span>`;
         return;
       }
-      latestNewsRows = Array.isArray(rows) ? rows : [];
-      if (!latestNewsRows.length) {
-        newsTickerTrack.innerHTML = `<span class="news-ticker-status">أخبار مدينة العقدة المغاربة: لا توجد أخبار منشورة حالياً.</span>`;
+      allNewsRows = Array.isArray(rows) ? rows : [];
+      // الاحتفاظ بأحدث 3 أخبار فقط في الشريط المتحرك (وعند إضافة رابع يخرج الأقدم تلقائياً)
+      tickerNewsRows = allNewsRows.slice(0, MAX_TICKER_NEWS);
+
+      if (!tickerNewsRows.length) {
+        newsTickerTrack.innerHTML = `<span class="news-ticker-status">أرشيف الأخبار: لا توجد أخبار منشورة حالياً.</span>`;
         return;
       }
-      newsTickerTrack.innerHTML = latestNewsRows.map((n, idx) => {
-        const title = escapeHtml(n.title || "خبر");
-        return `<span class="news-ticker-item">
-          <span class="news-ticker-label">أخبار مدينة العقدة المغاربة:</span>
-          <span class="news-ticker-title">${title}</span>
-          <button type="button" class="news-detail-btn" data-news-idx="${idx}">تفاصيل الخبر</button>
-        </span>`;
-      }).join("");
+
+      const itemsHtml = tickerNewsRows.map(n => `
+        <span class="news-ticker-item">
+          <span class="news-ticker-label">أرشيف الأخبار:</span>
+          <span class="news-ticker-title">${escapeHtml(n.title || "خبر")}</span>
+          <button type="button" class="news-detail-btn" data-news-id="${escapeHtml(n.id)}">تفاصيل الخبر</button>
+        </span>
+      `).join("");
+
+      // تكرار خفيف لضمان استمرار الحركة بدون فراغ طويل
+      newsTickerTrack.innerHTML = tickerNewsRows.length === 1 ? `${itemsHtml}${itemsHtml}` : itemsHtml;
     }
 
     const yearSelect = document.getElementById("yearFilter");
@@ -390,6 +519,7 @@
       ]);
 
       renderNewsTicker(newsRes.data || [], newsRes.error);
+      if (archiveBackdrop.classList.contains("open")) renderArchiveList();
 
       const factor = Number(settingsRes.data?.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
       document.getElementById("bankAcc").textContent = settingsRes.data?.bank_account || "9800000";
