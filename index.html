@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -38,7 +38,7 @@
       flex-wrap:wrap;
       gap:10px;
     }
-    header h1 { margin:0; font-size:1.15rem; font-weight:800; }
+    header h1 { margin:0; font-size:1.2rem; font-weight:800; }
     .header-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:.85rem; }
     .pill {
       background:rgba(255,255,255,0.14);
@@ -47,44 +47,34 @@
       border-radius:999px;
       font-weight:600;
     }
-    .wrap { max-width:1280px; margin:14px auto; padding:0 14px 40px; }
+    .wrap { max-width:1280px; margin:16px auto; padding:0 14px 40px; }
     .marquee-box {
       overflow:hidden;
+      white-space:nowrap;
       border-radius:10px;
-      padding:8px 14px;
-      margin-bottom:8px;
+      padding:8px 12px;
+      margin-bottom:10px;
       border:1px solid var(--border);
-      text-align:center;
-    }
-    .welcome-marquee {
       background:linear-gradient(135deg, #093b31, #0f5c4c);
       color:#fde68a;
       font-weight:700;
       font-size:.9rem;
     }
-    .verse-banner {
-      background:#ffffff;
-      border-right:4px solid var(--accent);
-      color:var(--dark);
-      font-weight:700;
-      font-size:.95rem;
+    .marquee-track {
+      display:inline-block;
+      padding-inline-start:100%;
+      animation:slideRtl 24s linear infinite;
+    }
+    @keyframes slideRtl {
+      0% { transform:translateX(0); }
+      100% { transform:translateX(100%); }
     }
     .stats-grid {
       display:grid;
       gap:10px;
-      grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
       margin-bottom:14px;
     }
-    .stat-box {
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:12px;
-      padding:12px;
-      text-align:center;
-      box-shadow:0 4px 12px rgba(0,0,0,0.03);
-    }
-    .stat-box span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:4px; }
-    .stat-box b { font-size:1.3rem; color:var(--dark); font-weight:800; }
     .stat-card {
       border-radius:12px;
       padding:12px 14px;
@@ -150,6 +140,7 @@
     table { width:100%; border-collapse:collapse; font-size:.88rem; }
     th, td { border-bottom:1px solid var(--border); padding:8px; text-align:right; }
     th { background:#f3f7f5; color:var(--dark); }
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
     input, select {
       padding:8px 10px;
       border:1px solid var(--border);
@@ -169,7 +160,7 @@
       display:none;
     }
     .progress { height:8px; background:#e5ece8; border-radius:999px; overflow:hidden; margin-top:6px; }
-    .progress > div { height:100%; background:var(--accent); }
+    .progress > div { height:100%; background:var(--primary); }
   </style>
 </head>
 <body>
@@ -177,53 +168,37 @@
     <h1>بوابة منظمة العقد المنضود الخيرية — صفحة العضو</h1>
     <div class="header-meta">
       <span class="pill" id="ratePill">سعر الصرف: --</span>
-      <span class="pill" id="bankPill">حساب بنكك: --</span>
+      <span class="pill" id="bankPill">بنكك: --</span>
       <button type="button" id="refreshBtn">تحديث البيانات</button>
     </div>
   </header>
 
   <div class="wrap">
-    <div class="marquee-box welcome-marquee">مرحباً بكم في البوابة الإلكترونية لمنظمة العقد المنضود الخيرية — الاشتراك الشهري: 25 ريال (أو ما يعادله بالجنيه)</div>
-    <div class="marquee-box verse-banner">قال تعالى: ﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾ — سورة المائدة (2)</div>
+    <div class="marquee-box">
+      <div class="marquee-track">مرحباً بكم في بوابة منظمة العقد المنضود الخيرية — متابعة الأخبار والمشاريع والاشتراكات بشفافية</div>
+    </div>
 
     <div id="errBox" class="err-box"></div>
 
-    <!-- الأرصدة المالية -->
-    <section class="stats-grid" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));">
+    <section class="stats-grid">
       <div class="stat-card g-green"><span>الرصيد العام (الصندوق)</span><b id="balGeneral">0</b></div>
       <div class="stat-card g-blue"><span>إجمالي الاشتراكات</span><b id="balSubs">0</b></div>
       <div class="stat-card g-amber"><span>التبرعات المعتمدة</span><b id="balDonations">0</b></div>
-    </section>
-
-    <!-- إحصائيات الأسر والطلاب (أرقام فقط عبر RPC) -->
-    <section class="card">
-      <div class="card-head">
-        <h2>إحصائيات الأسر والطلاب</h2>
-        <span style="font-size:.8rem;color:var(--muted);">تُحسب مباشرة من الخادم لحماية الخصوصية وسرعة التحميل</span>
-      </div>
-      <div class="stats-grid" style="margin-bottom:0;">
-        <div class="stat-box"><span>عدد الأسر</span><b id="stFamilies">0</b></div>
-        <div class="stat-box"><span>إجمالي الأبناء</span><b id="stTotalChildren">0</b></div>
-        <div class="stat-box"><span>الأطفال (دون المدرسة)</span><b id="stKids">0</b></div>
-        <div class="stat-box"><span>طلاب الابتدائي</span><b id="stPrimary">0</b></div>
-        <div class="stat-box"><span>طلاب المتوسط</span><b id="stMiddle">0</b></div>
-        <div class="stat-box"><span>طلاب الثانوي</span><b id="stHigh">0</b></div>
-        <div class="stat-box"><span>طلاب الجامعة</span><b id="stUniversity">0</b></div>
-        <div class="stat-box"><span>الخريجين</span><b id="stGraduates">0</b></div>
-      </div>
     </section>
 
     <!-- أخبار الأمانة العامة -->
     <section class="card">
       <div class="card-head">
         <h2>أخبار الأمانة العامة</h2>
-        <select id="newsFilter">
-          <option value="">كل التصنيفات</option>
-          <option value="تغذية">تغذية</option>
-          <option value="فرح">فرح</option>
-          <option value="اجتماعية">اجتماعية</option>
-          <option value="رياضية">رياضية</option>
-        </select>
+        <div class="filters" style="margin:0;">
+          <select id="newsFilter">
+            <option value="">كل التصنيفات</option>
+            <option value="تغذية">تغذية</option>
+            <option value="فرح">فرح</option>
+            <option value="اجتماعية">اجتماعية</option>
+            <option value="رياضية">رياضية</option>
+          </select>
+        </div>
       </div>
       <div id="newsGrid" class="news-grid">
         <p style="color:var(--muted);">جاري تحميل الأخبار...</p>
@@ -232,7 +207,7 @@
 
     <!-- المشاريع -->
     <section class="card">
-      <div class="card-head"><h2>المشاريع القائمة وسريانها</h2></div>
+      <div class="card-head"><h2>المشاريع</h2></div>
       <div id="projectsGrid" class="news-grid"></div>
     </section>
 
@@ -240,7 +215,9 @@
     <section class="card">
       <div class="card-head">
         <h2>الأعضاء والاشتراكات</h2>
-        <input id="memberSearch" placeholder="بحث بالاسم أو الدولة..." />
+        <div class="filters" style="margin:0;">
+          <input id="memberSearch" placeholder="بحث بالاسم أو الدولة..." />
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -329,10 +306,7 @@
               <span>${escapeHtml(p.status || "نشط")}</span>
             </div>
             <h3 class="news-title">${escapeHtml(p.title)}</h3>
-            <div style="font-size:.86rem;">
-              الإجمالي: <strong>${target.toLocaleString("ar-SA")} ر.س</strong><br>
-              المدفوع: <strong>${paid.toLocaleString("ar-SA")} ر.س</strong> (${pct}%)
-            </div>
+            <div style="font-size:.86rem;">المدفوع: <strong>${paid.toLocaleString("ar-SA")}</strong> من ${target.toLocaleString("ar-SA")} ر.س (${pct}%)</div>
             <div class="progress"><div style="width:${pct}%"></div></div>
           </div>
         `;
@@ -358,9 +332,8 @@
 
     async function loadPortal() {
       showErr("");
-      const [sRes, statsRes, nRes, pRes, mRes, dRes, subRes, expRes] = await Promise.all([
+      const [sRes, nRes, pRes, mRes, dRes, subRes, expRes] = await Promise.all([
         sb.from("app_settings").select("*").eq("id", 1).single(),
-        sb.rpc("get_families_stats"),
         sb.from("news").select("*").order("created_at", { ascending: false }),
         sb.from("projects").select("*").order("created_at", { ascending: false }),
         sb.from("members").select("*").order("created_at", { ascending: false }),
@@ -372,25 +345,12 @@
       if (sRes.data) {
         factor = Number(sRes.data.exchange_rate) > 0 ? Number(sRes.data.exchange_rate) : 600;
         document.getElementById("ratePill").textContent = `سعر الصرف: ${factor}`;
-        document.getElementById("bankPill").textContent = `حساب بنكك: ${sRes.data.bank_account || "--"}`;
-      }
-
-      if (statsRes.data) {
-        const st = statsRes.data;
-        document.getElementById("stFamilies").textContent = Number(st.total_families || 0).toLocaleString("ar-SA");
-        document.getElementById("stTotalChildren").textContent = Number(st.total_children || 0).toLocaleString("ar-SA");
-        document.getElementById("stKids").textContent = Number(st.kids || 0).toLocaleString("ar-SA");
-        document.getElementById("stPrimary").textContent = Number(st.primary || 0).toLocaleString("ar-SA");
-        document.getElementById("stMiddle").textContent = Number(st.middle || 0).toLocaleString("ar-SA");
-        document.getElementById("stHigh").textContent = Number(st.high || 0).toLocaleString("ar-SA");
-        document.getElementById("stUniversity").textContent = Number(st.university || 0).toLocaleString("ar-SA");
-        document.getElementById("stGraduates").textContent = Number(st.graduates || 0).toLocaleString("ar-SA");
+        document.getElementById("bankPill").textContent = `بنكك: ${sRes.data.bank_account || "--"}`;
       }
 
       if (nRes.error) {
-        showErr("تعذر قراءة جدول الأخبار (news): " + nRes.error.message);
+        showErr("تعذر قراءة جدول الأخبار (news): تأكد من تفعيل سياسة SELECT في RLS. التفاصيل: " + nRes.error.message);
       }
-
       newsRows = nRes.data || [];
       projectsRows = pRes.data || [];
       membersRows = mRes.data || [];
