@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -91,6 +91,9 @@
     .toast { border-radius:9px; padding:9px 12px; margin-bottom:10px; font-weight:600; font-size:.85rem; }
     .toast.err { background:#fef3f2; border:1px solid #fecdca; color:#b42318; }
     .toast.ok { background:#ecfdf3; border:1px solid #abefc6; color:#067647; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.74rem; font-weight:700; }
+    .badge-ok { background:#ecfdf3; color:#067647; }
+    .badge-muted { background:#eef2f1; color:#5c6b66; }
     .hidden { display:none!important; }
   </style>
 </head>
@@ -137,7 +140,7 @@
         <button type="button" class="tab" data-t="news">أخبار الأمانة العامة</button>
       </div>
 
-      <!-- تبويب حفظ الأسر فقط (بدون جلب 100 ألف أسرة) -->
+      <!-- تبويب حفظ الأسر فقط -->
       <section id="t-families" class="card panel">
         <h3 style="margin-top:0;">تسجيل وحفظ أسرة جديدة</h3>
         <form id="famForm" class="grid-tight">
@@ -270,25 +273,58 @@
         </div>
       </section>
 
-      <!-- تبويب الأخبار -->
+      <!-- تبويب أخبار الأمانة العامة -->
       <section id="t-news" class="card panel hidden">
-        <h3 style="margin-top:0;">إضافة خبر للأمانة العامة</h3>
+        <h3 style="margin-top:0;">إضافة خبر للأمانة العامة (مدة الظهور في الشريط من 1 إلى 10 أيام)</h3>
         <form id="newsForm" style="display:grid;gap:8px;margin-bottom:12px;">
           <div class="grid-tight">
-            <input id="newsTitle" placeholder="عنوان الخبر" required />
-            <select id="newsCategory">
-              <option value="تغذية">تغذية</option>
-              <option value="فرح">فرح</option>
-              <option value="اجتماعية" selected>اجتماعية</option>
-              <option value="رياضية">رياضية</option>
-            </select>
+            <div>
+              <label>عنوان الخبر</label>
+              <input id="newsTitle" placeholder="عنوان الخبر" required />
+            </div>
+            <div>
+              <label>نوع الخبر</label>
+              <select id="newsCategory">
+                <option value="اجتماعية" selected>اجتماعية</option>
+                <option value="تغذية">تغذية</option>
+                <option value="فرح">فرح</option>
+                <option value="رياضية">رياضية</option>
+              </select>
+            </div>
+            <div>
+              <label>مدة الظهور في الشريط</label>
+              <select id="newsDays">
+                <option value="1">1 يوم في الشريط</option>
+                <option value="2">2 يوم في الشريط</option>
+                <option value="3" selected>3 أيام في الشريط</option>
+                <option value="4">4 أيام في الشريط</option>
+                <option value="5">5 أيام في الشريط</option>
+                <option value="6">6 أيام في الشريط</option>
+                <option value="7">7 أيام في الشريط</option>
+                <option value="8">8 أيام في الشريط</option>
+                <option value="9">9 أيام في الشريط</option>
+                <option value="10">10 أيام في الشريط</option>
+              </select>
+            </div>
           </div>
-          <textarea id="newsBody" rows="3" placeholder="نص الخبر..." required></textarea>
+          <div>
+            <label>نص الخبر</label>
+            <textarea id="newsBody" rows="3" placeholder="نص الخبر..." required></textarea>
+          </div>
           <div><button type="submit">نشر الخبر</button></div>
         </form>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>التاريخ</th><th>التصنيف</th><th>العنوان</th><th>إجراء</th></tr></thead>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>العنوان</th>
+                <th>مدة الشريط</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
             <tbody id="newsTbody"></tbody>
           </table>
         </div>
@@ -465,28 +501,64 @@
       `).join("") || `<tr><td colspan="6">لا توجد نتائج</td></tr>`;
     });
 
+    function isNewsActive(n) {
+      const now = Date.now();
+      if (n.expires_at) {
+        const exp = Date.parse(n.expires_at);
+        if (Number.isFinite(exp)) return exp > now;
+      }
+      const days = Math.min(10, Math.max(1, Number(n.ticker_days || 3)));
+      const created = Date.parse(n.created_at || "");
+      if (!Number.isFinite(created)) return true;
+      return (created + days * 24 * 60 * 60 * 1000) > now;
+    }
+
     async function loadNews() {
       const { data } = await sb.from("news").select("*").order("created_at", { ascending: false });
-      document.getElementById("newsTbody").innerHTML = (data || []).map(n => `
-        <tr>
-          <td>${escapeHtml(String(n.created_at || "").slice(0, 10))}</td>
-          <td>${escapeHtml(n.category)}</td>
-          <td><strong>${escapeHtml(n.title)}</strong></td>
-          <td><button type="button" class="danger" data-del-news="${escapeHtml(n.id)}">حذف</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="4">لا توجد أخبار</td></tr>`;
+      document.getElementById("newsTbody").innerHTML = (data || []).map(n => {
+        const days = Math.min(10, Math.max(1, Number(n.ticker_days || 3)));
+        const active = isNewsActive(n);
+        const statusHtml = active
+          ? `<span class="badge badge-ok">سارٍ في الشريط</span>`
+          : `<span class="badge badge-muted">في الأرشيف</span>`;
+        return `
+          <tr>
+            <td>${escapeHtml(String(n.created_at || "").slice(0, 10))}</td>
+            <td>${escapeHtml(n.category || "اجتماعية")}</td>
+            <td><strong>${escapeHtml(n.title)}</strong></td>
+            <td>${days} يوم</td>
+            <td>${statusHtml}</td>
+            <td><button type="button" class="danger" data-del-news="${escapeHtml(n.id)}">حذف</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">لا توجد أخبار</td></tr>`;
     }
 
     document.getElementById("newsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const { error } = await sb.from("news").insert({
-        title: document.getElementById("newsTitle").value.trim(),
-        category: document.getElementById("newsCategory").value,
-        body: document.getElementById("newsBody").value.trim()
+      const title = document.getElementById("newsTitle").value.trim();
+      const category = document.getElementById("newsCategory").value;
+      const body = document.getElementById("newsBody").value.trim();
+      const days = Math.min(10, Math.max(1, Number(document.getElementById("newsDays")?.value || 3)));
+      const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+
+      let res = await sb.from("news").insert({
+        title,
+        category,
+        body,
+        ticker_days: days,
+        expires_at: expiresAt
       });
-      if (error) return showToast("خطأ في نشر الخبر: " + error.message, "err");
+
+      if (res.error) {
+        // احتياط في حال لم يتم تنفيذ كود SQL الخاص بأعمدة ticker_days و expires_at بعد
+        res = await sb.from("news").insert({ title, category, body });
+      }
+
+      if (res.error) return showToast("خطأ في نشر الخبر: " + res.error.message, "err");
       showToast("تم نشر الخبر بنجاح", "ok");
       document.getElementById("newsForm").reset();
+      document.getElementById("newsDays").value = "3";
       await loadNews();
     });
 
