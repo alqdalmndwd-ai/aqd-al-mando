@@ -91,6 +91,11 @@
     .toast { border-radius:9px; padding:9px 12px; margin-bottom:10px; font-weight:600; font-size:.85rem; }
     .toast.err { background:#fef3f2; border:1px solid #fecdca; color:#b42318; }
     .toast.ok { background:#ecfdf3; border:1px solid #abefc6; color:#067647; }
+    /* ألوان نص الأخبار حسب النوع بدون خلفية */
+    .news-text-social { color:inherit; font-weight:700; }
+    .news-text-nutrition { color:#111827; font-weight:800; }
+    .news-text-joy { color:#d63384; font-weight:800; }
+    .news-text-sports { color:#b45309; font-weight:700; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.74rem; font-weight:700; }
     .badge-ok { background:#ecfdf3; color:#067647; }
     .badge-muted { background:#eef2f1; color:#5c6b66; }
@@ -140,7 +145,7 @@
         <button type="button" class="tab" data-t="news">أخبار الأمانة العامة</button>
       </div>
 
-      <!-- تبويب حفظ الأسر فقط -->
+      <!-- تبويب حفظ الأسر فقط (بدون جلب 100 ألف أسرة) -->
       <section id="t-families" class="card panel">
         <h3 style="margin-top:0;">تسجيل وحفظ أسرة جديدة</h3>
         <form id="famForm" class="grid-tight">
@@ -273,7 +278,7 @@
         </div>
       </section>
 
-      <!-- تبويب أخبار الأمانة العامة -->
+      <!-- تبويب الأخبار -->
       <section id="t-news" class="card panel hidden">
         <h3 style="margin-top:0;">إضافة خبر للأمانة العامة (مدة الظهور في الشريط من 1 إلى 10 أيام)</h3>
         <form id="newsForm" style="display:grid;gap:8px;margin-bottom:12px;">
@@ -285,14 +290,14 @@
             <div>
               <label>نوع الخبر</label>
               <select id="newsCategory">
-                <option value="اجتماعية" selected>اجتماعية</option>
                 <option value="تغذية">تغذية</option>
                 <option value="فرح">فرح</option>
+                <option value="اجتماعية" selected>اجتماعية</option>
                 <option value="رياضية">رياضية</option>
               </select>
             </div>
             <div>
-              <label>مدة الظهور في الشريط</label>
+              <label>مدة الظهور في الشريط (أيام)</label>
               <select id="newsDays">
                 <option value="1">1 يوم في الشريط</option>
                 <option value="2">2 يوم في الشريط</option>
@@ -318,7 +323,7 @@
             <thead>
               <tr>
                 <th>التاريخ</th>
-                <th>النوع</th>
+                <th>نوع الخبر</th>
                 <th>العنوان</th>
                 <th>مدة الشريط</th>
                 <th>الحالة</th>
@@ -501,6 +506,14 @@
       `).join("") || `<tr><td colspan="6">لا توجد نتائج</td></tr>`;
     });
 
+    function getNewsTextClass(category) {
+      const c = String(category || "").trim();
+      if (c === "تغذية") return "news-text-nutrition";
+      if (c === "فرح") return "news-text-joy";
+      if (c === "رياضية") return "news-text-sports";
+      return "news-text-social";
+    }
+
     function isNewsActive(n) {
       const now = Date.now();
       if (n.expires_at) {
@@ -518,6 +531,7 @@
       document.getElementById("newsTbody").innerHTML = (data || []).map(n => {
         const days = Math.min(10, Math.max(1, Number(n.ticker_days || 3)));
         const active = isNewsActive(n);
+        const cls = getNewsTextClass(n.category);
         const statusHtml = active
           ? `<span class="badge badge-ok">سارٍ في الشريط</span>`
           : `<span class="badge badge-muted">في الأرشيف</span>`;
@@ -525,7 +539,7 @@
           <tr>
             <td>${escapeHtml(String(n.created_at || "").slice(0, 10))}</td>
             <td>${escapeHtml(n.category || "اجتماعية")}</td>
-            <td><strong>${escapeHtml(n.title)}</strong></td>
+            <td><span class="${cls}">${escapeHtml(n.title)}</span></td>
             <td>${days} يوم</td>
             <td>${statusHtml}</td>
             <td><button type="button" class="danger" data-del-news="${escapeHtml(n.id)}">حذف</button></td>
