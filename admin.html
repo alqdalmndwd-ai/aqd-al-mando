@@ -249,7 +249,7 @@
     .search-result-group { margin-bottom:10px; }
     .search-result-group h4 { margin:0 0 5px; color:var(--dark); font-size:.82rem; border-bottom:1px solid var(--border); padding-bottom:3px; }
     .search-result-item { padding:5px 8px; border:1px solid var(--border); border-radius:7px; margin-bottom:4px; background:#fafcfb; font-size:.76rem; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    .quick-cards { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); }
+    .quick-cards-legacy { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); }
     .quick-card { border:1px solid var(--border); border-radius:9px; padding:10px 12px; background:#fafcfb; text-align:right; display:flex; flex-direction:column; gap:3px; white-space:normal; }
     .quick-card strong { color:var(--dark); font-size:.84rem; }
     .quick-card span { color:var(--muted); font-size:.72rem; }
@@ -263,10 +263,68 @@
       .sidebar-rail { top:auto; bottom:0; left:0; right:0; width:100%; max-height:46vh; border-left:0; border-top:2px solid var(--primary); }
       .page-shell { margin-right:0; padding-bottom:60px; }
     }
+  
+    header.hdr-grid { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
+    .hdr-center { display:flex; justify-content:center; align-items:center; }
+    .hdr-stack { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+    .rail-home-row { display:flex; gap:4px; align-items:stretch; }
+    .rail-home-row .rail-btn { flex:1; }
+    .rail-search-btn { background:#ffffff; color:var(--dark); border:1px solid var(--border); border-radius:10px; padding:0 8px; font-size:.74rem; font-weight:800; cursor:pointer; }
+    .rail-search-btn:hover { background:#fef3c7; }
+    .lookup-wrap { position:relative; min-width:210px; }
+    .lookup-dropdown { position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid var(--primary); border-radius:7px; box-shadow:0 8px 20px rgba(0,0,0,0.12); z-index:40; max-height:210px; overflow-y:auto; margin-top:2px; }
+    .lookup-item { padding:6px 9px; font-size:.75rem; cursor:pointer; border-bottom:1px solid #eef2f0; display:flex; justify-content:space-between; gap:6px; }
+    .lookup-item:last-child { border-bottom:0; }
+    .lookup-item:hover { background:#ecfdf5; }
+    .lookup-status { font-size:.72rem; font-weight:700; margin-top:3px; }
+    .lookup-ok { color:#067647; }
+    .lookup-miss { color:#b42318; }
+    .proj-details-sub { font-size:.71rem; color:var(--muted); margin-top:2px; }
+    @media (max-width: 900px) { header.hdr-grid { grid-template-columns:1fr; } .hdr-stack { align-items:flex-start; } }
+
+  
+    .home-top-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+    .home-top-bar .home-main-pill { background:linear-gradient(135deg, var(--dark), var(--primary)); color:#fff; border:0; border-radius:10px; padding:7px 14px; font-weight:800; font-size:.82rem; cursor:pointer; }
+    .tab-search-wrap { position:relative; flex:1 1 260px; max-width:440px; }
+    .tab-search-input { width:100%; padding:7px 12px; border:1.5px solid var(--primary); border-radius:10px; background:#fff; font-size:.82rem; font-weight:700; color:var(--dark); box-shadow:0 2px 8px rgba(15,107,71,0.08); }
+    .tab-search-dropdown { position:absolute; top:calc(100% + 4px); left:0; right:0; background:#fff; border:1.5px solid var(--primary); border-radius:10px; box-shadow:0 12px 28px rgba(10,77,51,0.18); z-index:60; max-height:290px; overflow-y:auto; }
+    .tab-search-item { padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer; border-bottom:1px solid #eef4f1; font-size:.8rem; }
+    .tab-search-item:last-child { border-bottom:0; }
+    .tab-search-item:hover { background:#ecfdf5; }
+    .tab-search-sec { font-size:.7rem; font-weight:800; color:#b45309; background:#fef3c7; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+    .quick-cards { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+    .quick-card {
+      position:relative; overflow:hidden;
+      border:1px solid rgba(217,119,6,0.35);
+      border-radius:14px;
+      padding:14px 15px;
+      background:linear-gradient(145deg, #ffffff 0%, #f3f9f6 100%);
+      text-align:right;
+      display:flex; flex-direction:column; gap:5px;
+      white-space:normal;
+      box-shadow:0 8px 20px rgba(10,77,51,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .quick-card::before {
+      content:""; position:absolute; top:0; right:0; width:5px; height:100%;
+      background:linear-gradient(180deg, var(--accent), var(--primary));
+    }
+    .quick-card:hover { transform:translateY(-2px); box-shadow:0 14px 26px rgba(10,77,51,0.14); border-color:var(--accent); }
+    .quick-card strong { color:var(--dark); font-size:.9rem; font-weight:900; }
+    .quick-card span { color:var(--muted); font-size:.75rem; font-weight:600; }
+    .quick-card.portal-lux {
+      background:linear-gradient(135deg, #0a4d33 0%, #0f6b47 65%, #158057 100%);
+      border-color:rgba(253,230,138,0.65);
+      color:#fff;
+    }
+    .quick-card.portal-lux::before { background:linear-gradient(180deg, #fde68a, #d97706); }
+    .quick-card.portal-lux strong { color:#fde68a; }
+    .quick-card.portal-lux span { color:rgba(255,255,255,0.92); }
+
   </style>
 </head>
 <body>
-  <header>
+  <header class="hdr-grid">
     <div class="brand">
       <button type="button" id="showRailBtn" class="search-btn hidden">إظهار القائمة</button>
       <div class="brand-badge" aria-hidden="true">
@@ -280,26 +338,30 @@
       </div>
     </div>
 
-    <div class="header-left">
-      <div id="liveClock" class="live-clock">--:--:--</div>
-      <button type="button" id="openSearchBtn" class="search-btn hidden">🔍 بحث شامل</button>
+    <div class="hdr-center">
       <form id="settingsForm" class="header-settings-pill hidden">
-        <label for="rateInput">الصرف:</label>
+        <label for="rateInput">سعر الصرف اليوم:</label>
         <input type="number" step="any" min="0.0001" id="rateInput" required />
-        <label for="bankInput">بنكك:</label>
+        <label for="bankInput">رقم حساب منظمة العقد المنضود بنكك:</label>
         <input id="bankInput" required />
         <button type="submit" data-role="owner,finance">حفظ</button>
       </form>
+    </div>
+
+    <div class="header-left hdr-stack">
+      <div id="liveClock" class="live-clock">--:--:--</div>
       <button type="button" id="logoutBtn" class="danger hidden">خروج</button>
     </div>
   </header>
 
   <aside id="sidebarRail" class="sidebar-rail hidden" aria-label="القائمة الجانبية">
     <div id="hideRailBtn" class="rail-hide-bar">إخفاء القائمة &gt;</div>
-    <button type="button" class="rail-btn active" data-t="home">القائمة الرئيسية</button>
+    <div class="rail-home-row">
+      <button type="button" class="rail-btn active" data-t="home">القائمة الرئيسية</button>
+    </div>
     <div class="rail-link-row">
       <button type="button" id="publicMembersPortalBtn" class="rail-link-btn">الصفحة العامة للأعضاء</button>
-      <button type="button" id="editPublicMembersUrlBtn" class="rail-link-edit" title="تعديل رابط الصفحة العامة" data-role="owner">رابط</button>
+      <button type="button" id="editPublicMembersUrlBtn" class="rail-link-edit hidden" title="تعديل رابط الصفحة العامة" data-role="owner">رابط</button>
     </div>
 
     <button type="button" class="rail-btn" data-toggle-sub="sub-sec">الأمانة العامة</button>
@@ -340,7 +402,6 @@
       <div class="marquee-box welcome-marquee"><div class="welcome-track">مرحباً بكم في بوابة منظمة العقد المنضود الخيرية</div></div>
       <div class="marquee-box verse-banner">
         <div class="verse-track">
-          <span class="verse-basmala">بسم الله الرحمن الرحيم</span>
           <span class="verse-say">قال تعالى:</span>
           <span>﴿ وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا عَلَى الْإِثْمِ وَالْعُدْوَانِ ﴾</span>
           <span class="verse-ref">— سورة المائدة (2)</span>
@@ -366,23 +427,39 @@
         </div>
 
         <section id="t-home" class="card panel">
-          <h3>القائمة الرئيسية</h3>
+          <div class="home-top-bar">
+            <button type="button" class="home-main-pill" id="homeMainPillBtn">القائمة الرئيسية</button>
+            <div class="tab-search-wrap">
+              <input type="text" id="tabSearchInput" class="tab-search-input" placeholder="بحث في تبويبات الأمانة العامة والمالية والاجتماعية والتقارير..." autocomplete="off" />
+              <div id="tabSearchDropdown" class="tab-search-dropdown hidden"></div>
+            </div>
+          </div>
           <div class="quick-cards">
-            <button type="button" class="quick-card" id="homeOpenPublicPortalBtn"><strong>الصفحة العامة للأعضاء</strong><span>الانتقال إلى بوابة الأعضاء العامة</span></button>
-            <button type="button" class="quick-card" data-t="projects"><strong>المشاريع</strong><span>إنشاء مشاريع وحسابات مستقلة تلقائياً</span></button>
-            <button type="button" class="quick-card" data-t="members"><strong>الأعضاء والاشتراكات</strong><span>سجل الأعضاء وتحصيل الاشتراكات</span></button>
-            <button type="button" class="quick-card" data-t="donations"><strong>التبرعات</strong><span>مراجعة وتأكيد واعتماد التبرعات</span></button>
-            <button type="button" class="quick-card" data-t="finance" data-fin-sub="vouchers"><strong>أذونات الصرف</strong><span>مرتبطة بالسنة المالية المختارة</span></button>
-            <button type="button" class="quick-card" data-t="finance" data-fin-sub="accounts"><strong>الحسابات</strong><span>الحساب العام وحسابات المشاريع</span></button>
-            <button type="button" class="quick-card" data-t="finance" data-fin-sub="fin-reports"><strong>التقارير المالية</strong><span>بحث متقدم حسب السنة والحساب والمشروع</span></button>
-            <button type="button" class="quick-card" data-t="reports" data-rep-sub="members"><strong>التقارير الشاملة</strong><span>الأعضاء، الاشتراكات، المشاريع، الأسر، الطلاب، المدارس</span></button>
+            <button type="button" class="quick-card portal-lux" id="homeOpenPublicPortalBtn"><strong>الصفحة العامة للأعضاء</strong><span>الانتقال إلى بوابة الأعضاء العامة</span></button>
+            <button type="button" class="quick-card" data-t="news"><strong>الأخبار</strong></button>
+            <button type="button" class="quick-card" data-t="projects"><strong>المشاريع</strong></button>
+            <button type="button" class="quick-card" data-t="members"><strong>الأعضاء والاشتراكات</strong></button>
+            <button type="button" class="quick-card" data-t="donations"><strong>التبرعات</strong></button>
+            <button type="button" class="quick-card" data-t="finance" data-fin-sub="vouchers"><strong>أذونات الصرف</strong></button>
+            <button type="button" class="quick-card" data-t="finance" data-fin-sub="accounts"><strong>الحسابات</strong></button>
+            <button type="button" class="quick-card" data-t="finance" data-fin-sub="fin-reports"><strong>التقارير المالية</strong></button>
+            <button type="button" class="quick-card" data-t="families"><strong>سجلات الأسر</strong></button>
+            <button type="button" class="quick-card" data-t="schools"><strong>المدارس</strong></button>
+            <button type="button" class="quick-card" data-t="reports" data-rep-sub="members"><strong>التقارير الشاملة</strong></button>
           </div>
         </section>
 
         <section id="t-projects" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">المشاريع — الحسابات التحليلية المستقلة</h3>
-            <button type="button" class="warn" id="toggleAddProjectBtn" data-role="owner,secretary">+ إضافة مشروع</button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <div class="lookup-wrap">
+                <input id="projLookupInput" placeholder="ابحث عن مشروع (أول حرف)..." autocomplete="off" />
+                <div id="projLookupDropdown" class="lookup-dropdown hidden"></div>
+                <div id="projLookupStatus" class="lookup-status hidden"></div>
+              </div>
+              <button type="button" class="warn" id="toggleAddProjectBtn" data-role="owner,secretary">+ إضافة مشروع</button>
+            </div>
           </div>
           <form id="projForm" class="grid-tight hidden" style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fafcfb;">
             <div><label>رقم المشروع</label><input id="pCode" placeholder="تلقائي" /></div>
@@ -401,13 +478,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>رقم المشروع / الاسم</th>
+                  <th>اسم المشروع وتفاصيله</th>
                   <th>النوع / الفترات</th>
                   <th>المستهدف</th>
-                  <th>المبلغ المتحصل والمتبرعون</th>
+                  <th>المبلغ المتحصل</th>
                   <th>المصروف</th>
                   <th>المتبقي</th>
                   <th>الحالة</th>
+                  <th>المتبرعون</th>
                   <th>إجراءات</th>
                 </tr>
               </thead>
@@ -496,7 +574,15 @@
         <section id="t-donations" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">التبرعات</h3>
-            <button type="button" class="warn" id="toggleAddDonationBtn" data-role="owner,secretary,finance">+ إضافة تبرع</button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <div class="lookup-wrap">
+                <input id="donLookupInput" placeholder="ابحث عن تبرع أو متبرع (أول حرف)..." autocomplete="off" />
+                <div id="donLookupDropdown" class="lookup-dropdown hidden"></div>
+                <div id="donLookupStatus" class="lookup-status hidden"></div>
+              </div>
+              <button type="button" class="info" id="openDonorsSummaryBtn">سجل المتبرعين</button>
+              <button type="button" class="warn" id="toggleAddDonationBtn" data-role="owner,secretary,finance">+ إضافة تبرع</button>
+            </div>
           </div>
           <form id="donForm" class="grid-tight hidden" style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fafcfb;">
             <select id="dSourceType"><option value="general">تبرع عام</option><option value="member">من عضو</option></select>
@@ -776,7 +862,11 @@
             <div class="filter-pair" style="margin-bottom:8px;">
               <select id="repProjFilterBy"><option value="all">تصفية حسب: الكل</option><option value="title">اسم المشروع</option><option value="status">الحالة</option><option value="type">النوع</option></select>
               <select id="repProjValueSelect" class="hidden"></select>
-              <input id="repProjValueInput" placeholder="اكتب قيمة البحث..." />
+              <div class="lookup-wrap">
+                <input id="repProjValueInput" placeholder="اكتب أول حرف للتحقق من المشروع..." autocomplete="off" />
+                <div id="repProjDropdown" class="lookup-dropdown hidden"></div>
+                <div id="repProjLookupStatus" class="lookup-status hidden"></div>
+              </div>
               <button type="button" class="warn" id="exportRepProjects">تصدير</button>
             </div>
             <div id="repProjSummary" style="margin-bottom:6px;font-weight:700;color:#0f5c4c;font-size:.78rem;"></div>
@@ -787,7 +877,12 @@
             <div class="filter-pair" style="margin-bottom:8px;">
               <select id="repDonFilterBy"><option value="all">تصفية حسب: الكل</option><option value="donor">المتبرع</option><option value="project">المشروع</option><option value="status">الحالة</option><option value="date">التاريخ</option></select>
               <select id="repDonValueSelect" class="hidden"></select>
-              <input id="repDonValueInput" placeholder="اكتب قيمة البحث..." />
+              <div class="lookup-wrap">
+                <input id="repDonValueInput" placeholder="اكتب أول حرف للتحقق من التبرع..." autocomplete="off" />
+                <div id="repDonDropdown" class="lookup-dropdown hidden"></div>
+                <div id="repDonLookupStatus" class="lookup-status hidden"></div>
+              </div>
+              <button type="button" class="info" id="openRepDonorsSummaryBtn">سجل المتبرعين</button>
               <button type="button" class="warn" id="exportRepDonations">تصدير</button>
             </div>
             <div id="repDonSummary" style="margin-bottom:6px;font-weight:700;color:#0f5c4c;font-size:.78rem;"></div>
@@ -1033,6 +1128,21 @@
     </div>
   </div>
 
+  <div id="donorsModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="donorsModalTitle" style="margin:0;">سجل المتبرعين</h3>
+        <button type="button" class="danger" id="closeDonorsModalBtn">إغلاق</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المتبرع</th><th>المبلغ</th><th>التاريخ</th><th>المشروع / الحساب</th><th>الحالة</th></tr></thead>
+          <tbody id="donorsModalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <script>
     const sb = window.supabase.createClient(
       "https://vxedzkdjwbyhoyopivmp.supabase.co",
@@ -1138,13 +1248,13 @@
       return DEFAULT_PUBLIC_MEMBERS_URL;
     }
     function openPublicMembersPortal() {
-      window.location.href = getPublicMembersUrl();
+      window.open(getPublicMembersUrl(), "_blank", "noopener,noreferrer");
     }
     publicMembersPortalBtn.addEventListener("click", openPublicMembersPortal);
     homeOpenPublicPortalBtn.addEventListener("click", openPublicMembersPortal);
     editPublicMembersUrlBtn.addEventListener("click", promptPublicMembersUrl);
 
-    openSearchBtn.addEventListener("click", () => { searchModal.classList.remove("hidden"); globalSearchInput.focus(); renderGlobalSearch(); });
+    document.getElementById('openSearchBtn')?.addEventListener("click", () => { searchModal.classList.remove("hidden"); globalSearchInput.focus(); renderGlobalSearch(); });
     closeSearchBtn.addEventListener("click", () => searchModal.classList.add("hidden"));
     globalSearchScope.addEventListener("change", renderGlobalSearch);
     globalSearchInput.addEventListener("input", renderGlobalSearch);
@@ -1286,6 +1396,13 @@
 
     document.querySelectorAll(".fin-nav-tab").forEach(btn => btn.addEventListener("click", () => switchFinView(btn.dataset.finView)));
     document.querySelectorAll(".rep-tab").forEach(btn => btn.addEventListener("click", () => switchReportTab(btn.dataset.r)));
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".quick-card[data-t]");
+      if (!btn) return;
+      switchTab(btn.dataset.t);
+      if (btn.dataset.t === "finance") switchFinView(btn.dataset.finSub || activeFinView || "vouchers");
+      if (btn.dataset.t === "reports") switchReportTab(btn.dataset.repSub || "members");
+    });
     document.querySelectorAll(".rail-btn[data-t], .rail-sub-btn[data-t], .quick-card[data-t]").forEach(btn => {
       btn.addEventListener("click", () => {
         switchTab(btn.dataset.t);
@@ -1590,14 +1707,16 @@
         const canDonate = !isExecuted && statusLabel === "نشط" && ["owner","secretary","finance"].includes(role);
         const canEdit = ["owner","secretary"].includes(role);
         const donorLinesHtml = donorLinesByP[x.id]?.length ? `<div class="proj-donor-list">${donorLinesByP[x.id].join("")}</div>` : "";
+        const donorCount = (donorLinesByP[x.id] || []).length;
         return `<tr>
-          <td class="proj-title-cell"><div class="proj-code-line">${escapeHtml(x.project_code||"-")}</div><div class="proj-title-line">${escapeHtml(x.title)}</div></td>
+          <td class="proj-title-cell"><div class="proj-title-line">${escapeHtml(x.title)}</div>${x.description?`<div class="proj-details-sub">${escapeHtml(x.description)}</div>`:""}</td>
           <td class="nowrap">${escapeHtml(x.type||"-")}<br><small>${escapeHtml(x.open_date||"-")} → ${escapeHtml(x.close_date||"-")}</small></td>
           <td class="nowrap">${Math.round(target*factor).toLocaleString("ar-SA")} ج.م<br><small>${target.toLocaleString("ar-SA")} ر.س</small></td>
-          <td><div class="nowrap"><strong>${collectedSdg.toLocaleString("ar-SA")} ج.م</strong><br><small>${collected.toLocaleString("ar-SA")} ر.س</small></div>${donorLinesHtml}</td>
+          <td class="nowrap"><strong>${collectedSdg.toLocaleString("ar-SA")} ج.م</strong><br><small>${collected.toLocaleString("ar-SA")} ر.س</small></td>
           <td class="nowrap">${spentSdg.toLocaleString("ar-SA")} ج.م<br><small>${spent.toLocaleString("ar-SA")} ر.س</small></td>
           <td class="nowrap"><strong>${remSdg.toLocaleString("ar-SA")} ج.م</strong><br><small>${rem.toLocaleString("ar-SA")} ر.س</small></td>
           <td class="nowrap"><span class="${isExecuted?"badge-unpaid":"tier-badge"}">${escapeHtml(statusLabel)}</span></td>
+          <td class="nowrap"><button type="button" class="info" data-act="proj-donors" data-id="${escapeHtml(x.id)}">المتبرعون (${donorCount})</button></td>
           <td class="nowrap">${canDonate?`<button type="button" class="warn" data-act="proj-don" data-id="${escapeHtml(x.id)}">تبرع</button>`:(isExecuted?`<small style="color:var(--muted);">مغلق</small>`:"")} ${canEdit?`<button type="button" data-act="proj-edit" data-id="${escapeHtml(x.id)}">تحديث</button> <button type="button" class="danger" data-act="proj-del" data-id="${escapeHtml(x.id)}">حذف</button>`:""}</td>
         </tr>`;
       }).join("");
@@ -1847,13 +1966,13 @@
 
     let initializedSession = false;
     sb.auth.onAuthStateChange(async (_ev, session) => {
-      if (!session) { role=null; initializedSession=false; loginCard.classList.remove("hidden"); dash.classList.add("hidden"); logoutBtn.classList.add("hidden"); settingsForm.classList.add("hidden"); openSearchBtn.classList.add("hidden"); sidebarRail.classList.add("hidden"); showRailBtn.classList.add("hidden"); return; }
+      if (!session) { role=null; initializedSession=false; loginCard.classList.remove("hidden"); dash.classList.add("hidden"); logoutBtn.classList.add("hidden"); settingsForm.classList.add("hidden"); document.getElementById('openSearchBtn')?.classList.add("hidden"); sidebarRail.classList.add("hidden"); showRailBtn.classList.add("hidden"); return; }
       if (initializedSession && role) return;
       const { data: prof, error } = await sb.from("profiles").select("role").eq("id", session.user.id).single();
       role = prof?.role || null; logoutBtn.classList.remove("hidden");
       if (error || !role) { roleTag.textContent="(غير مخوّل)"; loginCard.classList.add("hidden"); dash.classList.add("hidden"); sidebarRail.classList.add("hidden"); showToast("الحساب لا يملك صلاحية إدارية.", "err"); return; }
       initializedSession = true;
-      roleTag.textContent=`(${role})`; loginCard.classList.add("hidden"); dash.classList.remove("hidden"); settingsForm.classList.remove("hidden"); openSearchBtn.classList.remove("hidden"); sidebarRail.classList.remove("hidden");
+      roleTag.textContent=`(${role})`; loginCard.classList.add("hidden"); dash.classList.remove("hidden"); settingsForm.classList.remove("hidden"); document.getElementById('openSearchBtn')?.classList.remove("hidden"); sidebarRail.classList.remove("hidden");
       switchTab(localStorage.getItem(ACTIVE_TAB_KEY) || "home");
       const today = new Date().toISOString().slice(0,10); dDate.value ||= today; eDate.value ||= today;
       await loadAll(); syncDonDateRate(); syncProjDonDateRate(); syncExpDateRate();
@@ -1877,6 +1996,125 @@
       switchFinView(activeFinView);
       switchReportTab("members");
     });
+
+    function openDonorsModal(title, list) {
+      const factor = getFactor(), pMap = Object.fromEntries(projects.map(p => [p.id, p.title]));
+      donorsModalTitle.textContent = title;
+      donorsModalBody.innerHTML = list.map(d => {
+        const sdg = getDonationSdg(d, factor), sar = Number(d.amount_sar || 0);
+        return `<tr><td class="member-name-cell">${escapeHtml(d.donor_name||"-")}</td><td class="nowrap">${sdg.toLocaleString("ar-SA")} ج.م (${sar.toLocaleString("ar-SA")} ر.س)</td><td class="nowrap">${escapeHtml(d.date||"-")}</td><td>${escapeHtml(d.project_id?(pMap[d.project_id]||"مشروع"):"الحساب العام")}</td><td class="nowrap">${escapeHtml(d.status||"-")}</td></tr>`;
+      }).join("") || `<tr><td colspan="5">لا توجد تبرعات مسجلة</td></tr>`;
+      donorsModal.classList.remove("hidden");
+    }
+    closeDonorsModalBtn.addEventListener("click", () => donorsModal.classList.add("hidden"));
+    openDonorsSummaryBtn.addEventListener("click", () => openDonorsModal("سجل المتبرعين — كل التبرعات", donations));
+    openRepDonorsSummaryBtn.addEventListener("click", () => openDonorsModal("سجل المتبرعين — تقرير التبرعات", donations));
+
+    const origPBodyHandler = pBody.onclick;
+    pBody.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act=\"proj-donors\"]");
+      if (!btn) return;
+      const p = projects.find(x => x.id === btn.dataset.id);
+      if (!p) return;
+      openDonorsModal(`المتبرعون — ${p.title}`, donations.filter(d => d.project_id === p.id));
+    });
+
+    function wirePrefixLookup(inpEl, ddEl, stEl, itemsGetter, onSelect, filterTableFn) {
+      const renderDd = () => {
+        const q = (inpEl.value || "").trim().toLowerCase();
+        const items = itemsGetter();
+        if (!q) { ddEl.classList.add("hidden"); stEl.classList.add("hidden"); if (filterTableFn) filterTableFn(""); return; }
+        const matches = items.filter(it => it.label.toLowerCase().startsWith(q) || it.label.toLowerCase().includes(q));
+        stEl.classList.remove("hidden");
+        if (matches.length) {
+          stEl.className = "lookup-status lookup-ok";
+          stEl.textContent = `موجود (${matches.length} مطابقة)`;
+          ddEl.innerHTML = matches.slice(0, 8).map(it => `<div class="lookup-item" data-val="${escapeHtml(it.value)}"><span>${escapeHtml(it.label)}</span><small>${escapeHtml(it.meta||"")}</small></div>`).join("");
+          ddEl.classList.remove("hidden");
+        } else {
+          stEl.className = "lookup-status lookup-miss";
+          stEl.textContent = "غير موجود في القائمة";
+          ddEl.classList.add("hidden");
+        }
+        if (filterTableFn) filterTableFn(q);
+      };
+      inpEl.addEventListener("input", renderDd);
+      inpEl.addEventListener("focus", renderDd);
+      ddEl.addEventListener("click", (e) => {
+        const row = e.target.closest(".lookup-item"); if (!row) return;
+        inpEl.value = row.querySelector("span").textContent;
+        ddEl.classList.add("hidden");
+        if (onSelect) onSelect(row.dataset.val);
+      });
+      document.addEventListener("click", (e) => { if (!e.target.closest(".lookup-wrap")) ddEl.classList.add("hidden"); });
+    }
+
+    wirePrefixLookup(projLookupInput, projLookupDropdown, projLookupStatus,
+      () => projects.map(p => ({ value:p.id, label:p.title, meta:p.status||"نشط" })),
+      null,
+      (q) => { [...pBody.querySelectorAll("tr")].forEach(tr => { tr.classList.toggle("hidden", !!q && !tr.textContent.toLowerCase().includes(q)); }); }
+    );
+    wirePrefixLookup(donLookupInput, donLookupDropdown, donLookupStatus,
+      () => donations.map(d => ({ value:d.id, label:d.donor_name||"", meta:d.date||"" })),
+      null,
+      (q) => { [...dBody.querySelectorAll("tr")].forEach(tr => { tr.classList.toggle("hidden", !!q && !tr.textContent.toLowerCase().includes(q)); }); }
+    );
+    wirePrefixLookup(repProjValueInput, repProjDropdown, repProjLookupStatus,
+      () => projects.map(p => ({ value:p.id, label:p.title, meta:p.status||"نشط" })),
+      null,
+      renderReports
+    );
+    wirePrefixLookup(repDonValueInput, repDonDropdown, repDonLookupStatus,
+      () => donations.map(d => ({ value:d.id, label:d.donor_name||"", meta:d.date||"" })),
+      null,
+      renderReports
+    );
+
+    const TABS_DIRECTORY = [
+      { title:"الأخبار", sec:"الأمانة العامة", tab:"news" },
+      { title:"المشاريع", sec:"الأمانة العامة", tab:"projects" },
+      { title:"الأعضاء والاشتراكات", sec:"الأمانة العامة", tab:"members" },
+      { title:"التبرعات", sec:"الأمانة العامة", tab:"donations" },
+      { title:"أذونات الصرف", sec:"الأمانة المالية", tab:"finance", fin:"vouchers" },
+      { title:"الحسابات", sec:"الأمانة المالية", tab:"finance", fin:"accounts" },
+      { title:"التقارير المالية", sec:"الأمانة المالية", tab:"finance", fin:"fin-reports" },
+      { title:"سجلات الأسر", sec:"الأمانة الاجتماعية", tab:"families" },
+      { title:"المدارس", sec:"الأمانة الاجتماعية", tab:"schools" },
+      { title:"تقرير الأعضاء", sec:"التقارير", tab:"reports", rep:"members" },
+      { title:"تقرير الاشتراكات", sec:"التقارير", tab:"reports", rep:"subs" },
+      { title:"تقرير المشاريع", sec:"التقارير", tab:"reports", rep:"projects" },
+      { title:"تقرير التبرعات", sec:"التقارير", tab:"reports", rep:"donations" },
+      { title:"تقرير الأسر", sec:"التقارير", tab:"reports", rep:"families_detailed" },
+      { title:"تقرير الطلاب", sec:"التقارير", tab:"reports", rep:"students" },
+      { title:"تقرير المدارس", sec:"التقارير", tab:"reports", rep:"schools_rep" }
+    ];
+    function renderTabSearch() {
+      const q = (tabSearchInput.value || "").trim().toLowerCase();
+      const matches = TABS_DIRECTORY.filter(item => !q || item.title.toLowerCase().includes(q) || item.sec.toLowerCase().includes(q));
+      if (!document.activeElement || document.activeElement !== tabSearchInput) {
+        if (!q) { tabSearchDropdown.classList.add("hidden"); return; }
+      }
+      tabSearchDropdown.innerHTML = matches.map(item =>
+        `<div class="tab-search-item" data-tab="${item.tab}" data-fin="${item.fin||""}" data-rep="${item.rep||""}">
+          <strong>${escapeHtml(item.title)}</strong>
+          <span class="tab-search-sec">${escapeHtml(item.sec)}</span>
+        </div>`
+      ).join("") || `<div class="tab-search-item"><span>لا توجد تبويبات مطابقة</span></div>`;
+      tabSearchDropdown.classList.remove("hidden");
+    }
+    tabSearchInput.addEventListener("focus", renderTabSearch);
+    tabSearchInput.addEventListener("input", renderTabSearch);
+    tabSearchDropdown.addEventListener("click", (e) => {
+      const row = e.target.closest(".tab-search-item"); if (!row) return;
+      switchTab(row.dataset.tab);
+      if (row.dataset.fin) switchFinView(row.dataset.fin);
+      if (row.dataset.rep) switchReportTab(row.dataset.rep);
+      tabSearchDropdown.classList.add("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".tab-search-wrap")) tabSearchDropdown.classList.add("hidden");
+    });
+    homeMainPillBtn.addEventListener("click", () => switchTab("home"));
   </script>
 </body>
 </html>
