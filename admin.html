@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منظمة العقد المنضود الخيرية — الصفحة الرئيسية (v11)</title>
+  <title>منظمة العقد المنضود الخيرية — الصفحة الرئيسية (v12)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -569,6 +569,154 @@
     }
     .news-txt-joy { background:#fdf2f8; border-color:#fbcfe8; }
     .news-txt-nutrition { background:#fef3c7; border-color:#fde68a; }
+
+  
+    /* === v12 Mobile Layout Fixes === */
+    /* 1) Compact header inputs (exchange rate + bank account) */
+    .header-settings-pill {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:4px 6px;
+      padding:4px 8px;
+    }
+    .header-settings-pill label {
+      font-size:.66rem;
+      white-space:nowrap;
+    }
+    .header-settings-pill input#rateInput {
+      width:62px !important;
+      max-width:62px !important;
+      flex:0 0 62px !important;
+      padding:2px 5px !important;
+      font-size:.7rem !important;
+    }
+    .header-settings-pill input#bankInput {
+      width:90px !important;
+      max-width:90px !important;
+      flex:0 0 90px !important;
+      padding:2px 5px !important;
+      font-size:.7rem !important;
+    }
+    .header-settings-pill button {
+      padding:2px 8px !important;
+      font-size:.68rem !important;
+    }
+
+    /* 2) Fix news text wrapping one word per line on mobile */
+    #t-news table {
+      min-width:620px;
+    }
+    #t-news th:nth-child(6),
+    #t-news td:nth-child(6) {
+      min-width:220px;
+      white-space:normal;
+      word-break:normal;
+      overflow-wrap:break-word;
+      line-height:1.55;
+    }
+
+    /* 3) Mobile side-by-side compact sidebar + main content */
+    @media (max-width: 900px) {
+      :root {
+        --sidebar-w-mobile:124px;
+      }
+      header.hdr-grid {
+        padding:6px 8px;
+        gap:4px;
+      }
+      .header-settings-pill {
+        width:100%;
+        justify-content:flex-start;
+        border-radius:10px;
+      }
+      .header-settings-pill input#rateInput {
+        width:56px !important;
+        max-width:56px !important;
+        flex:0 0 56px !important;
+      }
+      .header-settings-pill input#bankInput {
+        width:82px !important;
+        max-width:82px !important;
+        flex:0 0 82px !important;
+      }
+      /* Keep sidebar visible on the right and main screen on the left simultaneously */
+      body:not(.rail-collapsed) .sidebar-rail {
+        top:0;
+        bottom:0;
+        right:0;
+        left:auto;
+        width:var(--sidebar-w-mobile) !important;
+        max-width:var(--sidebar-w-mobile) !important;
+        padding:6px 4px !important;
+        gap:4px !important;
+        border-radius:0 !important;
+        border-left:1.5px solid var(--primary);
+        z-index:60;
+      }
+      body:not(.rail-collapsed) .page-shell {
+        margin-right:var(--sidebar-w-mobile) !important;
+        width:calc(100% - var(--sidebar-w-mobile)) !important;
+        min-width:0;
+      }
+      body.rail-collapsed .page-shell {
+        margin-right:0 !important;
+        width:100% !important;
+      }
+      /* Disable dark full-screen backdrop so user sees both sidebar and screen clearly */
+      .rail-backdrop {
+        display:none !important;
+      }
+      /* Shrink sidebar buttons cleanly for narrow mobile rail */
+      .rail-hide-bar {
+        font-size:.64rem !important;
+        padding:3px 4px 5px !important;
+      }
+      .rail-btn {
+        font-size:.64rem !important;
+        padding:5px 4px !important;
+        border-radius:8px !important;
+        white-space:normal !important;
+        line-height:1.25 !important;
+      }
+      .rail-link-btn {
+        font-size:.62rem !important;
+        padding:5px 4px !important;
+        border-radius:8px !important;
+        white-space:normal !important;
+        line-height:1.2 !important;
+      }
+      .rail-link-edit {
+        font-size:.6rem !important;
+        padding:0 4px !important;
+      }
+      .rail-sub {
+        padding:3px 3px !important;
+      }
+      .rail-sub-btn {
+        font-size:.63rem !important;
+        padding:4px 4px !important;
+        white-space:normal !important;
+        line-height:1.25 !important;
+      }
+      .wrap {
+        padding:0 6px 24px !important;
+      }
+      .quick-cards {
+        grid-template-columns:1fr !important;
+        gap:6px !important;
+      }
+      .quick-card {
+        min-height:54px !important;
+        padding:8px 10px !important;
+      }
+      .quick-card strong {
+        font-size:.76rem !important;
+      }
+      .quick-card span {
+        font-size:.66rem !important;
+      }
+    }
 
   </style>
 </head>
@@ -1671,11 +1819,7 @@
 
     function switchTab(t) {
       if (!document.getElementById("t-" + t)) t = "home";
-      if (window.innerWidth <= 900) {
-        document.body.classList.add("rail-collapsed");
-        showRailBtn.classList.remove("hidden");
-        syncRailBackdrop();
-      }
+      /* v12: keep compact mobile rail visible next to main content */
       try { localStorage.setItem(ACTIVE_TAB_KEY, t); } catch {}
       document.querySelectorAll(".rail-btn[data-t], .rail-sub-btn[data-t]").forEach(x => x.classList.toggle("active", x.dataset.t === t && !x.dataset.finSub && !x.dataset.repSub));
       document.querySelectorAll(".panel").forEach(x => x.classList.add("hidden"));
@@ -2293,10 +2437,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      if (window.innerWidth <= 900) {
-        document.body.classList.add("rail-collapsed");
-        document.getElementById("showRailBtn")?.classList.remove("hidden");
-      }
+      /* v12: keep compact sidebar visible alongside main screen on mobile */
       try { const fy = Number(localStorage.getItem(SELECTED_FY_KEY)); if (fy >= 2023) selectedFiscalYear = fy; } catch {}
       try { const fv = localStorage.getItem(ACTIVE_FIN_VIEW_KEY); if (fv && ["vouchers","accounts","fin-reports"].includes(fv)) activeFinView = fv; } catch {}
       schoolsList = loadLocalSchools(); renderSchoolsList();
