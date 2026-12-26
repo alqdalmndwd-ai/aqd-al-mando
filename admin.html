@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منظمة العقد المنضود الخيرية — الصفحة الرئيسية</title>
+  <title>منظمة العقد المنضود الخيرية — الصفحة الرئيسية (v11)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -142,9 +142,10 @@
 
     .marquee-box { overflow:hidden; white-space:nowrap; border-radius:9px; padding:6px 12px; margin-bottom:7px; border:1px solid var(--border); }
     .welcome-marquee { background:linear-gradient(135deg, #093b31, #0f5c4c); color:#fde68a; font-weight:800; font-size:.82rem; border-color:rgba(217,119,6,0.45); }
-    .welcome-track { display:inline-block; padding-inline-start:100%; animation:slideRtl 22s linear infinite; }
+    .welcome-track { display:inline-block; padding-inline-start:100%; animation:verseScroll 22s linear infinite; will-change:transform; }
     .verse-banner { background:linear-gradient(135deg, #ffffff, #f2f8f5); border-right:4px solid var(--accent); }
-    .verse-track { display:inline-flex; align-items:center; gap:8px; padding-inline-start:100%; font-size:.84rem; font-weight:700; color:var(--dark); white-space:nowrap; animation:slideRtl 28s linear infinite; }
+    .verse-track { display:inline-flex; align-items:center; gap:8px; padding-inline-start:100%; font-size:.86rem; font-weight:800; color:var(--dark); white-space:nowrap; animation:verseScroll 28s linear infinite; will-change:transform; }
+    @keyframes verseScroll { 0% { transform:translateX(0); } 100% { transform:translateX(-100%); } }
     .verse-basmala { color:#0f6b47; font-weight:900; }
     .verse-say { color:var(--accent); font-weight:800; }
     .verse-ref { color:var(--muted); font-size:.76rem; font-weight:600; }
@@ -357,7 +358,10 @@
       box-shadow:0 6px 24px rgba(7,59,39,0.22);
       backdrop-filter:blur(8px);
       padding:10px 16px;
+      grid-template-columns:minmax(220px, 1.15fr) auto minmax(150px, 0.85fr);
     }
+    .brand > div { min-width:0; }
+    .admin-title { letter-spacing:-0.2px; white-space:nowrap; }
     .admin-title { letter-spacing:-0.2px; }
     .live-clock {
       background:rgba(255,255,255,0.16);
@@ -537,6 +541,34 @@
         border-radius:18px 0 0 18px;
       }
     }
+
+  
+    /* === v10 Fixes from Screenshot Review === */
+    #newsForm {
+      background:linear-gradient(180deg, #ffffff 0%, #f5faf7 100%);
+      border-radius:14px;
+      padding:14px;
+      gap:10px;
+    }
+    #newsForm .grid-tight {
+      grid-template-columns:2fr 1fr 1fr;
+      gap:8px;
+    }
+    @media (max-width: 900px) {
+      #newsForm .grid-tight { grid-template-columns:1fr; }
+      .admin-title { white-space:normal; font-size:.88rem; }
+      header.hdr-grid { grid-template-columns:1fr; }
+    }
+    .news-tag {
+      display:inline-block;
+      padding:2px 8px;
+      border-radius:999px;
+      background:#eef5f2;
+      border:1px solid #d5e4dc;
+      font-size:.72rem;
+    }
+    .news-txt-joy { background:#fdf2f8; border-color:#fbcfe8; }
+    .news-txt-nutrition { background:#fef3c7; border-color:#fde68a; }
 
   </style>
 </head>
@@ -1388,6 +1420,7 @@
     };
     const SCHOOLS_STORAGE_KEY = "aqd_schools_state_v4";
     const FAMILIES_LOCAL_KEY = "aqd_families_local_v1";
+    try { localStorage.removeItem(FAMILIES_LOCAL_KEY); } catch {}
     const MEMBERS_META_KEY = "aqd_members_meta_v1";
     const PROJECTS_META_KEY = "aqd_projects_meta_v1";
     const PROJECT_ACCOUNTS_KEY = "aqd_project_accounts_v1";
@@ -1532,8 +1565,8 @@
 
     function loadLocalSchools() { try { const raw = JSON.parse(localStorage.getItem(SCHOOLS_STORAGE_KEY) || "null"); if (Array.isArray(raw) && raw.length) return raw; } catch {} return DEFAULT_SCHOOLS.map(s => ({ ...s })); }
     function saveLocalSchools(rows) { try { localStorage.setItem(SCHOOLS_STORAGE_KEY, JSON.stringify(rows)); } catch {} }
-    function loadLocalFamilies() { try { return JSON.parse(localStorage.getItem(FAMILIES_LOCAL_KEY) || "[]"); } catch { return []; } }
-    function saveLocalFamilies(rows) { try { localStorage.setItem(FAMILIES_LOCAL_KEY, JSON.stringify(rows)); } catch {} }
+    function loadLocalFamilies() { try { localStorage.removeItem(FAMILIES_LOCAL_KEY); } catch {} return []; }
+    function saveLocalFamilies(_rows) { try { localStorage.removeItem(FAMILIES_LOCAL_KEY); } catch {} }
     function inferSchoolStage(name) { const n = String(name || ""); return n.includes("ابتدائي")?"ابتدائي":n.includes("متوسط")?"متوسط":n.includes("ثانوي")?"ثانوي":"عام"; }
     function getFactor() { const f = Number(settings.exchange_rate); return Number.isFinite(f) && f > 0 ? f : DEFAULT_FACTOR; }
 
@@ -1882,7 +1915,23 @@
 
     async function syncSchoolsToDb(rows, msg) { schoolsList = rows; saveLocalSchools(rows); const { error } = await sb.from("schools").upsert(rows, { onConflict:"id" }); if (error) showToast("تم الحفظ محلياً", "err"); else if (msg) showToast(msg, "ok"); renderSchoolsList(); renderReports(); refreshChildrenSchoolDropdowns(); applyRoleUI(); }
     addSchoolForm.addEventListener("submit", async (e) => { e.preventDefault(); const row = { id:`school_${Date.now()}`, name:newSchoolName.value.trim(), stage:newSchoolStage.value, principal_name:newSchoolPrincipal.value.trim(), principal_phone:newSchoolPhone.value.trim(), needs:newSchoolNeeds.value.trim() }; await syncSchoolsToDb([row, ...schoolsList], "تمت إضافة المدرسة"); addSchoolForm.reset(); addSchoolForm.classList.add("hidden"); });
-    schoolsListBody.addEventListener("click", async (e) => { const editBtn = e.target.closest("[data-sc-edit]"); if (editBtn) return openEditSchoolModal(editBtn.dataset.scEdit); const delBtn = e.target.closest("[data-sc-del]"); if (delBtn && confirm("حذف هذه المدرسة؟")) { const id = delBtn.dataset.scDel; schoolsList = schoolsList.filter(x=>String(x.id)!==id); saveLocalSchools(schoolsList); await sb.from("schools").delete().eq("id",id); showToast("تم حذف المدرسة","ok"); renderSchoolsList(); renderReports(); } });
+    schoolsListBody.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("[data-sc-edit]");
+      if (editBtn) return openEditSchoolModal(editBtn.dataset.scEdit);
+      const delBtn = e.target.closest("[data-sc-del]");
+      if (!delBtn || !confirm("حذف هذه المدرسة؟")) return;
+      const id = delBtn.dataset.scDel;
+      const { error } = await sb.from("schools").delete().eq("id", id);
+      if (error) {
+        showToast("تعذر حذف المدرسة من قاعدة البيانات: " + error.message, "err");
+        return;
+      }
+      schoolsList = schoolsList.filter(x => String(x.id) !== String(id));
+      saveLocalSchools(schoolsList);
+      showToast("تم حذف المدرسة", "ok");
+      renderSchoolsList();
+      renderReports();
+    });
     closeEditSchoolBtn.addEventListener("click", () => editSchoolModal.classList.add("hidden"));
     editSchoolForm.addEventListener("submit", async (e) => { e.preventDefault(); await syncSchoolsToDb(schoolsList.map(x=>String(x.id)===esSchoolId.value?{...x,name:esSchoolName.value.trim(),stage:esSchoolStage.value,principal_name:esSchoolPrincipal.value.trim(),principal_phone:esSchoolPhone.value.trim(),needs:esSchoolNeeds.value.trim()}:x), "تم تحديث المدرسة"); editSchoolModal.classList.add("hidden"); });
 
@@ -1980,7 +2029,22 @@
     newsForm.addEventListener("submit", async (e) => { e.preventDefault(); const { data:authData } = await sb.auth.getUser(); const days=Math.min(10,Math.max(1,Number(newsDays.value||3))); const base={ title:newsTitle.value.trim(), category:newsCategory.value, body:newsBody.value.trim(), created_by:authData?.user?.id||null }; let res=await sb.from("news").insert({...base,ticker_days:days,expires_at:new Date(Date.now()+days*86400000).toISOString()}); if(res.error) res=await sb.from("news").insert(base); if(res.error) return showToast(res.error.message,"err"); showToast("تم إضافة الخبر","ok"); newsForm.reset(); newsForm.classList.add("hidden"); await loadAll(); });
     newsTbody.addEventListener("click", async (e) => { const editBtn=e.target.closest("[data-news-edit]"); if(editBtn){const item=newsList.find(x=>String(x.id)===editBtn.dataset.newsEdit);if(!item)return;enId.value=item.id;enCreatedAt.value=item.created_at||"";enTitle.value=item.title||"";enCategory.value=item.category==="تغذية"?"تعذية":(item.category||"اجتماعية");enDays.value=String(getNewsDays(item));enBody.value=item.body||"";editNewsModal.classList.remove("hidden");return;} const delBtn=e.target.closest("[data-news-del]"); if(delBtn&&confirm("حذف الخبر؟")) await runMutation(()=>sb.from("news").delete().eq("id",delBtn.dataset.newsDel),"تم حذف الخبر"); });
     closeEditNewsBtn.addEventListener("click", () => editNewsModal.classList.add("hidden"));
-    editNewsForm.addEventListener("submit", async (e) => { e.preventDefault(); const days=Math.min(10,Math.max(1,Number(enDays.value||3))), start=Date.parse(enCreatedAt.value||"")||Date.now(); await sb.from("news").update({title:enTitle.value.trim(),category:enCategory.value,body:enBody.value.trim(),ticker_days:days,expires_at:new Date(start+days*86400000).toISOString()}).eq("id",enId.value); editNewsModal.classList.add("hidden"); await loadAll(); });
+    editNewsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const days = Math.min(10, Math.max(1, Number(enDays.value || 3)));
+      const start = Date.parse(enCreatedAt.value || "") || Date.now();
+      const { error } = await sb.from("news").update({
+        title: enTitle.value.trim(),
+        category: enCategory.value,
+        body: enBody.value.trim(),
+        ticker_days: days,
+        expires_at: new Date(start + days * 86400000).toISOString()
+      }).eq("id", enId.value);
+      if (error) { showToast("تعذر تحديث الخبر: " + error.message, "err"); return; }
+      showToast("تم تحديث الخبر", "ok");
+      editNewsModal.classList.add("hidden");
+      await loadAll();
+    });
 
     pBody.addEventListener("click", async (e) => { const btn=e.target.closest("button[data-act]"); if(!btn) return; const {act,id}=btn.dataset, p=projects.find(x=>x.id===id); if(act==="proj-don"&&p){pdProjId.value=p.id;projDonTitle.textContent="إضافة تبرع للمشروع: "+p.title;pdDate.value=new Date().toISOString().slice(0,10);syncProjDonDateRate();pdAmountSdg.value="";pdAmountSar.value="";projDonModal.classList.remove("hidden");} else if(act==="proj-edit"&&p){const factor=getFactor(),sar=Number(p.target_sar||0);epId.value=p.id;epCode.value=p.project_code||"";epTitle.value=p.title;epType.value=p.type||"";epOpenDate.value=p.open_date||"";epCloseDate.value=p.close_date||"";epTargetSar.value=sar;epTargetSdg.value=String(Math.round(sar*factor));epStatus.value=p.status||"نشط";epDesc.value=p.description||"";epAttachments.value=p.attachments||"";editProjModal.classList.remove("hidden");} else if(act==="proj-del"&&confirm("حذف المشروع؟")) await runMutation(()=>sb.from("projects").delete().eq("id",id),"تم حذف المشروع"); });
 
@@ -2010,7 +2074,13 @@
         famFormBox.classList.remove("hidden"); return;
       }
       const delBtn = e.target.closest("[data-fam-del]");
-      if (delBtn && confirm("حذف الأسرة؟")) { const id = delBtn.dataset.famDel; saveLocalFamilies(loadLocalFamilies().filter(x=>String(x.id)!==String(id))); await sb.from("families").delete().eq("id",id); showToast("تم الحذف","ok"); await loadAll(); }
+      if (delBtn && confirm("حذف الأسرة؟")) {
+        const id = delBtn.dataset.famDel;
+        const { error } = await sb.from("families").delete().eq("id", id);
+        if (error) { showToast("تعذر حذف الأسرة: " + error.message, "err"); return; }
+        showToast("تم الحذف", "ok");
+        await loadAll();
+      }
     });
     function fillGradeSelect(el, st, sel="") { el.innerHTML=(GRADE_OPTIONS[st]||[]).map(g=>`<option value="${escapeHtml(g)}" ${g===sel?"selected":""}>${escapeHtml(g)}</option>`).join(""); }
     function getSchoolsForStage(st) { const m=schoolsList.filter(s=>(s.stage||inferSchoolStage(s.name))===st); return m.length?m:schoolsList; }
@@ -2031,10 +2101,16 @@
       const children=[...famChildrenContainer.querySelectorAll(".child-row")].map(r=>{const st=r.querySelector(".c-stage").value; return {name:r.querySelector(".c-name").value.trim(),gender:r.querySelector(".c-gender").value,stage:st,school:["ابتدائي","متوسط","ثانوي"].includes(st)?r.querySelector(".c-school").value||null:null,university:st==="جامعي"?r.querySelector(".c-uni").value.trim()||null:null,grade:(st==="طفل"||st==="أخرى")?null:r.querySelector(".c-grade").value||null,health:r.querySelector(".c-health").value.trim()||"سليم"};}).filter(c=>c.name);
       const editId = fEditId.value;
       const record = { id:editId||`local_fam_${Date.now()}`, family_name:name, gender:fGender.value, marital_status:fStatus.value, phone, wife1:fWife1.value.trim(), wife2:fWife2.value.trim(), family_tier:tier, need_type:tier==="أ"?"لا يوجد احتياج":needVal, health_status:fHealth.value, disease:fDisease.value.trim(), has_expat:fExpat.value==="yes", expat_count:Number(fExpatCount.value||0), expat_country:fExpatCountry.value.trim(), children };
-      const existingLocal = loadLocalFamilies().filter(x => String(x.id) !== String(record.id));
-      saveLocalFamilies([record, ...existingLocal]);
-      if (editId && !String(editId).startsWith("local_fam_")) await sb.from("families").update({family_name:name,marital_status:fStatus.value,phone,need_type:tier==="أ"?"تصنيف أ":needVal,children}).eq("id",editId);
-      else if (!editId) await sb.from("families").insert({family_name:name,marital_status:fStatus.value,phone,need_type:tier==="أ"?"تصنيف أ":needVal,children});
+      let dbRes;
+      if (editId && !String(editId).startsWith("local_fam_")) {
+        dbRes = await sb.from("families").update({family_name:name,marital_status:fStatus.value,phone,need_type:tier==="أ"?"تصنيف أ":needVal,children}).eq("id",editId);
+      } else {
+        dbRes = await sb.from("families").insert({family_name:name,marital_status:fStatus.value,phone,need_type:tier==="أ"?"تصنيف أ":needVal,children});
+      }
+      if (dbRes?.error) {
+        showToast("تعذر حفظ بيانات الأسرة في قاعدة البيانات: " + dbRes.error.message, "err");
+        return;
+      }
       showToast(editId?"تم تحديث الأسرة":"تم حفظ الأسرة","ok"); resetFamilyForm(); famFormBox.classList.add("hidden"); await loadAll();
     });
     function renderFamiliesTable() {
