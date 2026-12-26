@@ -121,6 +121,7 @@
       background:#ffffff; color:var(--dark); border:1px solid var(--border);
       border-radius:10px; padding:0 7px; font-size:.74rem; font-weight:800; cursor:pointer;
     }
+    .rail-link-edit:disabled { opacity:.45; cursor:not-allowed; }
     .rail-sub {
       display:flex; flex-direction:column; gap:2px; padding:4px 6px; margin:2px 0 4px;
       background:#ffffff; border:1px solid var(--border); border-radius:9px;
@@ -298,7 +299,7 @@
     <button type="button" class="rail-btn active" data-t="home">القائمة الرئيسية</button>
     <div class="rail-link-row">
       <button type="button" id="publicMembersPortalBtn" class="rail-link-btn">الصفحة العامة للأعضاء</button>
-      <button type="button" id="editPublicMembersUrlBtn" class="rail-link-edit" title="تعديل رابط الصفحة العامة">رابط</button>
+      <button type="button" id="editPublicMembersUrlBtn" class="rail-link-edit" title="تعديل رابط الصفحة العامة" data-role="owner">رابط</button>
     </div>
 
     <button type="button" class="rail-btn" data-toggle-sub="sub-sec">الأمانة العامة</button>
@@ -378,7 +379,6 @@
           </div>
         </section>
 
-        <!-- المشاريع -->
         <section id="t-projects" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">المشاريع — الحسابات التحليلية المستقلة</h3>
@@ -416,7 +416,6 @@
           </div>
         </section>
 
-        <!-- الأعضاء والاشتراكات -->
         <section id="t-members" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">الأعضاء والاشتراكات</h3>
@@ -494,7 +493,6 @@
           </div>
         </section>
 
-        <!-- التبرعات -->
         <section id="t-donations" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">التبرعات</h3>
@@ -519,7 +517,6 @@
           </div>
         </section>
 
-        <!-- الأمانة المالية -->
         <section id="t-finance" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">الأمانة المالية</h3>
@@ -646,7 +643,6 @@
           </div>
         </section>
 
-        <!-- سجلات الأسر -->
         <section id="t-families" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">الأمانة الاجتماعية — سجلات الأسر والأبناء</h3>
@@ -691,7 +687,6 @@
           </div>
         </section>
 
-        <!-- المدارس -->
         <section id="t-schools" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">الأمانة الاجتماعية — قائمة المدارس والطلاب</h3>
@@ -720,7 +715,6 @@
           </div>
         </section>
 
-        <!-- الأخبار -->
         <section id="t-news" class="card panel hidden">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin:0;">الأمانة العامة — الأخبار</h3>
@@ -743,7 +737,6 @@
           </div>
         </section>
 
-        <!-- التقارير الشاملة (بدون أزرار تحديث، تصدير فقط) -->
         <section id="t-reports" class="card panel hidden">
           <h3>التقارير الشاملة</h3>
           <div class="tabs">
@@ -1071,6 +1064,7 @@
     const PROJECTS_META_KEY = "aqd_projects_meta_v1";
     const PROJECT_ACCOUNTS_KEY = "aqd_project_accounts_v1";
     const PUBLIC_MEMBERS_URL_KEY = "aqd_public_members_portal_url_v1";
+    const DEFAULT_PUBLIC_MEMBERS_URL = "https://aqdalmndwd-ai.github.io/aqd-al-mando/index.html";
     const ACTIVE_TAB_KEY = "aqd_admin_active_tab_v1";
     const ACTIVE_FIN_VIEW_KEY = "aqd_admin_fin_view_v2";
     const SELECTED_FY_KEY = "aqd_admin_selected_fy_v2";
@@ -1127,28 +1121,29 @@
     let selectedStudentStages = new Set();
     let selectedStudentSchools = new Set();
 
-    function getPublicMembersUrl() { try { return (localStorage.getItem(PUBLIC_MEMBERS_URL_KEY) || "").trim(); } catch { return ""; } }
+    function getPublicMembersUrl() {
+      return DEFAULT_PUBLIC_MEMBERS_URL;
+    }
     function promptPublicMembersUrl() {
+      if (role !== "owner") { showToast("تعديل الرابط متاح للمالك فقط.", "err"); return ""; }
       const current = getPublicMembersUrl();
       const next = prompt("أدخل رابط الصفحة العامة للأعضاء:", current);
       if (next === null) return "";
       const trimmed = next.trim();
-      try { localStorage.setItem(PUBLIC_MEMBERS_URL_KEY, trimmed); } catch {}
-      showToast(trimmed ? "تم حفظ رابط الصفحة العامة للأعضاء" : "تم مسح الرابط", "ok");
-      return trimmed;
+      try {
+        if (trimmed) localStorage.setItem(PUBLIC_MEMBERS_URL_KEY, trimmed);
+        else localStorage.removeItem(PUBLIC_MEMBERS_URL_KEY);
+      } catch {}
+      showToast("الرابط موحّد لجميع الأجهزة حالياً عبر DEFAULT_PUBLIC_MEMBERS_URL", "ok");
+      return DEFAULT_PUBLIC_MEMBERS_URL;
     }
     function openPublicMembersPortal() {
-      let url = getPublicMembersUrl();
-      if (!url) url = promptPublicMembersUrl();
-      if (!url) return;
-      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-      window.location.href = url;
+      window.location.href = getPublicMembersUrl();
     }
     publicMembersPortalBtn.addEventListener("click", openPublicMembersPortal);
     homeOpenPublicPortalBtn.addEventListener("click", openPublicMembersPortal);
     editPublicMembersUrlBtn.addEventListener("click", promptPublicMembersUrl);
 
-    /* البحث الشامل في كل أقسام البرنامج */
     openSearchBtn.addEventListener("click", () => { searchModal.classList.remove("hidden"); globalSearchInput.focus(); renderGlobalSearch(); });
     closeSearchBtn.addEventListener("click", () => searchModal.classList.add("hidden"));
     globalSearchScope.addEventListener("change", renderGlobalSearch);
@@ -1263,7 +1258,6 @@
     hideRailBtn.addEventListener("click", () => { document.body.classList.add("rail-collapsed"); showRailBtn.classList.remove("hidden"); });
     showRailBtn.addEventListener("click", () => { document.body.classList.remove("rail-collapsed"); showRailBtn.classList.add("hidden"); });
 
-    /* إخفاء بقية القوائم الفرعية عند فتح قسم (وخاصة إخفاء التقارير عند فتح المالية أو الأمانة العامة) */
     document.querySelectorAll("[data-toggle-sub]").forEach(btn => {
       btn.addEventListener("click", () => {
         const targetId = btn.dataset.toggleSub;
