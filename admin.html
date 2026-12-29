@@ -662,6 +662,7 @@
               <input id="mRegion" placeholder="اكتب اسم المدينة / المنطقة" required />
               <select id="mGender"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select>
               <select id="mJob"><option value="">-- اختر الوظيفة --</option></select>
+              <select id="mJobSub" class="hidden"></select>
               <input id="mJobCustom" class="hidden" placeholder="اكتب الوظيفة يدوياً" />
               <select id="mStatus"><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select>
               <button type="submit" data-role="owner,secretary,social">حفظ العضو</button>
@@ -965,7 +966,7 @@
               <input type="hidden" id="fEditId" />
               <div><label>اسم الأسرة</label><input id="fName" required /></div>
               <div><label>الجنس</label><select id="fGender"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></div>
-              <div><label>وظيفة رب الأسرة</label><select id="fJob"><option value="">-- اختر الوظيفة --</option></select><input id="fJobCustom" class="hidden" style="margin-top:4px;" placeholder="اكتب الوظيفة يدوياً" /></div>
+              <div><label>وظيفة رب الأسرة</label><select id="fJob"><option value="">-- اختر الوظيفة --</option></select><select id="fJobSub" class="hidden" style="margin-top:4px;"></select><input id="fJobCustom" class="hidden" style="margin-top:4px;" placeholder="اكتب الوظيفة يدوياً" /></div>
               <div><label>الحالة الاجتماعية</label><select id="fStatus"><option value="متزوج">متزوج</option><option value="مطلقة">مطلقة</option><option value="أرملة">أرملة</option><option value="أخرى">أخرى</option></select></div>
               <div><label>رقم الهاتف</label><input id="fPhone" required /></div>
               <div><label>الزوجة الأولى</label><input id="fWife1" /></div>
@@ -1171,17 +1172,33 @@
           </div>
 
           <div id="rep-sec-jobs" class="rep-panel hidden">
-            <div class="filter-pair" style="margin-bottom:8px;">
-              <input id="repJobsSearchInput" placeholder="بحث بالاسم أو الدولة أو الوظيفة..." />
-              <select id="repJobsSourceFilter" style="max-width:170px;">
-                <option value="all">الكل (الأسر والأعضاء)</option>
-                <option value="family">الأسر فقط</option>
+            <div class="filter-pair" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+              <select id="repJobsFilterBy" style="max-width:210px;">
+                <option value="job" selected>البحث حسب: الوظيفة</option>
+                <option value="sector">البحث حسب: القطاع</option>
+                <option value="name">البحث حسب: الاسم</option>
+                <option value="country">البحث حسب: الدولة</option>
+                <option value="all">الكل</option>
+              </select>
+              <select id="repJobsJobSelect" style="max-width:220px;">
+                <option value="">-- اختر الوظيفة --</option>
+              </select>
+              <select id="repJobsSectorSelect" class="hidden" style="max-width:220px;">
+                <option value="">-- اختر القطاع --</option>
+              </select>
+              <input id="repJobsNameInput" class="hidden" placeholder="ابحث بالاسم..." autocomplete="off" style="max-width:220px;" />
+              <select id="repJobsCountrySelect" class="hidden" style="max-width:200px;">
+                <option value="">-- اختر الدولة --</option>
+              </select>
+              <select id="repJobsSourceFilter" style="max-width:180px;">
+                <option value="all">الكل (الأسر والأعضاء والأبناء)</option>
+                <option value="family">الأسر والأبناء فقط</option>
                 <option value="member">الأعضاء فقط</option>
               </select>
               <button type="button" class="warn" id="exportRepJobs">تصدير</button>
             </div>
             <div id="repJobsSummary" style="margin-bottom:6px;font-weight:700;color:#0f5c4c;font-size:.78rem;"></div>
-            <div class="table-wrap"><table><thead><tr><th>الفئة</th><th>الاسم</th><th>الدولة / المنطقة</th><th>الوظيفة</th><th>الهاتف</th></tr></thead><tbody id="repJobs"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>الفئة</th><th>الاسم</th><th>القطاع</th><th>الدولة / المنطقة</th><th>الوظيفة</th><th>الهاتف</th></tr></thead><tbody id="repJobs"></tbody></table></div>
           </div>
         </section>
       </main>
@@ -1283,7 +1300,7 @@
           <div><label>المنطقة</label><input id="emRegion" required /></div>
           <div><label>رقم الهاتف</label><input id="emPhone" required /></div>
           <div><label>الجنس</label><select id="emGender"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select></div>
-          <div><label>الوظيفة</label><select id="emJob"><option value="">-- اختر الوظيفة --</option></select><input id="emJobCustom" class="hidden" style="margin-top:4px;" placeholder="اكتب الوظيفة يدوياً" /></div>
+          <div><label>الوظيفة</label><select id="emJob"><option value="">-- اختر الوظيفة --</option></select><select id="emJobSub" class="hidden" style="margin-top:4px;"></select><input id="emJobCustom" class="hidden" style="margin-top:4px;" placeholder="اكتب الوظيفة يدوياً" /></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="submit">حفظ التحديث</button>
@@ -1482,32 +1499,161 @@
       "خريج": ["خريج"]
     };
 
-    const JOBS_MALE = ["موظف حكومي", "طبيب", "محاسب", "محامي", "صيدلي", "أخصائي مختبر", "ممرض", "معلم", "مهندس", "عامل", "مزارع", "أخرى"];
-    const JOBS_FEMALE = ["موظفة حكومية", "طبيب", "محاسبة", "محامية", "صيدلية", "أخصائية مختبر", "ممرضة", "معلمة", "مهندسة", "عاملة", "مزارعة", "أخرى"];
-    function getJobsForGender(gender) {
-      return gender === "أنثى" ? JOBS_FEMALE : JOBS_MALE;
+    const JOB_CATEGORIES = {
+      "القطاع الصحي": {
+        type: "sublist",
+        roles: {
+          "ذكر": ["طبيب", "صيدلي", "ممرض", "أخصائي مختبر", "أخصائي أشعة", "أخصائي علاج طبيعي", "فني تخدير", "طبيب أسنان"],
+          "أنثى": ["طبيبة", "صيدلية", "ممرضة", "أخصائية مختبر", "أخصائية أشعة", "أخصائية علاج طبيعي", "فنية تخدير", "طبيبة أسنان"]
+        }
+      },
+      "مهندس": {
+        type: "sublist",
+        roles: {
+          "ذكر": ["مهندس مدني", "مهندس معماري", "مهندس كهربائي", "مهندس ميكانيكي", "مهندس برمجيات", "مهندس شبكات", "مهندس صناعي"],
+          "أنثى": ["مهندسة مدنية", "مهندسة معمارية", "مهندسة كهربائية", "مهندسة ميكانيكية", "مهندسة برمجيات", "مهندسة شبكات", "مهندسة صناعية"]
+        }
+      },
+      "محاسب": { type: "direct", roles: { "ذكر": "محاسب", "أنثى": "محاسبة" } },
+      "مدير مالي": { type: "direct", roles: { "ذكر": "مدير مالي", "أنثى": "مديرة مالية" } },
+      "محامي": { type: "direct", roles: { "ذكر": "محامي", "أنثى": "محامية" } },
+      "مستشار قانوني": { type: "direct", roles: { "ذكر": "مستشار قانوني", "أنثى": "مستشارة قانونية" } },
+      "أخصائي تسويق": { type: "direct", roles: { "ذكر": "أخصائي تسويق", "أنثى": "أخصائية تسويق" } },
+      "سائق": { type: "direct", roles: { "ذكر": "سائق", "أنثى": "سائقة" } },
+      "تاجر": { type: "direct", roles: { "ذكر": "تاجر", "أنثى": "تاجرة" } },
+      "طالب": { type: "direct", roles: { "ذكر": "طالب", "أنثى": "طالبة" } },
+      "أستاذ جامعي": { type: "direct", roles: { "ذكر": "أستاذ جامعي", "أنثى": "أستاذة جامعية" } },
+      "معلم مدرسي": { type: "direct", roles: { "ذكر": "معلم مدرسي", "أنثى": "معلمة مدرسية" } },
+      "إداري": { type: "direct", roles: { "ذكر": "إداري", "أنثى": "إدارية" } },
+      "موظف حكومي": { type: "manual", roles: { "ذكر": "موظف حكومي", "أنثى": "موظفة حكومية" } },
+      "القطاع العسكري": { type: "manual", roles: { "ذكر": "عسكري", "أنثى": "عسكرية" } },
+      "أخرى": { type: "manual", roles: { "ذكر": "أخرى", "أنثى": "أخرى" } }
+    };
+
+    function getGenderedCategoryLabel(catKey, gender = "ذكر") {
+      const cfg = JOB_CATEGORIES[catKey];
+      if (!cfg) return catKey;
+      if (cfg.type === "direct" || cfg.type === "manual") {
+        return cfg.roles[gender === "أنثى" ? "أنثى" : "ذكر"] || catKey;
+      }
+      return catKey;
     }
+
+    function detectJobCategoryAndRole(jobStr = "", gender = "ذكر") {
+      const raw = String(jobStr || "").trim();
+      if (!raw) return { cat: "", role: "", custom: "" };
+      const g = gender === "أنثى" ? "أنثى" : "ذكر";
+      for (const [catKey, cfg] of Object.entries(JOB_CATEGORIES)) {
+        if (cfg.type === "sublist") {
+          const mList = cfg.roles["ذكر"] || [];
+          const fList = cfg.roles["أنثى"] || [];
+          const mIdx = mList.indexOf(raw);
+          const fIdx = fList.indexOf(raw);
+          if (mIdx >= 0 || fIdx >= 0) {
+            const idx = mIdx >= 0 ? mIdx : fIdx;
+            const mapped = g === "أنثى" ? (fList[idx] || raw) : (mList[idx] || raw);
+            return { cat: catKey, role: mapped, custom: "" };
+          }
+        } else {
+          const mVal = cfg.roles["ذكر"];
+          const fVal = cfg.roles["أنثى"];
+          if (raw === mVal || raw === fVal || raw === catKey) {
+            return { cat: catKey, role: cfg.roles[g], custom: "" };
+          }
+          for (const prefix of [mVal, fVal, catKey]) {
+            if (prefix && raw.startsWith(prefix + " - ")) {
+              return { cat: catKey, role: cfg.roles[g], custom: raw.slice(prefix.length + 3).trim() };
+            }
+          }
+        }
+      }
+      return { cat: "أخرى", role: "", custom: raw };
+    }
+
+    function wireJobPicker({ catSelect, subSelect, customInput, gender = "ذكر", currentJob = "" }) {
+      if (!catSelect) return;
+      const g = gender === "أنثى" ? "أنثى" : "ذكر";
+      const parsed = detectJobCategoryAndRole(currentJob, g);
+
+      catSelect.innerHTML = `<option value="">-- اختر القطاع / الوظيفة --</option>` +
+        Object.keys(JOB_CATEGORIES).map(k =>
+          `<option value="${escapeHtml(k)}" ${k === parsed.cat ? "selected" : ""}>${escapeHtml(getGenderedCategoryLabel(k, g))}</option>`
+        ).join("");
+
+      const sync = () => {
+        const catKey = catSelect.value;
+        const cfg = JOB_CATEGORIES[catKey];
+        if (subSelect) {
+          if (cfg && cfg.type === "sublist") {
+            const roles = cfg.roles[g] || [];
+            const prev = subSelect.value || parsed.role;
+            subSelect.innerHTML = `<option value="">-- اختر المهنة --</option>` +
+              roles.map(r => `<option value="${escapeHtml(r)}" ${r === prev ? "selected" : ""}>${escapeHtml(r)}</option>`).join("");
+            subSelect.classList.remove("hidden");
+          } else {
+            subSelect.innerHTML = "";
+            subSelect.classList.add("hidden");
+          }
+        }
+        if (customInput) {
+          const needsManual = cfg && cfg.type === "manual";
+          customInput.classList.toggle("hidden", !needsManual);
+          if (catKey === "القطاع العسكري") customInput.placeholder = "اكتب الرتبة أو الوظيفة العسكرية يدوياً";
+          else if (catKey === "موظف حكومي") customInput.placeholder = "اكتب مسمى الوظيفة الحكومية";
+          else customInput.placeholder = "اكتب المهنة يدوياً";
+          if (!needsManual) customInput.value = "";
+        }
+      };
+
+      if (customInput && parsed.custom) customInput.value = parsed.custom;
+      sync();
+      if (subSelect && parsed.role && JOB_CATEGORIES[catSelect.value]?.type === "sublist") {
+        subSelect.value = parsed.role;
+      }
+      catSelect.onchange = sync;
+    }
+
+    function resolveJobPickerValue(catSelect, subSelect, customInput, gender = "ذكر") {
+      const catKey = catSelect?.value || "";
+      if (!catKey) return "";
+      const cfg = JOB_CATEGORIES[catKey];
+      const g = gender === "أنثى" ? "أنثى" : "ذكر";
+      if (cfg?.type === "sublist") return subSelect?.value || catKey;
+      if (cfg?.type === "manual") {
+        const manual = (customInput?.value || "").trim();
+        const prefix = cfg.roles[g] || catKey;
+        return manual ? `${prefix} - ${manual}` : prefix;
+      }
+      return cfg?.roles[g] || catKey;
+    }
+
     function fillJobSelect(el, gender = "ذكر", selected = "") {
-      if (!el) return;
-      const list = getJobsForGender(gender);
-      el.innerHTML = `<option value="">-- اختر الوظيفة --</option>` +
-        list.map(j => `<option value="${escapeHtml(j)}" ${j === selected ? "selected" : ""}>${escapeHtml(j)}</option>`).join("");
+      const parent = el?.parentElement;
+      const subSelect = parent?.querySelector('select[id$="JobSub"]') || null;
+      const customInput = parent?.querySelector('input[id$="JobCustom"]') || null;
+      wireJobPicker({ catSelect: el, subSelect, customInput, gender, currentJob: selected });
     }
     function syncJobCustomInput(selectEl, customEl, currentVal = "") {
-      if (!selectEl || !customEl) return;
-      const list = [...selectEl.options].map(o => o.value).filter(v => v && v !== "أخرى");
-      if (currentVal && !list.includes(currentVal)) {
-        selectEl.value = "أخرى";
-        customEl.value = currentVal;
-      }
-      const isOther = selectEl.value === "أخرى";
-      customEl.classList.toggle("hidden", !isOther);
-      if (!isOther) customEl.value = "";
+      if (!selectEl) return;
+      const parent = selectEl.parentElement;
+      const subSelect = parent?.querySelector('select[id$="JobSub"]') || null;
+      const gender = selectEl.id?.startsWith("em")
+        ? (document.getElementById("emGender")?.value || "ذكر")
+        : selectEl.id?.startsWith("f")
+          ? (document.getElementById("fGender")?.value || "ذكر")
+          : (document.getElementById("mGender")?.value || "ذكر");
+      wireJobPicker({ catSelect: selectEl, subSelect, customInput: customEl, gender, currentJob: currentVal || customEl?.value || "" });
     }
     function resolveJobValue(selectEl, customEl) {
       if (!selectEl) return "";
-      if (selectEl.value === "أخرى") return (customEl?.value || "").trim() || "أخرى";
-      return selectEl.value || "";
+      const parent = selectEl.parentElement;
+      const subSelect = parent?.querySelector('select[id$="JobSub"]') || null;
+      const gender = selectEl.id?.startsWith("em")
+        ? (document.getElementById("emGender")?.value || "ذكر")
+        : selectEl.id?.startsWith("f")
+          ? (document.getElementById("fGender")?.value || "ذكر")
+          : (document.getElementById("mGender")?.value || "ذكر");
+      return resolveJobPickerValue(selectEl, subSelect, customEl, gender);
     }
 
     const SCHOOLS_STORAGE_KEY = "aqd_schools_state_v4";
@@ -2195,17 +2341,17 @@
     function refreshChildrenSchoolDropdowns() { [...famChildrenContainer.querySelectorAll(".child-row")].forEach(div=>{ const st=div.querySelector(".c-stage").value, el=div.querySelector(".c-school"); if(["ابتدائي","متوسط","ثانوي"].includes(st)) fillSchoolSelect(el,st,el.value); }); }
     function addChildRow(data={}) {
       const div=document.createElement("div"); div.className="child-row";
-      div.innerHTML=`<input class="c-name" placeholder="الاسم" value="${escapeHtml(data.name||"")}" /><select class="c-gender"><option value="ذكر" ${data.gender==="ذكر"?"selected":""}>ذكر</option><option value="أنثى" ${data.gender==="أنثى"?"selected":""}>أنثى</option></select><select class="c-stage"><option value="طفل">طفل</option><option value="ابتدائي" selected>ابتدائي</option><option value="متوسط">متوسط</option><option value="ثانوي">ثانوي</option><option value="جامعي">جامعي</option><option value="خريج">خريج</option><option value="موظف">موظف</option><option value="أخرى">أخرى</option></select><select class="c-school"></select><input class="c-uni hidden" placeholder="الجامعة" value="${escapeHtml(data.university||"")}" /><select class="c-grade"></select><select class="c-job hidden"></select><input class="c-health" placeholder="الصحة" value="${escapeHtml(data.health||"سليم")}" /><button type="button" class="danger" onclick="this.parentElement.remove()">حذف</button>`;
-      const stEl=div.querySelector(".c-stage"), scEl=div.querySelector(".c-school"), uEl=div.querySelector(".c-uni"), gEl=div.querySelector(".c-grade"), jEl=div.querySelector(".c-job"), genEl=div.querySelector(".c-gender");
+      div.innerHTML=`<input class="c-name" placeholder="الاسم" value="${escapeHtml(data.name||"")}" /><select class="c-gender"><option value="ذكر" ${data.gender==="ذكر"?"selected":""}>ذكر</option><option value="أنثى" ${data.gender==="أنثى"?"selected":""}>أنثى</option></select><select class="c-stage"><option value="طفل">طفل</option><option value="ابتدائي" selected>ابتدائي</option><option value="متوسط">متوسط</option><option value="ثانوي">ثانوي</option><option value="جامعي">جامعي</option><option value="خريج">خريج</option><option value="موظف">موظف</option><option value="أخرى">أخرى</option></select><select class="c-school"></select><input class="c-uni hidden" placeholder="الجامعة" value="${escapeHtml(data.university||"")}" /><select class="c-grade"></select><select class="c-job hidden"></select><select class="c-job-sub hidden"></select><input class="c-job-custom hidden" placeholder="اكتب المهنة يدوياً" /><input class="c-health" placeholder="الصحة" value="${escapeHtml(data.health||"سليم")}" /><button type="button" class="danger" onclick="this.parentElement.remove()">حذف</button>`;
+      const stEl=div.querySelector(".c-stage"), scEl=div.querySelector(".c-school"), uEl=div.querySelector(".c-uni"), gEl=div.querySelector(".c-grade"), jEl=div.querySelector(".c-job"), jSubEl=div.querySelector(".c-job-sub"), jCusEl=div.querySelector(".c-job-custom"), genEl=div.querySelector(".c-gender");
       if (data.stage) stEl.value = data.stage;
-      const sync=()=>{ const st=stEl.value, isSch=["ابتدائي","متوسط","ثانوي"].includes(st), isUni=st==="جامعي", isEmp=st==="موظف", isHid=st==="طفل"||st==="أخرى"||isEmp; scEl.classList.toggle("hidden",!isSch); uEl.classList.toggle("hidden",!isUni); gEl.classList.toggle("hidden",isHid); jEl.classList.toggle("hidden",!isEmp); if(isSch){fillSchoolSelect(scEl,st,data.school||"");fillGradeSelect(gEl,st,data.grade||"");} else if(isEmp){fillJobSelect(jEl,genEl.value,data.job||"");} else if(!isHid) fillGradeSelect(gEl,st,data.grade||""); };
-      stEl.addEventListener("change", sync); genEl.addEventListener("change", () => { if (stEl.value === "موظف") fillJobSelect(jEl, genEl.value, jEl.value); }); sync(); famChildrenContainer.appendChild(div);
+      const sync=()=>{ const st=stEl.value, isSch=["ابتدائي","متوسط","ثانوي"].includes(st), isUni=st==="جامعي", isEmp=st==="موظف", isHid=st==="طفل"||st==="أخرى"||isEmp; scEl.classList.toggle("hidden",!isSch); uEl.classList.toggle("hidden",!isUni); gEl.classList.toggle("hidden",isHid); jEl.classList.toggle("hidden",!isEmp); if(!isEmp){ jSubEl.classList.add("hidden"); jCusEl.classList.add("hidden"); } if(isSch){fillSchoolSelect(scEl,st,data.school||"");fillGradeSelect(gEl,st,data.grade||"");} else if(isEmp){wireJobPicker({catSelect:jEl,subSelect:jSubEl,customInput:jCusEl,gender:genEl.value,currentJob:data.job||""});} else if(!isHid) fillGradeSelect(gEl,st,data.grade||""); };
+      stEl.addEventListener("change", sync); genEl.addEventListener("change", () => { if (stEl.value === "موظف") wireJobPicker({catSelect:jEl,subSelect:jSubEl,customInput:jCusEl,gender:genEl.value,currentJob:resolveJobPickerValue(jEl,jSubEl,jCusEl,genEl.value)}); }); sync(); famChildrenContainer.appendChild(div);
     }
     addChildBtn.addEventListener("click", () => { famChildrenBox.classList.remove("hidden"); addChildRow(); });
     saveFamilyBtn.addEventListener("click", async () => {
       const name=fName.value.trim(), phone=fPhone.value.trim(); if(!name||!phone) return showToast("أدخل الاسم والهاتف","err");
       const tier=fTier.value, needVal=tier==="أ"?"":(fNeed.value||"دعم غذاء");
-      const children=[...famChildrenContainer.querySelectorAll(".child-row")].map(r=>{const st=r.querySelector(".c-stage").value; return {name:r.querySelector(".c-name").value.trim(),gender:r.querySelector(".c-gender").value,stage:st,school:["ابتدائي","متوسط","ثانوي"].includes(st)?r.querySelector(".c-school").value||null:null,university:st==="جامعي"?r.querySelector(".c-uni").value.trim()||null:null,grade:(st==="طفل"||st==="أخرى")?null:r.querySelector(".c-grade").value||null,health:r.querySelector(".c-health").value.trim()||"سليم"};}).filter(c=>c.name);
+      const children=[...famChildrenContainer.querySelectorAll(".child-row")].map(r=>{const st=r.querySelector(".c-stage").value, gen=r.querySelector(".c-gender").value; const jobVal=st==="موظف"?resolveJobPickerValue(r.querySelector(".c-job"),r.querySelector(".c-job-sub"),r.querySelector(".c-job-custom"),gen):null; return {name:r.querySelector(".c-name").value.trim(),gender:gen,stage:st,school:["ابتدائي","متوسط","ثانوي"].includes(st)?r.querySelector(".c-school").value||null:null,university:st==="جامعي"?r.querySelector(".c-uni").value.trim()||null:null,grade:(st==="طفل"||st==="أخرى"||st==="موظف")?null:r.querySelector(".c-grade").value||null,job:jobVal,health:r.querySelector(".c-health").value.trim()||"سليم"};}).filter(c=>c.name);
       const jobVal = resolveJobValue(document.getElementById("fJob"), document.getElementById("fJobCustom"));
       const editId = fEditId.value;
       let dbRes;
@@ -2247,7 +2393,19 @@
 
     function syncFilterControl(byEl, selEl, inpEl, optionsList) {
       const mode = byEl.value;
-      if (mode === "all") { selEl.classList.add("hidden"); inpEl.classList.add("hidden"); return; }
+      selEl.classList.add("hidden");
+      inpEl.classList.add("hidden");
+      if (mode === "all") { selEl.value = ""; inpEl.value = ""; return; }
+      if (byEl.id === "repMemFilterBy" && mode === "name") {
+        selEl.innerHTML = "";
+        inpEl.classList.remove("hidden");
+        return;
+      }
+      if (byEl.id === "repFamFilterBy" && mode === "name") {
+        selEl.innerHTML = "";
+        inpEl.classList.remove("hidden");
+        return;
+      }
       if (Array.isArray(optionsList) && optionsList.length) {
         selEl.innerHTML = `<option value="">-- اختر ${escapeHtml(byEl.selectedOptions[0].textContent)} --</option>` + optionsList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
         selEl.classList.remove("hidden"); inpEl.classList.add("hidden");
@@ -2348,27 +2506,35 @@
 
       const jobEntries = [];
       members.forEach(m => {
+        const jobVal = m.job || "غير محدد";
+        const sectorVal = detectJobCategoryAndRole(jobVal, m.gender || "ذكر").cat || "أخرى";
         jobEntries.push({
           kind: "عضو",
           name: m.name || "-",
+          sector: sectorVal,
           loc: `${m.country || "-"} / ${m.region || "-"}`,
-          job: m.job || "غير محدد",
+          job: jobVal,
           phone: m.phone || "-"
         });
       });
       families.forEach(f => {
+        const jobVal = f.job || f.need_type || "غير محدد";
+        const sectorVal = detectJobCategoryAndRole(jobVal, f.gender || "ذكر").cat || "أخرى";
         jobEntries.push({
           kind: "أسرة",
           name: f.family_name || "-",
+          sector: sectorVal,
           loc: f.expat_country || "محلي",
-          job: f.job || f.need_type || "غير محدد",
+          job: jobVal,
           phone: f.phone || "-"
         });
         (f.children || []).forEach(c => {
           if (c.job) {
+            const cSector = detectJobCategoryAndRole(c.job, c.gender || "ذكر").cat || "أخرى";
             jobEntries.push({
               kind: "فرد من أسرة",
               name: `${c.name || "-"} (أسرة ${f.family_name || "-"})`,
+              sector: cSector,
               loc: f.expat_country || "محلي",
               job: c.job,
               phone: f.phone || "-"
@@ -2376,13 +2542,83 @@
           }
         });
       });
-      const jobQ = (document.getElementById("repJobsSearchInput")?.value || "").trim().toLowerCase();
+      const jobByEl = document.getElementById("repJobsFilterBy");
+      const jobJobEl = document.getElementById("repJobsJobSelect");
+      const jobSectorEl = document.getElementById("repJobsSectorSelect");
+      const jobNameEl = document.getElementById("repJobsNameInput");
+      const jobCountryEl = document.getElementById("repJobsCountrySelect");
       const jobSrc = document.getElementById("repJobsSourceFilter")?.value || "all";
-      const filteredJobs = jobEntries.filter(r => {
+      const jobMode = jobByEl?.value || "job";
+
+      const baseJobs = jobEntries.filter(r => {
         if (jobSrc === "family" && r.kind === "عضو") return false;
         if (jobSrc === "member" && r.kind !== "عضو") return false;
-        if (!jobQ) return true;
-        return `${r.kind} ${r.name} ${r.loc} ${r.job} ${r.phone}`.toLowerCase().includes(jobQ);
+        return true;
+      });
+
+      const definedJobs = [];
+      Object.entries(JOB_CATEGORIES).forEach(([catKey, cfg]) => {
+        if (cfg.type === "sublist") {
+          (cfg.roles["ذكر"] || []).forEach(r => definedJobs.push(r));
+          (cfg.roles["أنثى"] || []).forEach(r => definedJobs.push(r));
+        } else {
+          if (cfg.roles["ذكر"]) definedJobs.push(cfg.roles["ذكر"]);
+          if (cfg.roles["أنثى"]) definedJobs.push(cfg.roles["أنثى"]);
+        }
+      });
+      const jobTitles = [...new Set([
+        ...definedJobs,
+        ...baseJobs.map(r => String(r.job || "").trim()).filter(Boolean)
+      ])].sort((a,b) => a.localeCompare(b, "ar"));
+      const sectorCounts = {};
+      baseJobs.forEach(r => {
+        const sec = String(r.sector || "أخرى").trim() || "أخرى";
+        sectorCounts[sec] = (sectorCounts[sec] || 0) + 1;
+      });
+      const sectors = [...new Set([
+        ...Object.keys(JOB_CATEGORIES),
+        ...Object.keys(sectorCounts)
+      ])].sort((a,b) => a.localeCompare(b, "ar"));
+      const countries = [...new Set(baseJobs.map(r => String(r.loc || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, "ar"));
+
+      if (jobJobEl) {
+        const prev = jobJobEl.value;
+        jobJobEl.innerHTML = `<option value="">-- اختر الوظيفة --</option>` + jobTitles.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join("");
+        jobJobEl.value = jobTitles.includes(prev) ? prev : "";
+      }
+      if (jobSectorEl) {
+        const prev = jobSectorEl.value;
+        jobSectorEl.innerHTML = `<option value="">-- اختر القطاع (كل القطاعات) --</option>` + sectors.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)} (${sectorCounts[s] || 0})</option>`).join("");
+        jobSectorEl.value = sectors.includes(prev) ? prev : "";
+      }
+      if (jobCountryEl) {
+        const prev = jobCountryEl.value;
+        jobCountryEl.innerHTML = `<option value="">-- اختر الدولة --</option>` + countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        jobCountryEl.value = countries.includes(prev) ? prev : "";
+      }
+
+      if (jobJobEl && jobSectorEl && jobNameEl && jobCountryEl) {
+        jobJobEl.classList.toggle("hidden", jobMode !== "job");
+        jobSectorEl.classList.toggle("hidden", jobMode !== "sector");
+        jobNameEl.classList.toggle("hidden", jobMode !== "name");
+        jobCountryEl.classList.toggle("hidden", jobMode !== "country");
+      }
+
+      const activeJob = (jobJobEl?.value || "").trim().toLowerCase();
+      const activeSector = (jobSectorEl?.value || "").trim().toLowerCase();
+      const activeName = (jobNameEl?.value || "").trim().toLowerCase();
+      const activeCountry = (jobCountryEl?.value || "").trim().toLowerCase();
+
+      const filteredJobs = baseJobs.filter(r => {
+        if (jobMode === "all") return true;
+        if (jobMode === "job") return !activeJob || String(r.job || "").trim().toLowerCase() === activeJob;
+        if (jobMode === "sector") return !activeSector || String(r.sector || "").trim().toLowerCase() === activeSector;
+        if (jobMode === "country") return !activeCountry || String(r.loc || "").trim().toLowerCase() === activeCountry;
+        if (jobMode === "name") {
+          if (!activeName) return true;
+          return `${r.name} ${r.phone}`.toLowerCase().includes(activeName);
+        }
+        return true;
       });
       const repJobsSummaryEl = document.getElementById("repJobsSummary");
       const repJobsEl = document.getElementById("repJobs");
@@ -2391,10 +2627,11 @@
         repJobsEl.innerHTML = filteredJobs.map(r => `<tr>
           <td class="nowrap"><span class="badge-blue">${escapeHtml(r.kind)}</span></td>
           <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td class="nowrap">${escapeHtml(r.sector)}</td>
           <td class="nowrap">${escapeHtml(r.loc)}</td>
           <td class="nowrap">${escapeHtml(r.job)}</td>
           <td class="nowrap">${escapeHtml(r.phone)}</td>
-        </tr>`).join("") || `<tr><td colspan="5">لا توجد نتائج مطابقة</td></tr>`;
+        </tr>`).join("") || `<tr><td colspan="6">لا توجد نتائج مطابقة</td></tr>`;
       }
       window.__lastFilteredJobs = filteredJobs;
     }
@@ -2425,13 +2662,27 @@
       downloadCsv("تقرير-الطلاب.csv", rows);
     };
     exportRepSchools.onclick = () => downloadCsv("تقرير-المدارس.csv", [["المدرسة","المرحلة","المدير"], ...schoolsList.map(s=>[s.name,s.stage,s.principal_name])]);
-    document.getElementById("repJobsSearchInput")?.addEventListener("input", renderReports);
+    document.getElementById("repJobsFilterBy")?.addEventListener("change", () => {
+      const jEl = document.getElementById("repJobsJobSelect");
+      const sEl = document.getElementById("repJobsSectorSelect");
+      const nEl = document.getElementById("repJobsNameInput");
+      const cEl = document.getElementById("repJobsCountrySelect");
+      if (jEl) jEl.value = "";
+      if (sEl) sEl.value = "";
+      if (nEl) nEl.value = "";
+      if (cEl) cEl.value = "";
+      renderReports();
+    });
+    document.getElementById("repJobsJobSelect")?.addEventListener("change", renderReports);
+    document.getElementById("repJobsSectorSelect")?.addEventListener("change", renderReports);
+    document.getElementById("repJobsNameInput")?.addEventListener("input", renderReports);
+    document.getElementById("repJobsCountrySelect")?.addEventListener("change", renderReports);
     document.getElementById("repJobsSourceFilter")?.addEventListener("change", renderReports);
     document.getElementById("exportRepJobs").onclick = () => {
       const rows = window.__lastFilteredJobs || [];
       downloadCsv("تقرير-الوظائف.csv", [
-        ["الفئة","الاسم","الدولة / المنطقة","الوظيفة","الهاتف"],
-        ...rows.map(r => [r.kind, r.name, r.loc, r.job, r.phone])
+        ["الفئة","الاسم","القطاع","الدولة / المنطقة","الوظيفة","الهاتف"],
+        ...rows.map(r => [r.kind, r.name, r.sector, r.loc, r.job, r.phone])
       ]);
     };
 
@@ -2472,18 +2723,12 @@
       renderFinanceSection();
       switchFinView(activeFinView);
       switchReportTab("members");
-      const _mG = document.getElementById("mGender"), _mJ = document.getElementById("mJob");
-      if (_mG && _mJ) { fillJobSelect(_mJ, _mG.value); _mG.addEventListener("change", () => fillJobSelect(_mJ, _mG.value, _mJ.value)); }
-      const _emG = document.getElementById("emGender"), _emJ = document.getElementById("emJob");
-      if (_emG && _emJ) { _emG.addEventListener("change", () => fillJobSelect(_emJ, _emG.value, _emJ.value)); }
-      const _fG = document.getElementById("fGender"), _fJ = document.getElementById("fJob");
-      if (_fG && _fJ) { fillJobSelect(_fJ, _fG.value); _fG.addEventListener("change", () => fillJobSelect(_fJ, _fG.value, _fJ.value)); }
-      const _mJC = document.getElementById("mJobCustom");
-      if (_mJ && _mJC) _mJ.addEventListener("change", () => syncJobCustomInput(_mJ, _mJC, _mJ.value));
-      const _emJC = document.getElementById("emJobCustom");
-      if (_emJ && _emJC) _emJ.addEventListener("change", () => syncJobCustomInput(_emJ, _emJC, _emJ.value));
-      const _fJC = document.getElementById("fJobCustom");
-      if (_fJ && _fJC) _fJ.addEventListener("change", () => syncJobCustomInput(_fJ, _fJC, _fJ.value));
+      const _mG = document.getElementById("mGender"), _mJ = document.getElementById("mJob"), _mJC = document.getElementById("mJobCustom");
+      if (_mG && _mJ) { fillJobSelect(_mJ, _mG.value); _mG.addEventListener("change", () => fillJobSelect(_mJ, _mG.value, resolveJobValue(_mJ, _mJC))); }
+      const _emG = document.getElementById("emGender"), _emJ = document.getElementById("emJob"), _emJC = document.getElementById("emJobCustom");
+      if (_emG && _emJ) { _emG.addEventListener("change", () => fillJobSelect(_emJ, _emG.value, resolveJobValue(_emJ, _emJC))); }
+      const _fG = document.getElementById("fGender"), _fJ = document.getElementById("fJob"), _fJC = document.getElementById("fJobCustom");
+      if (_fG && _fJ) { fillJobSelect(_fJ, _fG.value); _fG.addEventListener("change", () => fillJobSelect(_fJ, _fG.value, resolveJobValue(_fJ, _fJC))); }
 
     });
 
