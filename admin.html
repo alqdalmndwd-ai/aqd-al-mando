@@ -962,6 +962,7 @@
             <button type="button" class="warn" id="toggleAddFamilyBtn" data-role="owner,secretary,social">+ إضافة أسرة</button>
           </div>
           <div id="famFormBox" class="hidden" style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:8px;background:#fafcfb;">
+            <div id="famFormTitle" style="font-weight:800;color:var(--dark);font-size:.9rem;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--border);">إضافة أسرة جديدة</div>
             <form id="famForm" class="grid-tight">
               <input type="hidden" id="fEditId" />
               <div><label>اسم الأسرة</label><input id="fName" required /></div>
@@ -985,6 +986,10 @@
                 <button type="button" class="warn" id="addChildBtn">+ إضافة ابن / ابنة</button>
               </div>
               <div id="famChildrenBox" class="hidden"><div id="famChildrenContainer"></div></div>
+              <div id="famSavedChildrenWrap" class="hidden" style="margin:8px 0;padding:8px;border:1px solid var(--border);border-radius:8px;background:#fff;">
+                <div style="font-size:.76rem;font-weight:800;color:var(--dark);margin-bottom:6px;">الأبناء المسجلون لهذه الأسرة (اضغط «تعديل» بجانب أي ابن لتعديل بياناته):</div>
+                <div id="famSavedChildrenList"></div>
+              </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" data-role="owner,secretary,social" id="saveFamilyBtn">حفظ سجل الأسرة</button>
                 <button type="button" class="secondary" id="cancelFamilyEditBtn">إلغاء</button>
@@ -1178,6 +1183,7 @@
                 <option value="sector">البحث حسب: القطاع</option>
                 <option value="name">البحث حسب: الاسم</option>
                 <option value="country">البحث حسب: الدولة</option>
+                <option value="family_count">البحث حسب: الأسر (عدد الموظفين)</option>
                 <option value="all">الكل</option>
               </select>
               <select id="repJobsJobSelect" style="max-width:220px;">
@@ -1189,6 +1195,14 @@
               <input id="repJobsNameInput" class="hidden" placeholder="ابحث بالاسم..." autocomplete="off" style="max-width:220px;" />
               <select id="repJobsCountrySelect" class="hidden" style="max-width:200px;">
                 <option value="">-- اختر الدولة --</option>
+              </select>
+              <select id="repJobsEmpCountSelect" class="hidden" style="max-width:220px;">
+                <option value="">-- اختر عدد الموظفين بالأسرة --</option>
+                <option value="1">موظف واحد (1)</option>
+                <option value="2">موظفين (2)</option>
+                <option value="3">3 موظفين</option>
+                <option value="4">4 موظفين</option>
+                <option value="5">5 موظفين فأكثر</option>
               </select>
               <select id="repJobsSourceFilter" style="max-width:180px;">
                 <option value="all">الكل (الأسر والأعضاء والأبناء)</option>
@@ -1570,6 +1584,14 @@
       return { cat: "أخرى", role: "", custom: raw };
     }
 
+    function cleanJobText(text) {
+      if (!text) return "";
+      return String(text)
+        .replace(/^أخرى\s*-\s*/g, "")
+        .replace(/^اخري\s*-\s*/g, "")
+        .trim();
+    }
+
     function wireJobPicker({ catSelect, subSelect, customInput, gender = "ذكر", currentJob = "" }) {
       if (!catSelect) return;
       const g = gender === "أنثى" ? "أنثى" : "ذكر";
@@ -1621,6 +1643,9 @@
       if (cfg?.type === "sublist") return subSelect?.value || catKey;
       if (cfg?.type === "manual") {
         const manual = (customInput?.value || "").trim();
+        if (catKey === "أخرى") {
+          return manual || "";
+        }
         const prefix = cfg.roles[g] || catKey;
         return manual ? `${prefix} - ${manual}` : prefix;
       }
@@ -2313,7 +2338,58 @@
     editDonForm.addEventListener("submit", async (e) => { e.preventDefault(); const rate=Number(edRate.value)||getFactor(), {sdg,sar}=resolveAmountPair(edAmountSdg.value,edAmountSar.value,rate); const ok=await runMutation(()=>sb.from("donations").update({donor_name:edName.value.trim(),project_id:edProject.value||null,date:edDate.value,rate_at_entry:rate,amount_sar:sar,amount_sdg:sdg}).eq("id",edId.value),"تم تحديث التبرع"); if(ok) editDonModal.classList.add("hidden"); });
     dBody.addEventListener("click", async (e) => { const btn=e.target.closest("button[data-act]"); if(!btn) return; const {act,id}=btn.dataset; if(act==="don-edit"){const d=donations.find(x=>x.id===id);if(!d)return;const factor=getFactor(),rate=Number(d.rate_at_entry)>0?Number(d.rate_at_entry):factor,sdg=getDonationSdg(d,factor);edId.value=d.id;edName.value=d.donor_name||"";edProject.innerHTML='<option value="">-- الحساب العام --</option>'+projects.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.title)}</option>`).join("");edProject.value=d.project_id||"";edDate.value=d.date||new Date().toISOString().slice(0,10);edRate.value=rate;edAmountSdg.value=String(sdg);edAmountSar.value=Number(d.amount_sar||0)?(sdg/rate).toFixed(6):"";editDonModal.classList.remove("hidden");return;} if(act==="don-fin") await runMutation(()=>sb.from("donations").update({finance_confirmed:true}).eq("id",id),"تم تأكيد المالية"); if(act==="don-sec") await runMutation(()=>sb.from("donations").update({status:"pending_president",approved:false}).eq("id",id),"تم اعتماد الأمانة"); if(act==="don-pres") await runMutation(()=>sb.from("donations").update({status:"approved",approved:true}).eq("id",id),"تم اعتماد الرئيس"); });
 
-    function resetFamilyForm() { famForm.reset(); fEditId.value = ""; famChildrenContainer.innerHTML = ""; famChildrenBox.classList.add("hidden"); syncFamilyTierUI(); }
+    let savedChildrenState = [];
+    function renderSavedChildrenList() {
+      const wrap = document.getElementById("famSavedChildrenWrap");
+      const list = document.getElementById("famSavedChildrenList");
+      if (!wrap || !list) return;
+      if (!savedChildrenState.length) { wrap.classList.add("hidden"); list.innerHTML = ""; return; }
+      wrap.classList.remove("hidden");
+      list.innerHTML = savedChildrenState.map((c, idx) => {
+        const details = [c.gender || "", c.stage || "", c.grade || "", c.school || c.university || c.job || "", c.health || "سليم"].filter(Boolean).join(" • ");
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #eef2f0;font-size:.76rem;">
+          <div><strong>${escapeHtml(c.name)}</strong> <span style="color:var(--muted);">(${escapeHtml(details)})</span></div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="secondary" data-saved-child-edit="${idx}" style="padding:3px 8px;font-size:.7rem;">تعديل</button>
+            <button type="button" class="danger" data-saved-child-del="${idx}" style="padding:3px 8px;font-size:.7rem;">حذف</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("famSavedChildrenList")?.addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-saved-child-edit]");
+      if (editBtn) {
+        const idx = Number(editBtn.dataset.savedChildEdit);
+        const child = savedChildrenState[idx];
+        if (!child) return;
+        savedChildrenState.splice(idx, 1);
+        renderSavedChildrenList();
+        famChildrenBox.classList.remove("hidden");
+        addChildRow(child);
+        return;
+      }
+      const delBtn = e.target.closest("[data-saved-child-del]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.savedChildDel);
+        if (!confirm("حذف هذا الابن من القائمة؟")) return;
+        savedChildrenState.splice(idx, 1);
+        renderSavedChildrenList();
+      }
+    });
+
+    function resetFamilyForm() {
+      famForm.reset();
+      fEditId.value = "";
+      savedChildrenState = [];
+      renderSavedChildrenList();
+      famChildrenContainer.innerHTML = "";
+      famChildrenBox.classList.add("hidden");
+      const titleEl = document.getElementById("famFormTitle");
+      if (titleEl) titleEl.textContent = "إضافة أسرة جديدة";
+      if (toggleAddFamilyBtn) toggleAddFamilyBtn.classList.remove("hidden");
+      if (saveFamilyBtn) saveFamilyBtn.textContent = "حفظ سجل الأسرة";
+      syncFamilyTierUI();
+    }
     cancelFamilyEditBtn.addEventListener("click", () => { resetFamilyForm(); famFormBox.classList.add("hidden"); });
     famBody.addEventListener("click", async (e) => {
       const editBtn = e.target.closest("[data-fam-edit]");
@@ -2322,9 +2398,18 @@
         fEditId.value = f.id; fName.value = f.family_name || ""; fGender.value = f.gender || "ذكر"; fillJobSelect(document.getElementById("fJob"), f.gender || "ذكر", f.job || ""); syncJobCustomInput(document.getElementById("fJob"), document.getElementById("fJobCustom"), f.job || ""); fStatus.value = f.marital_status || "متزوج"; fPhone.value = f.phone || "";
         fWife1.value = f.wife1 || ""; fWife2.value = f.wife2 || ""; fTier.value = f.family_tier || "ب"; fNeed.value = f.need_type || "دعم غذاء"; fHealth.value = f.health_status || "سليم";
         fDisease.value = f.disease || ""; fExpat.value = f.has_expat ? "yes" : "no"; fExpatCount.value = f.expat_count || ""; fExpatCountry.value = f.expat_country || "";
-        syncFamilyTierUI(); famChildrenContainer.innerHTML = "";
-        (f.children || []).forEach(c => { famChildrenBox.classList.remove("hidden"); addChildRow(c); });
-        famFormBox.classList.remove("hidden"); return;
+        syncFamilyTierUI();
+        famChildrenContainer.innerHTML = "";
+        famChildrenBox.classList.add("hidden");
+        savedChildrenState = Array.isArray(f.children) ? f.children.map(c => ({ ...c })) : [];
+        renderSavedChildrenList();
+        const titleEl = document.getElementById("famFormTitle");
+        if (titleEl) titleEl.textContent = `تحديث بيانات الأسرة: ${f.family_name || ""}`;
+        if (toggleAddFamilyBtn) toggleAddFamilyBtn.classList.add("hidden");
+        if (saveFamilyBtn) saveFamilyBtn.textContent = "حفظ التحديث";
+        famFormBox.classList.remove("hidden");
+        famFormBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
       const delBtn = e.target.closest("[data-fam-del]");
       if (delBtn && confirm("حذف الأسرة؟")) {
@@ -2351,17 +2436,30 @@
     saveFamilyBtn.addEventListener("click", async () => {
       const name=fName.value.trim(), phone=fPhone.value.trim(); if(!name||!phone) return showToast("أدخل الاسم والهاتف","err");
       const tier=fTier.value, needVal=tier==="أ"?"":(fNeed.value||"دعم غذاء");
-      const children=[...famChildrenContainer.querySelectorAll(".child-row")].map(r=>{const st=r.querySelector(".c-stage").value, gen=r.querySelector(".c-gender").value; const jobVal=st==="موظف"?resolveJobPickerValue(r.querySelector(".c-job"),r.querySelector(".c-job-sub"),r.querySelector(".c-job-custom"),gen):null; return {name:r.querySelector(".c-name").value.trim(),gender:gen,stage:st,school:["ابتدائي","متوسط","ثانوي"].includes(st)?r.querySelector(".c-school").value||null:null,university:st==="جامعي"?r.querySelector(".c-uni").value.trim()||null:null,grade:(st==="طفل"||st==="أخرى"||st==="موظف")?null:r.querySelector(".c-grade").value||null,job:jobVal,health:r.querySelector(".c-health").value.trim()||"سليم"};}).filter(c=>c.name);
+      const editedChildren=[...famChildrenContainer.querySelectorAll(".child-row")].map(r=>{const st=r.querySelector(".c-stage").value, gen=r.querySelector(".c-gender").value; const jobVal=st==="موظف"?resolveJobPickerValue(r.querySelector(".c-job"),r.querySelector(".c-job-sub"),r.querySelector(".c-job-custom"),gen):null; return {name:r.querySelector(".c-name").value.trim(),gender:gen,stage:st,school:["ابتدائي","متوسط","ثانوي"].includes(st)?r.querySelector(".c-school").value||null:null,university:st==="جامعي"?r.querySelector(".c-uni").value.trim()||null:null,grade:(st==="طفل"||st==="أخرى"||st==="موظف")?null:r.querySelector(".c-grade").value||null,job:jobVal,health:r.querySelector(".c-health").value.trim()||"سليم"};}).filter(c=>c.name);
+      const children=[...savedChildrenState, ...editedChildren];
       const jobVal = resolveJobValue(document.getElementById("fJob"), document.getElementById("fJobCustom"));
       const editId = fEditId.value;
+      const baseFamPayload = {family_name:name,marital_status:fStatus.value,phone,need_type:tier==="أ"?"تصنيف أ":needVal,children};
+      const fullFamPayload = {...baseFamPayload, job:jobVal};
       let dbRes;
+      let usedFallback = false;
       if (editId && !String(editId).startsWith("local_fam_")) {
-        dbRes = await sb.from("families").update({family_name:name,marital_status:fStatus.value,phone,job:jobVal,need_type:tier==="أ"?"تصنيف أ":needVal,children}).eq("id",editId);
+        dbRes = await sb.from("families").update(fullFamPayload).eq("id",editId);
+        if (dbRes.error && /column|schema cache|job/i.test(dbRes.error.message || "")) {
+          dbRes = await sb.from("families").update(baseFamPayload).eq("id",editId);
+          usedFallback = !dbRes.error;
+        }
       } else {
-        dbRes = await sb.from("families").insert({family_name:name,marital_status:fStatus.value,phone,job:jobVal,need_type:tier==="أ"?"تصنيف أ":needVal,children});
+        dbRes = await sb.from("families").insert(fullFamPayload);
+        if (dbRes.error && /column|schema cache|job/i.test(dbRes.error.message || "")) {
+          dbRes = await sb.from("families").insert(baseFamPayload);
+          usedFallback = !dbRes.error;
+        }
       }
       if (dbRes?.error) { showToast("تعذر حفظ بيانات الأسرة في قاعدة البيانات: " + dbRes.error.message, "err"); return; }
-      showToast(editId?"تم تحديث الأسرة":"تم حفظ الأسرة","ok"); resetFamilyForm(); famFormBox.classList.add("hidden"); await loadAll();
+      showToast(usedFallback ? "تم حفظ الأسرة (أضف عمود job في جدول families لحفظ المهنة)" : (editId?"تم تحديث الأسرة":"تم حفظ الأسرة"), usedFallback ? "warn" : "ok");
+      resetFamilyForm(); famFormBox.classList.add("hidden"); await loadAll();
     });
     function renderFamiliesTable() {
       const canManage = ["owner","secretary"].includes(role);
@@ -2549,42 +2647,77 @@
       repSchoolsSummary.textContent = `تقرير المدارس • العدد: ${schRows.length}`;
       repSchools.innerHTML = schRows.map(s => `<tr><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.stage||"-")}</td><td>${escapeHtml(s.principal_name||"-")}</td><td>${escapeHtml(s.principal_phone||"-")}</td><td>${escapeHtml(s.needs||"-")}</td><td>${formatSchoolGradesSummary(s.name, bySchool)}</td></tr>`).join("");
 
+      const resolveJobDisplay = (rawJob, gender) => {
+        const cleaned = cleanJobText(rawJob || "");
+        if (!cleaned || cleaned === "غير محدد") {
+          return { sector: "غير محدد", job: "غير محدد" };
+        }
+        const detectedCat = detectJobCategoryAndRole(cleaned, gender || "ذكر").cat || "";
+        if (!detectedCat || detectedCat === "أخرى" || detectedCat === "اخري") {
+          return { sector: cleaned, job: cleaned };
+        }
+        return { sector: detectedCat, job: cleaned };
+      };
+
+      const buildFullName = (firstName, parentName) => {
+        const a = String(firstName || "").trim();
+        const b = String(parentName || "").trim();
+        if (!a) return b || "-";
+        if (!b) return a;
+        if (a.includes(b)) return a;
+        return `${a} ${b}`;
+      };
+
+      const isEmployedVal = (val) => {
+        const s = String(val || "").trim();
+        return !!s && s !== "غير محدد" && s !== "-" && s !== "تصنيف أ";
+      };
+
       const jobEntries = [];
       members.forEach(m => {
-        const jobVal = m.job || "غير محدد";
-        const sectorVal = detectJobCategoryAndRole(jobVal, m.gender || "ذكر").cat || "أخرى";
+        const { sector: sectorVal, job: jobVal } = resolveJobDisplay(m.job, m.gender);
         jobEntries.push({
           kind: "عضو",
           name: m.name || "-",
           sector: sectorVal,
           loc: `${m.country || "-"} / ${m.region || "-"}`,
           job: jobVal,
-          phone: m.phone || "-"
+          phone: m.phone || "-",
+          familyId: null,
+          familyEmpCount: 0
         });
       });
       families.forEach(f => {
-        const jobVal = f.job || f.need_type || "غير محدد";
-        const sectorVal = detectJobCategoryAndRole(jobVal, f.gender || "ذكر").cat || "أخرى";
+        const famName = String(f.family_name || "").trim();
+        const rawFamJob = String(f.job || f.need_type || "").trim();
+        const employedChildren = (f.children || []).filter(c => isEmployedVal(c.job));
+        const famHasJob = isEmployedVal(rawFamJob);
+        const famEmpCount = (famHasJob ? 1 : 0) + employedChildren.length;
+
+        const { sector: sectorVal, job: jobVal } = resolveJobDisplay(f.job || f.need_type, f.gender);
         jobEntries.push({
-          kind: "أسرة",
-          name: f.family_name || "-",
+          kind: f.gender === "أنثى" ? "رب أسرة / زوجة" : "رب أسرة (الأب)",
+          name: famName || "-",
           sector: sectorVal,
           loc: f.expat_country || "محلي",
           job: jobVal,
-          phone: f.phone || "-"
+          phone: f.phone || "-",
+          familyId: f.id,
+          familyEmpCount: famEmpCount
         });
-        (f.children || []).forEach(c => {
-          if (c.job) {
-            const cSector = detectJobCategoryAndRole(c.job, c.gender || "ذكر").cat || "أخرى";
-            jobEntries.push({
-              kind: "فرد من أسرة",
-              name: `${c.name || "-"} (أسرة ${f.family_name || "-"})`,
-              sector: cSector,
-              loc: f.expat_country || "محلي",
-              job: c.job,
-              phone: f.phone || "-"
-            });
-          }
+        employedChildren.forEach(c => {
+          const { sector: cSector, job: cJob } = resolveJobDisplay(c.job, c.gender);
+          const relLabel = c.gender === "أنثى" ? "ابنة" : "ابن";
+          jobEntries.push({
+            kind: relLabel,
+            name: buildFullName(c.name, famName),
+            sector: cSector,
+            loc: f.expat_country || "محلي",
+            job: cJob,
+            phone: f.phone || "-",
+            familyId: f.id,
+            familyEmpCount: famEmpCount
+          });
         });
       });
       const jobByEl = document.getElementById("repJobsFilterBy");
@@ -2592,6 +2725,7 @@
       const jobSectorEl = document.getElementById("repJobsSectorSelect");
       const jobNameEl = document.getElementById("repJobsNameInput");
       const jobCountryEl = document.getElementById("repJobsCountrySelect");
+      const jobEmpCountEl = document.getElementById("repJobsEmpCountSelect");
       const jobSrc = document.getElementById("repJobsSourceFilter")?.value || "all";
       const jobMode = jobByEl?.value || "job";
 
@@ -2647,18 +2781,26 @@
         jobSectorEl.classList.toggle("hidden", jobMode !== "sector");
         jobNameEl.classList.toggle("hidden", jobMode !== "name");
         jobCountryEl.classList.toggle("hidden", jobMode !== "country");
+        if (jobEmpCountEl) jobEmpCountEl.classList.toggle("hidden", jobMode !== "family_count");
       }
 
       const activeJob = (jobJobEl?.value || "").trim().toLowerCase();
       const activeSector = (jobSectorEl?.value || "").trim().toLowerCase();
       const activeName = (jobNameEl?.value || "").trim().toLowerCase();
       const activeCountry = (jobCountryEl?.value || "").trim().toLowerCase();
+      const activeEmpCount = Number(jobEmpCountEl?.value || 0);
 
       const filteredJobs = baseJobs.filter(r => {
         if (jobMode === "all") return true;
         if (jobMode === "job") return !activeJob || String(r.job || "").trim().toLowerCase() === activeJob;
         if (jobMode === "sector") return !activeSector || String(r.sector || "").trim().toLowerCase() === activeSector;
         if (jobMode === "country") return !activeCountry || String(r.loc || "").trim().toLowerCase() === activeCountry;
+        if (jobMode === "family_count") {
+          if (r.kind === "عضو") return false;
+          if (!activeEmpCount) return r.familyEmpCount >= 1;
+          if (activeEmpCount >= 5) return r.familyEmpCount >= 5;
+          return r.familyEmpCount === activeEmpCount;
+        }
         if (jobMode === "name") {
           if (!activeName) return true;
           return `${r.name} ${r.phone}`.toLowerCase().includes(activeName);
@@ -2712,16 +2854,19 @@
       const sEl = document.getElementById("repJobsSectorSelect");
       const nEl = document.getElementById("repJobsNameInput");
       const cEl = document.getElementById("repJobsCountrySelect");
+      const eEl = document.getElementById("repJobsEmpCountSelect");
       if (jEl) jEl.value = "";
       if (sEl) sEl.value = "";
       if (nEl) nEl.value = "";
       if (cEl) cEl.value = "";
+      if (eEl) eEl.value = "";
       renderReports();
     });
     document.getElementById("repJobsJobSelect")?.addEventListener("change", renderReports);
     document.getElementById("repJobsSectorSelect")?.addEventListener("change", renderReports);
     document.getElementById("repJobsNameInput")?.addEventListener("input", renderReports);
     document.getElementById("repJobsCountrySelect")?.addEventListener("change", renderReports);
+    document.getElementById("repJobsEmpCountSelect")?.addEventListener("change", renderReports);
     document.getElementById("repJobsSourceFilter")?.addEventListener("change", renderReports);
     document.getElementById("exportRepJobs").onclick = () => {
       const rows = window.__lastFilteredJobs || [];
