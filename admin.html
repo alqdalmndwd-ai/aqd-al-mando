@@ -2369,7 +2369,29 @@
     }
 
     closeEditMemBtn.addEventListener("click", () => editMemModal.classList.add("hidden"));
-    editMemForm.addEventListener("submit", async (e) => { e.preventDefault(); const id=emId.value; const meta=loadJsonMap(MEMBERS_META_KEY); meta[id]={...(meta[id]||{}),gender:document.getElementById("emGender")?.value||"ذكر",job:resolveJobValue(document.getElementById("emJob"),document.getElementById("emJobCustom"))}; saveJsonMap(MEMBERS_META_KEY,meta); const ok=await runMutation(()=>sb.from("members").update({name:emName.value.trim(),country:emCountry.value.trim(),region:emRegion.value.trim(),phone:emPhone.value.trim()}).eq("id",id), "تم تحديث بيانات العضو"); if(ok) editMemModal.classList.add("hidden"); });
+    editMemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = emId.value;
+      const gender = document.getElementById("emGender")?.value || "ذكر";
+      const job = resolveJobValue(document.getElementById("emJob"), document.getElementById("emJobCustom"));
+      const meta = loadJsonMap(MEMBERS_META_KEY);
+      meta[id] = { ...(meta[id] || {}), gender, job };
+      saveJsonMap(MEMBERS_META_KEY, meta);
+
+      const basePayload = { name: emName.value.trim(), country: emCountry.value.trim(), region: emRegion.value.trim(), phone: emPhone.value.trim() };
+      const fullPayload = { ...basePayload, gender, job };
+      let { error } = await sb.from("members").update(fullPayload).eq("id", id);
+      let usedFallback = false;
+      if (error && /column|schema cache|job|gender/i.test(error.message || "")) {
+        const res2 = await sb.from("members").update(basePayload).eq("id", id);
+        error = res2.error;
+        usedFallback = !error;
+      }
+      if (error) return showToast("تعذر تنفيذ العملية: " + error.message, "err");
+      await loadAll();
+      editMemModal.classList.add("hidden");
+      showToast(usedFallback ? "تم تحديث البيانات (أضف عمودي job و gender في Supabase لحفظ المهنة بكل الأجهزة)" : "تم تحديث بيانات العضو", usedFallback ? "warn" : "ok");
+    });
     closeEditProjBtn.addEventListener("click", () => editProjModal.classList.add("hidden"));
     editProjForm.addEventListener("submit", async (e) => { e.preventDefault(); const id=epId.value, sar=resolveSarAmount(epTargetSdg.value,epTargetSar.value,getFactor()); const meta=loadJsonMap(PROJECTS_META_KEY); meta[id]={project_code:epCode.value.trim(),description:epDesc.value.trim(),open_date:epOpenDate.value,close_date:epCloseDate.value,attachments:epAttachments.value.trim()}; saveJsonMap(PROJECTS_META_KEY,meta); const ok=await runMutation(()=>sb.from("projects").update({title:epTitle.value.trim(),type:epType.value.trim(),target_sar:sar,status:epStatus.value}).eq("id",id), "تم تحديث المشروع"); if(ok) editProjModal.classList.add("hidden"); });
     closeSubBtn.addEventListener("click", () => subModal.classList.add("hidden"));
@@ -2389,7 +2411,30 @@
     donForm.addEventListener("submit", async (e) => { e.preventDefault(); const rate=Number(dRate.value)||getFactor(), {sdg,sar}=resolveAmountPair(dAmountSdg.value,dAmountSar.value,rate); const ok=await runMutation(()=>sb.from("donations").insert({project_id:dProject.value||null,donor_type:dSourceType.value,member_id:dSourceType.value==="member"?(dMemberSelect.value||null):null,donor_name:dName.value.trim(),amount_sar:sar,amount_sdg:sdg,date:dDate.value,rate_at_entry:rate,added_by_role:role,finance_confirmed:role==="finance",status:"pending_secretary",approved:false}), "تم إضافة التبرع"); if(ok){donForm.reset();donForm.classList.add("hidden");dDate.value=new Date().toISOString().slice(0,10);syncDonDateRate();} });
     settingsForm.addEventListener("submit", async (e) => { e.preventDefault(); await runMutation(()=>sb.from("app_settings").upsert({id:1,exchange_rate:Number(rateInput.value),bank_account:bankInput.value.trim(),updated_at:new Date().toISOString()},{onConflict:"id"}), "تم حفظ الإعدادات"); });
     projForm.addEventListener("submit", async (e) => { e.preventDefault(); const sar=resolveSarAmount(pTargetSdg.value,pTargetSar.value,getFactor()); const code=pCode.value.trim()||`PRJ-${String(projects.length+1).padStart(3,"0")}`; const {data,error}=await sb.from("projects").insert({title:pTitle.value.trim(),type:pType.value.trim(),target_sar:sar,status:pStatus.value}).select().single(); if(error) return showToast(error.message,"err"); const meta=loadJsonMap(PROJECTS_META_KEY); meta[data.id]={project_code:code,description:pDesc.value.trim(),open_date:pOpenDate.value,close_date:pCloseDate.value,attachments:pAttachments.value.trim()}; saveJsonMap(PROJECTS_META_KEY,meta); ensureProjectAccount(data); showToast("تم إضافة المشروع وإنشاء حسابه تلقائياً","ok"); projForm.reset(); projForm.classList.add("hidden"); await loadAll(); });
-    memForm.addEventListener("submit", async (e) => { e.preventDefault(); const code=mCode.value.trim()||`MEM-${String(members.length+1).padStart(4,"0")}`; const {data,error}=await sb.from("members").insert({name:mName.value.trim(),country:mCountry.value.trim(),region:mRegion.value.trim(),phone:mPhone.value.trim()}).select().single(); if(error) return showToast(error.message,"err"); const meta=loadJsonMap(MEMBERS_META_KEY); meta[data.id]={member_code:code,fee_sar:25,cycle:"شهري",due_date:"",status:mStatus.value,gender:document.getElementById("mGender")?.value||"ذكر",job:resolveJobValue(document.getElementById("mJob"),document.getElementById("mJobCustom"))}; saveJsonMap(MEMBERS_META_KEY,meta); showToast("تم إضافة العضو","ok"); memForm.reset(); addMemberBox.classList.add("hidden"); await loadAll(); });
+    memForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = mCode.value.trim() || `MEM-${String(members.length + 1).padStart(4, "0")}`;
+      const gender = document.getElementById("mGender")?.value || "ذكر";
+      const job = resolveJobValue(document.getElementById("mJob"), document.getElementById("mJobCustom"));
+      const basePayload = { name: mName.value.trim(), country: mCountry.value.trim(), region: mRegion.value.trim(), phone: mPhone.value.trim() };
+      const fullPayload = { ...basePayload, gender, job };
+      let { data, error } = await sb.from("members").insert(fullPayload).select().single();
+      let usedFallback = false;
+      if (error && /column|schema cache|job|gender/i.test(error.message || "")) {
+        const res2 = await sb.from("members").insert(basePayload).select().single();
+        data = res2.data;
+        error = res2.error;
+        usedFallback = !error;
+      }
+      if (error) return showToast(error.message, "err");
+      const meta = loadJsonMap(MEMBERS_META_KEY);
+      meta[data.id] = { member_code: code, fee_sar: 25, cycle: "شهري", due_date: "", status: mStatus.value, gender, job };
+      saveJsonMap(MEMBERS_META_KEY, meta);
+      showToast(usedFallback ? "تم إضافة العضو (أضف عمودي job و gender في Supabase لحفظ المهنة بكل الأجهزة)" : "تم إضافة العضو", usedFallback ? "warn" : "ok");
+      memForm.reset();
+      addMemberBox.classList.add("hidden");
+      await loadAll();
+    });
 
     function syncFilterControl(byEl, selEl, inpEl, optionsList) {
       const mode = byEl.value;
