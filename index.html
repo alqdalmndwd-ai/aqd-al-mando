@@ -346,6 +346,68 @@
       .member-profile-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     }
 
+
+    .card .hero-proj-card {
+      background:#fafcfb;
+      border:1px solid var(--border);
+      color:#182220;
+    }
+    .card .hero-proj-title { color:var(--dark); }
+    .card .hero-proj-meta { color:#33413d; }
+    .card .hero-bar-progress { background:#e5ece9; }
+    .card .hero-bar-progress > i { background:var(--primary) !important; }
+
+
+    .village-bio-box {
+      background:rgba(255,255,255,0.10);
+      border:1px solid rgba(253,230,138,0.32);
+      border-radius:12px;
+      padding:12px 14px;
+      margin-top:12px;
+      color:#fff;
+    }
+    .village-bio-title {
+      font-size:.95rem;
+      font-weight:800;
+      color:#fde68a;
+      margin:0 0 6px;
+      text-align:center;
+    }
+    .village-bio-marquee {
+      overflow:hidden;
+      position:relative;
+      white-space:nowrap;
+    }
+    .village-bio-track {
+      display:inline-flex;
+      align-items:center;
+      gap:24px;
+      white-space:nowrap;
+      font-size:.88rem;
+      color:rgba(255,255,255,0.95);
+      will-change:transform;
+      animation:villageSlide 26s linear infinite;
+    }
+    .village-bio-marquee:hover .village-bio-track { animation-play-state:paused; }
+    @keyframes villageSlide {
+      0%   { transform:translateX(-100%); }
+      100% { transform:translateX(100%); }
+    }
+    @media (max-width: 768px) {
+      .top-header-bar { flex-wrap:nowrap; align-items:center; gap:6px; }
+      .welcome-line { font-size:.72rem !important; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .header-sub-line { font-size:.64rem !important; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .clock-pill {
+        font-size:.54rem !important;
+        padding:3px 6px !important;
+        max-width:none !important;
+        white-space:nowrap !important;
+        line-height:1.15 !important;
+      }
+      .archive-btn { padding:4px 8px !important; font-size:.68rem !important; min-height:30px !important; }
+      .village-bio-track { font-size:.78rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -358,7 +420,10 @@
         </div>
         <div class="header-clock-left" style="flex-direction:column;align-items:flex-end;gap:6px;">
           <div class="clock-pill" id="liveClock">--</div>
-          <button type="button" id="openMemberLoginBtn" class="archive-btn" style="background:var(--gold);color:#093b31;border:0;">تسجيل دخول</button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="openMemberLoginBtn" class="archive-btn" style="background:var(--gold);color:#093b31;border:0;">تسجيل دخول</button>
+            <button type="button" id="headerLogoutBtn" class="archive-btn" style="display:none;background:#b42318;color:#fff;border:0;">خروج</button>
+          </div>
         </div>
       </div>
 
@@ -379,19 +444,44 @@
         <button type="button" id="openArchiveBtn" class="archive-btn">أرشيف الأخبار</button>
       </div>
 
-      <div class="hero-bar">
+            <div class="village-bio-box" id="villageBioBox" aria-label="نبذة عن قرية العقدة المغاربة">
+        <div class="village-bio-title">نبذة عن قرية العقدة المغاربة</div>
+        <div class="village-bio-marquee">
+          <div class="village-bio-track">
+            <span>قرية العقدة المغاربة من القرى العريقة المعروفة بقيم التكافل والتآخي وصلة الرحم، ويحرص أبناؤها في الداخل والخارج على دعم المشاريع التعليمية والخدمية والاجتماعية عبر منظمة العقد المنضود الخيرية.</span>
+            <span>•</span>
+            <span>تجمع العقدة المغاربة بين الأصالة والعمل التطوعي المنظم لخدمة الأسر والطلاب وتطوير المرافق العامة.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bar" id="publicProjectsBar" style="margin-top:12px;">
         <div class="box">
           <div style="font-size:.9rem;font-weight:700;color:#fde68a;">المشاريع القائمة وسريانها (بالريال والجنيه)</div>
-          <div id="activeProjectsBar" class="hero-projects-track">
+          <div id="publicActiveProjectsBar" class="hero-projects-track">
             <div class="hero-proj-card">جاري التحميل...</div>
           </div>
         </div>
         <div class="box" style="display:flex;flex-direction:column;justify-content:center;">
           <div style="font-size:.82rem;opacity:.9;">حساب بنكك</div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
-            <strong id="bankAcc" style="font-size:1.1rem;">9800000</strong>
-            <button type="button" id="copyBank">نسخ</button>
+            <strong id="publicBankAcc" style="font-size:1.1rem;">9800000</strong>
+            <button type="button" id="publicCopyBank">نسخ</button>
           </div>
+        </div>
+      </div>
+
+      <div class="exec-report-box" id="publicCountriesBox" style="color:#182220;margin-top:12px;">
+        <div class="exec-report-head">
+          <strong style="color:var(--dark);font-size:.95rem;">عدد الأعضاء حسب الدول ونسبة دفع الاشتراكات الشهرية</strong>
+          <span id="publicMonthlyPctBadge" class="proj-badge">نسبة السداد الشهري: --%</span>
+        </div>
+        <div id="publicCountriesGrid" class="region-grid"></div>
+      </div>
+      <div class="card" id="projectsSectionCard" style="display:none;">
+        <h2 style="margin-top:0;">المشاريع القائمة وسريانها (بالريال والجنيه)</h2>
+        <div id="activeProjectsBar" class="hero-projects-track">
+          <div class="hero-proj-card">جاري التحميل...</div>
         </div>
       </div>
 
@@ -526,12 +616,12 @@
   </div>
 
   <main class="wrap">
-    <section class="card">
+    <section class="card" id="regionsSectionCard" style="display:none;">
       <h2 style="margin-top:0;">عدد الأعضاء حسب الدول والمناطق ونسبة دفع الاشتراكات</h2>
       <div id="regionsGrid" class="region-grid"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="membersSummaryCard" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <h2 style="margin:0;">قائمة الأعضاء والاشتراكات الشهرية (1 – 12)</h2>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -561,33 +651,19 @@
     </section>
 
     <section class="card" id="memberLookupSection" style="display:none;">
-      <h2 style="margin-top:0;">تسجيل دخول العضو وعرض ملفه</h2>
-      <p style="margin:0 0 12px;font-size:.86rem;color:var(--muted);">
-        أدخل اسمك الكامل مع رقم الجوال (أو آخر 4 أرقام) واختر السنة  لعرض حالة اشتراكاتك وتبرعاتك المعتمدة.
-      </p>
-      <form id="memberLookupForm" class="lookup-card-grid">
-        <div class="lookup-field">
-          <label for="lookupFullName">الاسم الرباعي</label>
-          <input id="lookupFullName" placeholder="مثال: أحمد محمد علي حسن" required />
-        </div>
-        <div class="lookup-field">
-          <label for="lookupPhone">رقم الجوال (للتحقق)</label>
-          <input id="lookupPhone" placeholder="مثال: 05xxxxxxxx أو آخر 4 أرقام" required />
-        </div>
-        <div class="lookup-field">
-          <label for="lookupYear">السنة</label>
-          <select id="lookupYear"></select>
-        </div>
-        <div>
-          <button type="submit" id="lookupSubmitBtn" style="width:100%;">استعلام</button>
-        </div>
+      <form id="memberLookupForm" style="display:none;">
+        <input id="lookupFullName" />
+        <input id="lookupPhone" />
+        <select id="lookupYear"></select>
+        <button type="submit" id="lookupSubmitBtn">استعلام</button>
       </form>
+
       <div id="memberWelcomeBanner" class="member-welcome-banner">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <p id="memberWelcomeText" class="member-welcome-title">مرحباً بك في بوابة الأعضاء</p>
+          <p id="memberWelcomeText" class="member-welcome-title">أهلاً بك</p>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <button type="button" id="openEditProfileBtn" style="background:var(--primary);color:#fff;padding:5px 10px;font-size:.78rem;border-radius:8px;min-height:auto;">تعديل الاسم / الهاتف</button>
-            <span class="proj-badge" id="memberProfileBadge">ملف العضو</span>
+            
           </div>
         </div>
         <div id="memberProfileGrid" class="member-profile-grid"></div>
@@ -596,7 +672,15 @@
       <div id="lookupNotice" class="notice"></div>
       <div id="lookupResult"></div>
 
-
+      <div id="memberSectionsMenu" style="display:none;margin-top:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+          <button type="button" class="section-toggle-btn" data-target="projectsSectionCard" style="background:var(--dark);">المشاريع القائمة وسريانها (بالريال والجنيه)</button>
+          <button type="button" class="section-toggle-btn" data-target="regionsSectionCard" style="background:var(--primary);">عدد الأعضاء حسب الدول والمناطق ونسبة دفع الاشتراكات</button>
+          <button type="button" class="section-toggle-btn" data-target="membersSummaryCard" style="background:var(--primary);">قائمة الأعضاء والاشتراكات الشهرية (1 – 12)</button>
+          <button type="button" class="section-toggle-btn" data-target="familyStatsSection" style="background:var(--accent);">إحصائيات الأسر والطلاب</button>
+        </div>
+      </div>
+      <div id="memberDynamicPanels" style="margin-top:12px;"></div>
     </section>
 
     <section class="card" id="familyStatsSection" style="display:none;">
@@ -711,7 +795,8 @@
       }
       hijriStr = hijriStr.replace(/هـ/g, "").trim();
       const timeStr = now.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      el.textContent = `${weekdayStr} • ${hijriStr} هـ • ${gregStr} • ${timeStr}`;
+      const isMob = window.innerWidth <= 768;
+      el.textContent = isMob ? `${hijriStr} هـ • ${gregStr} • ${timeStr}` : `${weekdayStr} • ${hijriStr} هـ • ${gregStr} • ${timeStr}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
@@ -849,7 +934,7 @@
       return { startMonth, count };
     }
 
-    document.getElementById("copyBank").addEventListener("click", async () => {
+    document.getElementById("copyBank")?.addEventListener("click", async () => {
       const text = document.getElementById("bankAcc").textContent.trim();
       try {
         await navigator.clipboard.writeText(text);
@@ -915,7 +1000,7 @@
       if (archiveBackdrop.classList.contains("open")) renderArchiveList();
 
       const factor = Number(settingsRes.data?.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
-      document.getElementById("bankAcc").textContent = settingsRes.data?.bank_account || "9800000";
+      const _ba = document.getElementById("bankAcc"); if (_ba) _ba.textContent = settingsRes.data?.bank_account || "9800000";
 
       const famNotice = document.getElementById("famNotice");
       if (!fStats) {
@@ -1059,7 +1144,7 @@
         return aActive - bActive;
       });
 
-      document.getElementById("activeProjectsBar").innerHTML = sortedProjects.length
+      const activeProjectsHtml = sortedProjects.length
         ? sortedProjects.map(p => {
             const status = p.status || "نشط";
             const isActive = status === "نشط";
@@ -1081,6 +1166,8 @@
             </div>`;
           }).join("")
         : `<div class="hero-proj-card">لا توجد مشاريع قائمة حالياً</div>`;
+      document.getElementById("activeProjectsBar").innerHTML = activeProjectsHtml;
+      syncPublicOverview(mergedRegions, overallPaidPct, factor, settingsRes.data?.bank_account || "9800000", activeProjectsHtml);
 
       const executedProjects = allProjects.filter(p => String(p.status || "").trim() === "منفذ");
       const execSelect = document.getElementById("executedProjectSelect");
@@ -1188,6 +1275,7 @@
           }
 
           renderWelcomeAndProfile(data);
+          resultEl.style.display = "none";
           const paidMonths = Array.isArray(data.paid_months) ? data.paid_months.map(Number) : [];
           const donations = Array.isArray(data.donations) ? data.donations : [];
           const totalSubsSar = Number(data.total_subs_sar || 0);
@@ -1259,18 +1347,26 @@
       const loginBtn = document.getElementById("openMemberLoginBtn");
       if (!banner || !titleEl || !gridEl) return;
 
+      const headerLogoutBtn = document.getElementById("headerLogoutBtn");
       if (!memberData) {
         if (lookupSec) lookupSec.style.display = "none";
         if (familySec) familySec.style.display = "none";
         banner.style.display = "none";
         if (loginBtn) loginBtn.textContent = "تسجيل دخول";
+        if (headerLogoutBtn) headerLogoutBtn.style.display = "none";
+        const pubProjBar = document.getElementById("publicProjectsBar");
+        const pubCountriesBox = document.getElementById("publicCountriesBox");
+        if (pubProjBar) pubProjBar.style.display = "grid";
+        if (pubCountriesBox) pubCountriesBox.style.display = "block";
+        const vBio = document.getElementById("villageBioBox"); if (vBio) vBio.style.display = "block";
         return;
       }
 
       if (lookupSec) lookupSec.style.display = "block";
-      if (familySec) familySec.style.display = "block";
+      if (familySec) familySec.style.display = "none";
       banner.style.display = "block";
       if (loginBtn) loginBtn.textContent = `مرحباً، ${(memberData.member_name || "العضو").split(" ")[0]}`;
+      if (headerLogoutBtn) headerLogoutBtn.style.display = "inline-flex";
 
       lastIdentifiedMember = memberData;
       const factor = Number(memberData.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
@@ -1291,6 +1387,13 @@
         <div class="member-profile-item"><span>إجمالي الاشتراكات</span><strong>${totalSubsSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalSubsSar * factor).toLocaleString("ar-SA")} ج.م)</strong></div>
         <div class="member-profile-item"><span>إجمالي التبرعات</span><strong>${totalDonSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalDonSar * factor).toLocaleString("ar-SA")} ج.م)</strong></div>
       `;
+      const pubProjBar = document.getElementById("publicProjectsBar");
+      const pubCountriesBox = document.getElementById("publicCountriesBox");
+      if (pubProjBar) pubProjBar.style.display = "none";
+      if (pubCountriesBox) pubCountriesBox.style.display = "none";
+      const vBio = document.getElementById("villageBioBox"); if (vBio) vBio.style.display = "none";
+      const menuEl = document.getElementById("memberSectionsMenu");
+      if (menuEl) menuEl.style.display = "block";
     }
 
     renderWelcomeAndProfile(null);
@@ -1527,6 +1630,108 @@
         btn.disabled = false;
       }
     });
+
+
+    // أزرار إظهار الأقسام بعد تسجيل الدخول + تسجيل الخروج
+    document.querySelectorAll(".section-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.target;
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const isHidden = el.style.display === "none" || !el.style.display;
+        el.style.display = isHidden ? "block" : "none";
+        // تفتح القائمة مباشرة تحت الزر دون تمرير الصفحة لأعلى
+      });
+    });
+
+    function performMemberLogout() {
+      lastIdentifiedMember = null;
+      document.getElementById("lookupResult").innerHTML = "";
+      document.getElementById("lookupNotice").style.display = "none";
+      document.getElementById("memberSectionsMenu").style.display = "none";
+      ["projectsSectionCard", "regionsSectionCard", "membersSummaryCard", "familyStatsSection"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      renderWelcomeAndProfile(null);
+    }
+    document.getElementById("headerLogoutBtn")?.addEventListener("click", performMemberLogout);
+
+
+    // تعبئة القسم العام (المشاريع + عدد الأعضاء حسب الدول فقط + نسبة دفع الاشتراكات الشهرية)
+    document.getElementById("publicCopyBank")?.addEventListener("click", async () => {
+      const text = document.getElementById("publicBankAcc").textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("تم نسخ رقم حساب بنكك");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        alert("تم نسخ رقم حساب بنكك");
+      }
+    });
+
+    function syncPublicOverview(mergedRegions, overallPaidPct, factor, bankAcc, activeProjectsHtml) {
+      const pubBank = document.getElementById("publicBankAcc");
+      if (pubBank) pubBank.textContent = bankAcc || "9800000";
+
+      const pubProj = document.getElementById("publicActiveProjectsBar");
+      if (pubProj) pubProj.innerHTML = activeProjectsHtml;
+
+      const pubPct = document.getElementById("publicMonthlyPctBadge");
+      if (pubPct) pubPct.textContent = `نسبة السداد الشهري: ${overallPaidPct}%`;
+
+      const countriesMap = new Map();
+      (mergedRegions || []).forEach(r => {
+        const country = normKey(r.country) || "غير محدد";
+        const prev = countriesMap.get(country) || { country, members_count: 0, paid_members_count: 0, paid_sar: 0, has_paid: false };
+        prev.members_count += Number(r.members_count || 0);
+        if (r.has_paid_members_count) {
+          prev.paid_members_count += Number(r.paid_members_count || 0);
+          prev.has_paid = true;
+        }
+        prev.paid_sar += Number(r.paid_sar || 0);
+        countriesMap.set(country, prev);
+      });
+
+      const pubCountries = document.getElementById("publicCountriesGrid");
+      if (pubCountries) {
+        const list = Array.from(countriesMap.values());
+        pubCountries.innerHTML = list.length ? list.map(c => {
+          const dueSar = c.members_count * MONTHS_COUNT * 25;
+          const pct = c.has_paid && c.members_count > 0
+            ? Math.min(100, Math.round((c.paid_members_count / c.members_count) * 100))
+            : (dueSar > 0 ? Math.min(100, Math.round((c.paid_sar / dueSar) * 100)) : 0);
+          const defPct = Math.max(0, 100 - pct);
+          return `<div class="region-box">
+            <div class="region-head">
+              <span>${escapeHtml(c.country)}</span>
+              <span class="ok">${pct}%</span>
+            </div>
+            <div class="region-meta"><span>عدد الأعضاء</span><strong>${c.members_count}</strong></div>
+            <div class="region-meta"><span>نسبة دفع الاشتراكات</span><span class="ok">${pct}%</span></div>
+            <div class="region-meta"><span>نسبة العجز</span><span class="def">${defPct}%</span></div>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+          </div>`;
+        }).join("") : `<p style="margin:0;color:var(--muted);">لا توجد بيانات بعد</p>`;
+      }
+    }
+
+    // نقل أقسام الأزرار لتظهر مباشرة تحت الأزرار عند الضغط دون القفز لأعلى الصفحة
+    const dynamicPanels = document.getElementById("memberDynamicPanels");
+    if (dynamicPanels) {
+      ["projectsSectionCard", "regionsSectionCard", "membersSummaryCard", "familyStatsSection"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.marginTop = "10px";
+          dynamicPanels.appendChild(el);
+        }
+      });
+    }
 
   </script>
 </body>
