@@ -296,6 +296,56 @@
         grid-template-columns:repeat(4, minmax(0, 1fr));
       }
     }
+
+    .member-welcome-banner {
+      display:none;
+      background:linear-gradient(135deg, #e6f4ef, #f5fbf8);
+      border:1px solid #99d5c2;
+      border-right:4px solid var(--primary);
+      border-radius:12px;
+      padding:12px 14px;
+      margin-bottom:14px;
+    }
+    .member-welcome-title { font-size:1rem; font-weight:800; color:var(--dark); margin:0 0 4px; }
+    .member-profile-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+      gap:8px;
+      margin-top:8px;
+    }
+    .member-profile-item {
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:8px 10px;
+      font-size:.82rem;
+    }
+    .member-profile-item span { display:block; color:var(--muted); font-size:.74rem; }
+    .rating-stars-row { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+    .rating-btn {
+      flex:1 1 54px;
+      min-height:42px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--dark);
+      border-radius:9px;
+      font-weight:800;
+      font-size:.9rem;
+      cursor:pointer;
+    }
+    .rating-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .feedback-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+    .feedback-field label { display:block; font-size:.82rem; font-weight:700; color:var(--dark); margin-bottom:4px; }
+    .feedback-field textarea, .feedback-field input { width:100%; border:1px solid var(--border); border-radius:9px; padding:9px 11px; font-family:inherit; }
+    @media (max-width: 768px) {
+      .wrap { padding:0 10px; }
+      .clock-pill { font-size:.64rem; padding:4px 8px; max-width:195px; white-space:normal; line-height:1.25; }
+      button, select, input, textarea { min-height:42px; font-size:.9rem; }
+      .lookup-card-grid { grid-template-columns:1fr; }
+      .lookup-months-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+      .member-profile-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    }
+
   </style>
 </head>
 <body>
@@ -306,8 +356,9 @@
           <div class="welcome-line">مرحباً بكم في منظمة العقد المنضود الخيرية</div>
           <div class="header-sub-line">الاشتراك الشهري: 25 ريال (أو ما يعادله بالجنيه)</div>
         </div>
-        <div class="header-clock-left">
+        <div class="header-clock-left" style="flex-direction:column;align-items:flex-end;gap:6px;">
           <div class="clock-pill" id="liveClock">--</div>
+          <button type="button" id="openMemberLoginBtn" class="archive-btn" style="background:var(--gold);color:#093b31;border:0;">تسجيل دخول</button>
         </div>
       </div>
 
@@ -390,6 +441,90 @@
     </div>
   </div>
 
+    <div id="memberLoginModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
+    <div class="news-modal">
+      <div class="news-modal-head">
+        <h3 id="memberLoginTitle" class="news-modal-title">تسجيل دخول العضو</h3>
+        <button type="button" id="memberLoginCloseX" class="news-modal-close">إغلاق</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:.86rem;color:var(--muted);">أدخل الاسم الرباعي ورقم الهاتف (أو آخر 4 أرقام) لعرض بياناتك واشتراكاتك وتبرعاتك.</p>
+      <form id="modalMemberLoginForm" class="feedback-grid">
+        <div class="feedback-field">
+          <label for="modalFullName">الاسم الرباعي</label>
+          <input id="modalFullName" placeholder="مثال: أحمد محمد علي حسن" required />
+        </div>
+        <div class="feedback-field">
+          <label for="modalPhone">رقم الهاتف (أو آخر 4 أرقام)</label>
+          <input id="modalPhone" placeholder="مثال: 05xxxxxxxx أو 1234" required />
+        </div>
+        <div class="feedback-field">
+          <label for="modalYear">السنة</label>
+          <select id="modalYear"></select>
+        </div>
+        <button type="submit" id="modalLoginSubmitBtn">تسجيل دخول</button>
+      </form>
+      <div id="modalLoginNotice" class="notice" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="postLoginFeedbackModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="postLoginFeedbackTitle">
+    <div class="news-modal">
+      <div class="news-modal-head">
+        <h3 id="postLoginFeedbackTitle" class="news-modal-title">التقييم والمقترحات والاستفسارات</h3>
+        <button type="button" id="postLoginFeedbackCloseX" class="news-modal-close">إغلاق</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:.85rem;color:var(--muted);">نرحب بتقييمك للمنصة (من 1 إلى 5) ومقترحاتك أو استفساراتك.</p>
+      <form id="popupFeedbackForm" class="feedback-grid">
+        <div class="feedback-field">
+          <label>التقييم (من 1 إلى 5)</label>
+          <div class="rating-stars-row" id="popupRatingStarsRow">
+            <button type="button" class="rating-btn" data-rating="1">1 ★</button>
+            <button type="button" class="rating-btn" data-rating="2">2 ★</button>
+            <button type="button" class="rating-btn" data-rating="3">3 ★</button>
+            <button type="button" class="rating-btn" data-rating="4">4 ★</button>
+            <button type="button" class="rating-btn active" data-rating="5">5 ★</button>
+          </div>
+        </div>
+        <div class="feedback-field">
+          <label for="popupSuggestion">المقترحات</label>
+          <textarea id="popupSuggestion" rows="2" placeholder="اكتب مقترحاتك هنا..."></textarea>
+        </div>
+        <div class="feedback-field">
+          <label for="popupInquiry">الاستفسارات</label>
+          <textarea id="popupInquiry" rows="2" placeholder="اكتب استفسارك هنا..."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" id="popupFeedbackSubmitBtn">إرسال</button>
+          <span id="popupFeedbackStatus" style="font-size:.84rem;font-weight:700;color:var(--primary);"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <div id="editProfileModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+    <div class="news-modal">
+      <div class="news-modal-head">
+        <h3 id="editProfileTitle" class="news-modal-title">تعديل الاسم أو رقم الهاتف</h3>
+        <button type="button" id="editProfileCloseX" class="news-modal-close">إغلاق</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:.85rem;color:var(--muted);">يمكنك تحديث اسمك أو رقم هاتفك المسجل في النظام.</p>
+      <form id="editProfileForm" class="feedback-grid">
+        <div class="feedback-field">
+          <label for="editMemberName">الاسم</label>
+          <input id="editMemberName" required />
+        </div>
+        <div class="feedback-field">
+          <label for="editMemberPhone">رقم الهاتف</label>
+          <input id="editMemberPhone" required />
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" id="editProfileSubmitBtn">حفظ التعديلات</button>
+          <span id="editProfileStatus" style="font-size:.84rem;font-weight:700;color:var(--primary);"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <main class="wrap">
     <section class="card">
       <h2 style="margin-top:0;">عدد الأعضاء حسب الدول والمناطق ونسبة دفع الاشتراكات</h2>
@@ -425,15 +560,15 @@
       </div>
     </section>
 
-    <section class="card" id="memberLookupSection">
-      <h2 style="margin-top:0;">استعلام العضو عن اشتراكاته وتبرعاته</h2>
+    <section class="card" id="memberLookupSection" style="display:none;">
+      <h2 style="margin-top:0;">تسجيل دخول العضو وعرض ملفه</h2>
       <p style="margin:0 0 12px;font-size:.86rem;color:var(--muted);">
         أدخل اسمك الكامل مع رقم الجوال (أو آخر 4 أرقام) واختر السنة  لعرض حالة اشتراكاتك وتبرعاتك المعتمدة.
       </p>
       <form id="memberLookupForm" class="lookup-card-grid">
         <div class="lookup-field">
-          <label for="lookupFullName">الاسم الكامل</label>
-          <input id="lookupFullName" placeholder="مثال: أحمد محمد علي" required />
+          <label for="lookupFullName">الاسم الرباعي</label>
+          <input id="lookupFullName" placeholder="مثال: أحمد محمد علي حسن" required />
         </div>
         <div class="lookup-field">
           <label for="lookupPhone">رقم الجوال (للتحقق)</label>
@@ -447,11 +582,24 @@
           <button type="submit" id="lookupSubmitBtn" style="width:100%;">استعلام</button>
         </div>
       </form>
+      <div id="memberWelcomeBanner" class="member-welcome-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <p id="memberWelcomeText" class="member-welcome-title">مرحباً بك في بوابة الأعضاء</p>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="openEditProfileBtn" style="background:var(--primary);color:#fff;padding:5px 10px;font-size:.78rem;border-radius:8px;min-height:auto;">تعديل الاسم / الهاتف</button>
+            <span class="proj-badge" id="memberProfileBadge">ملف العضو</span>
+          </div>
+        </div>
+        <div id="memberProfileGrid" class="member-profile-grid"></div>
+      </div>
+
       <div id="lookupNotice" class="notice"></div>
       <div id="lookupResult"></div>
+
+
     </section>
 
-    <section class="card">
+    <section class="card" id="familyStatsSection" style="display:none;">
       <h2 style="margin-top:0;">إحصائيات الأسر والطلاب</h2>
       <div id="famNotice" class="notice"></div>
       <div class="kpi-grid">
@@ -472,6 +620,70 @@
       "sb_publishable_wDfRDE0YyBMwV7y5WI8SVA_LPzTrsHQ"
     );
     const DEFAULT_FACTOR = 600;
+
+    const SESSION_STORAGE_KEY = "aqd_portal_session_id";
+    const VISITOR_HASH_KEY = "aqd_portal_visitor_hash";
+    let currentPortalSessionId = null;
+
+    function getVisitorHash() {
+      let h = localStorage.getItem(VISITOR_HASH_KEY);
+      if (!h) {
+        h = "v_" + Math.random().toString(36).slice(2) + "_" + Date.now().toString(36);
+        localStorage.setItem(VISITOR_HASH_KEY, h);
+      }
+      return h;
+    }
+
+    async function initPortalSessionTracking() {
+      try {
+        const savedId = sessionStorage.getItem(SESSION_STORAGE_KEY);
+        const { data, error } = await sb.rpc("track_portal_session", {
+          p_session_id: savedId || null,
+          p_visitor_hash: getVisitorHash(),
+          p_referrer: document.referrer || "direct",
+          p_user_agent: navigator.userAgent || "",
+          p_is_leaving: false
+        });
+        if (!error && data) {
+          currentPortalSessionId = data;
+          sessionStorage.setItem(SESSION_STORAGE_KEY, data);
+        }
+      } catch (_) {}
+    }
+
+    async function sendSessionHeartbeat(isLeaving = false) {
+      if (!currentPortalSessionId) return;
+      try {
+        await sb.rpc("track_portal_session", {
+          p_session_id: currentPortalSessionId,
+          p_visitor_hash: getVisitorHash(),
+          p_referrer: document.referrer || "direct",
+          p_user_agent: navigator.userAgent || "",
+          p_is_leaving: isLeaving
+        });
+      } catch (_) {}
+    }
+
+    async function logMemberLookup({ fullName, phone, year, found, memberId = null }) {
+      try {
+        await sb.rpc("log_member_lookup", {
+          p_session_id: currentPortalSessionId,
+          p_full_name: fullName,
+          p_phone: phone,
+          p_year: year,
+          p_found: Boolean(found),
+          p_member_id: memberId
+        });
+      } catch (_) {}
+    }
+
+    initPortalSessionTracking();
+    setInterval(() => sendSessionHeartbeat(false), 20000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") sendSessionHeartbeat(true);
+    });
+    window.addEventListener("pagehide", () => sendSessionHeartbeat(true));
+
     const MONTHS_COUNT = 12;
     const START_YEAR = 2023;
     const MAX_TICKER_NEWS = 3;
@@ -489,9 +701,17 @@
       const el = document.getElementById("liveClock");
       if (!el) return;
       const now = new Date();
-      const dateStr = now.toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const weekdayStr = now.toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long" });
+      const gregStr = now.toLocaleDateString("ar-SA-u-ca-gregory", { day: "numeric", month: "short", year: "numeric" });
+      let hijriStr = "";
+      try {
+        hijriStr = now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
+      } catch (_) {
+        hijriStr = now.toLocaleDateString("ar-SA", { day: "numeric", month: "long", year: "numeric" });
+      }
+      hijriStr = hijriStr.replace(/هـ/g, "").trim();
       const timeStr = now.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      el.textContent = `اليوم: ${dateStr} • ${timeStr}`;
+      el.textContent = `${weekdayStr} • ${hijriStr} هـ • ${gregStr} • ${timeStr}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
@@ -947,6 +1167,14 @@
             p_year: year
           });
 
+          await logMemberLookup({
+            fullName,
+            phone,
+            year,
+            found: Boolean(!error && data && data.found),
+            memberId: data?.member_id || null
+          });
+
           if (error) {
             noticeEl.style.display = "block";
             noticeEl.textContent = "دالة الاستعلام الآمنة (get_member_self_report) غير مفعلة في قاعدة البيانات بعد. نفّذ كود SQL المرفق في Supabase.";
@@ -959,6 +1187,7 @@
             return;
           }
 
+          renderWelcomeAndProfile(data);
           const paidMonths = Array.isArray(data.paid_months) ? data.paid_months.map(Number) : [];
           const donations = Array.isArray(data.donations) ? data.donations : [];
           const totalSubsSar = Number(data.total_subs_sar || 0);
@@ -1016,6 +1245,289 @@
     }
 
     loadPublicPortal();
+
+    // ترحيب فوري عند الدخول + تقييم (1-5) واستفسارات ومقترحات
+    let selectedRating = 5;
+    let lastIdentifiedMember = null;
+
+    function renderWelcomeAndProfile(memberData = null) {
+      const lookupSec = document.getElementById("memberLookupSection");
+      const familySec = document.getElementById("familyStatsSection");
+      const banner = document.getElementById("memberWelcomeBanner");
+      const titleEl = document.getElementById("memberWelcomeText");
+      const gridEl = document.getElementById("memberProfileGrid");
+      const loginBtn = document.getElementById("openMemberLoginBtn");
+      if (!banner || !titleEl || !gridEl) return;
+
+      if (!memberData) {
+        if (lookupSec) lookupSec.style.display = "none";
+        if (familySec) familySec.style.display = "none";
+        banner.style.display = "none";
+        if (loginBtn) loginBtn.textContent = "تسجيل دخول";
+        return;
+      }
+
+      if (lookupSec) lookupSec.style.display = "block";
+      if (familySec) familySec.style.display = "block";
+      banner.style.display = "block";
+      if (loginBtn) loginBtn.textContent = `مرحباً، ${(memberData.member_name || "العضو").split(" ")[0]}`;
+
+      lastIdentifiedMember = memberData;
+      const factor = Number(memberData.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
+      const totalSubsSar = Number(memberData.total_subs_sar || 0);
+      const totalDonSar = Number(memberData.total_donations_sar || 0);
+      const familyRecord = memberData.family_record || memberData.family_code || memberData.family_id || "-";
+      const studentsCount = memberData.students_count ?? memberData.children_count ?? 0;
+      const jobTitle = memberData.job || memberData.occupation || memberData.job_title || "-";
+      const phoneVal = memberData.phone || memberData.phone_masked || document.getElementById("lookupPhone")?.value.trim() || document.getElementById("modalPhone")?.value.trim() || "-";
+
+      titleEl.textContent = `أهلاً بك، ${escapeHtml(memberData.member_name || "عضو المنظمة")} 👋`;
+      gridEl.innerHTML = `
+        <div class="member-profile-item"><span>الاسم</span><strong>${escapeHtml(memberData.member_name || "-")}</strong></div>
+        <div class="member-profile-item"><span>رقم الهاتف</span><strong>${escapeHtml(phoneVal)}</strong></div>
+        <div class="member-profile-item"><span>سجل الأسرة</span><strong>${escapeHtml(familyRecord)}</strong></div>
+        <div class="member-profile-item"><span>عدد الطلاب</span><strong>${escapeHtml(String(studentsCount))}</strong></div>
+        <div class="member-profile-item"><span>الوظيفة</span><strong>${escapeHtml(jobTitle)}</strong></div>
+        <div class="member-profile-item"><span>إجمالي الاشتراكات</span><strong>${totalSubsSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalSubsSar * factor).toLocaleString("ar-SA")} ج.م)</strong></div>
+        <div class="member-profile-item"><span>إجمالي التبرعات</span><strong>${totalDonSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalDonSar * factor).toLocaleString("ar-SA")} ج.م)</strong></div>
+      `;
+    }
+
+    renderWelcomeAndProfile(null);
+
+    document.querySelectorAll("#ratingStarsRow .rating-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedRating = Number(btn.dataset.rating || 5);
+        document.querySelectorAll("#ratingStarsRow .rating-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    const feedbackForm = document.getElementById("memberFeedbackForm");
+    if (feedbackForm) {
+      feedbackForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const inquiry = document.getElementById("feedbackInquiry").value.trim();
+        const suggestion = document.getElementById("feedbackSuggestion").value.trim();
+        const statusEl = document.getElementById("feedbackStatus");
+        const submitBtn = document.getElementById("feedbackSubmitBtn");
+        const lookupName = document.getElementById("lookupFullName")?.value.trim() || lastIdentifiedMember?.member_name || "";
+
+        if (!inquiry && !suggestion && !selectedRating) return;
+
+        submitBtn.disabled = true;
+        statusEl.textContent = "جاري الإرسال...";
+        try {
+          const { error } = await sb.rpc("submit_portal_feedback", {
+            p_session_id: currentPortalSessionId,
+            p_member_name: lookupName || null,
+            p_rating: selectedRating,
+            p_inquiry: inquiry || null,
+            p_suggestion: suggestion || null
+          });
+
+          if (error) {
+            const { error: insErr } = await sb.from("portal_feedback").insert({
+              session_id: currentPortalSessionId,
+              member_name: lookupName || null,
+              rating: selectedRating,
+              inquiry: inquiry || null,
+              suggestion: suggestion || null
+            });
+            if (insErr) throw insErr;
+          }
+
+          statusEl.style.color = "#0f5c4c";
+          statusEl.textContent = "تم إرسال تقييمك واستفسارك ومقترحك بنجاح.";
+          document.getElementById("feedbackInquiry").value = "";
+          document.getElementById("feedbackSuggestion").value = "";
+        } catch (_) {
+          statusEl.style.color = "#b42318";
+          statusEl.textContent = "تعذر الإرسال حالياً — تأكد من تفعيل جدول/دالة portal_feedback في Supabase.";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+
+    // نافذة تسجيل الدخول من الزر تحت التاريخ + نافذة التقييم والمقترحات/الاستفسارات بعد الدخول
+    const loginModal = document.getElementById("memberLoginModalBackdrop");
+    const openLoginBtn = document.getElementById("openMemberLoginBtn");
+    const closeLoginBtn = document.getElementById("memberLoginCloseX");
+    const modalYearSelect = document.getElementById("modalYear");
+    const modalLoginForm = document.getElementById("modalMemberLoginForm");
+    const feedbackModal = document.getElementById("postLoginFeedbackModalBackdrop");
+    const closeFeedbackModalBtn = document.getElementById("postLoginFeedbackCloseX");
+    let popupRating = 5;
+
+    if (modalYearSelect && lookupYearSelect) {
+      modalYearSelect.innerHTML = lookupYearSelect.innerHTML;
+      modalYearSelect.value = lookupYearSelect.value;
+    }
+
+    openLoginBtn?.addEventListener("click", () => {
+      document.getElementById("modalLoginNotice").style.display = "none";
+      loginModal?.classList.add("open");
+    });
+    closeLoginBtn?.addEventListener("click", () => loginModal?.classList.remove("open"));
+    loginModal?.addEventListener("click", (e) => { if (e.target === loginModal) loginModal.classList.remove("open"); });
+
+    closeFeedbackModalBtn?.addEventListener("click", () => feedbackModal?.classList.remove("open"));
+    feedbackModal?.addEventListener("click", (e) => { if (e.target === feedbackModal) feedbackModal.classList.remove("open"); });
+
+    document.querySelectorAll("#popupRatingStarsRow .rating-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        popupRating = Number(btn.dataset.rating || 5);
+        document.querySelectorAll("#popupRatingStarsRow .rating-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    function openPostLoginFeedbackModal() {
+      document.getElementById("popupFeedbackStatus").textContent = "";
+      feedbackModal?.classList.add("open");
+    }
+
+    modalLoginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("modalFullName").value.trim();
+      const phone = document.getElementById("modalPhone").value.trim();
+      const year = Number(modalYearSelect.value || new Date().getFullYear());
+      document.getElementById("lookupFullName").value = fullName;
+      document.getElementById("lookupPhone").value = phone;
+      lookupYearSelect.value = String(year);
+      loginModal?.classList.remove("open");
+      if (document.getElementById("memberLookupSection")) document.getElementById("memberLookupSection").style.display = "block";
+      memberLookupForm?.requestSubmit();
+    });
+
+    const origRenderWelcome = renderWelcomeAndProfile;
+    renderWelcomeAndProfile = function(memberData = null) {
+      origRenderWelcome(memberData);
+      if (memberData) {
+        openPostLoginFeedbackModal();
+      }
+    };
+
+    document.getElementById("popupFeedbackForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const suggestion = document.getElementById("popupSuggestion").value.trim();
+      const inquiry = document.getElementById("popupInquiry").value.trim();
+      const statusEl = document.getElementById("popupFeedbackStatus");
+      const btn = document.getElementById("popupFeedbackSubmitBtn");
+      const memberName = lastIdentifiedMember?.member_name || document.getElementById("lookupFullName")?.value.trim() || "";
+
+      btn.disabled = true;
+      statusEl.textContent = "جاري الإرسال...";
+      try {
+        const { error } = await sb.rpc("submit_portal_feedback", {
+          p_session_id: currentPortalSessionId,
+          p_member_name: memberName || null,
+          p_rating: popupRating,
+          p_inquiry: inquiry || null,
+          p_suggestion: suggestion || null
+        });
+        if (error) {
+          const { error: insErr } = await sb.from("portal_feedback").insert({
+            session_id: currentPortalSessionId,
+            member_name: memberName || null,
+            rating: popupRating,
+            inquiry: inquiry || null,
+            suggestion: suggestion || null
+          });
+          if (insErr) throw insErr;
+        }
+        statusEl.style.color = "#0f5c4c";
+        statusEl.textContent = "تم الإرسال بنجاح.";
+        document.getElementById("popupSuggestion").value = "";
+        document.getElementById("popupInquiry").value = "";
+        setTimeout(() => {
+          feedbackModal?.classList.remove("open");
+        }, 450);
+      } catch (_) {
+        statusEl.style.color = "#b42318";
+        statusEl.textContent = "تعذر الإرسال حالياً.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+
+    // نافذة تعديل الاسم أو رقم الهاتف للعضو
+    const editProfileModal = document.getElementById("editProfileModalBackdrop");
+    const openEditProfileBtn = document.getElementById("openEditProfileBtn");
+    const closeEditProfileBtn = document.getElementById("editProfileCloseX");
+    const editProfileForm = document.getElementById("editProfileForm");
+
+    openEditProfileBtn?.addEventListener("click", () => {
+      if (!lastIdentifiedMember) return;
+      document.getElementById("editMemberName").value = lastIdentifiedMember.member_name || "";
+      document.getElementById("editMemberPhone").value =
+        lastIdentifiedMember.phone || lastIdentifiedMember.phone_masked || document.getElementById("lookupPhone")?.value.trim() || "";
+      document.getElementById("editProfileStatus").textContent = "";
+      editProfileModal?.classList.add("open");
+    });
+
+    closeEditProfileBtn?.addEventListener("click", () => editProfileModal?.classList.remove("open"));
+    editProfileModal?.addEventListener("click", (e) => { if (e.target === editProfileModal) editProfileModal.classList.remove("open"); });
+
+    editProfileForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!lastIdentifiedMember) return;
+      const newName = document.getElementById("editMemberName").value.trim();
+      const newPhone = document.getElementById("editMemberPhone").value.trim();
+      const statusEl = document.getElementById("editProfileStatus");
+      const btn = document.getElementById("editProfileSubmitBtn");
+
+      if (!newName || !newPhone) return;
+
+      btn.disabled = true;
+      statusEl.style.color = "var(--primary)";
+      statusEl.textContent = "جاري الحفظ...";
+      try {
+        const oldPhone = lastIdentifiedMember.phone || document.getElementById("lookupPhone")?.value.trim() || "";
+        const memberId = lastIdentifiedMember.member_id || null;
+
+        const { error } = await sb.rpc("update_member_contact", {
+          p_member_id: memberId,
+          p_old_phone: oldPhone,
+          p_new_name: newName,
+          p_new_phone: newPhone
+        });
+
+        if (error && memberId) {
+          const { error: updErr } = await sb.from("members")
+            .update({ full_name: newName, phone: newPhone })
+            .eq("id", memberId);
+          if (updErr) throw updErr;
+        } else if (error) {
+          throw error;
+        }
+
+        lastIdentifiedMember.member_name = newName;
+        lastIdentifiedMember.phone = newPhone;
+        const lfName = document.getElementById("lookupFullName");
+        const lfPhone = document.getElementById("lookupPhone");
+        if (lfName) lfName.value = newName;
+        if (lfPhone) lfPhone.value = newPhone;
+
+        const origSkip = openPostLoginFeedbackModal;
+        openPostLoginFeedbackModal = () => {};
+        renderWelcomeAndProfile(lastIdentifiedMember);
+        openPostLoginFeedbackModal = origSkip;
+
+        statusEl.style.color = "#0f5c4c";
+        statusEl.textContent = "تم حفظ التعديلات بنجاح.";
+        setTimeout(() => editProfileModal?.classList.remove("open"), 500);
+      } catch (_) {
+        statusEl.style.color = "#b42318";
+        statusEl.textContent = "تعذر الحفظ حالياً — تأكد من تفعيل دالة update_member_contact في Supabase.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
   </script>
 </body>
 </html>
