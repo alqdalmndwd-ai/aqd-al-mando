@@ -802,9 +802,6 @@
           <button type="button" id="toggleSubscriptionsBtn" style="background:var(--dark);">الاشتراكات (حسب السنة)</button>
           <button type="button" id="toggleDonationsBtn" style="background:var(--dark);">التبرعات (حسب السنة)</button>
           <button type="button" class="section-toggle-btn" data-target="projectsSectionCard" style="background:var(--primary);">المشاريع القائمة</button>
-          <button type="button" class="section-toggle-btn" data-target="regionsSectionCard" style="background:var(--primary);">الدول والمناطق</button>
-          <button type="button" class="section-toggle-btn" data-target="membersSummaryCard" style="background:var(--primary);">قائمة الاشتراكات الشهرية</button>
-          <button type="button" class="section-toggle-btn" data-target="familyStatsSection" style="background:var(--accent);">إحصائيات الأسر والطلاب</button>
         </div>
       </div>
       <div id="memberSubsPanel" class="family-dossier-box" style="display:none;margin-top:12px;"></div>
@@ -1751,6 +1748,36 @@
 
     
 
+    function getYearOptionsHtml(selectedYear) {
+      const curYear = new Date().getFullYear();
+      const years = [];
+      for (let y = curYear; y >= START_YEAR; y--) years.push(y);
+      return years.map(y => `<option value="${y}" ${Number(selectedYear) === y ? "selected" : ""}>${y}</option>`).join("");
+    }
+
+    async function fetchMemberReportForYear(year, panelEl) {
+      const fullName = document.getElementById("lookupFullName")?.value.trim() || lastIdentifiedMember?.member_name || "";
+      const phone = document.getElementById("lookupPhone")?.value.trim() || lastIdentifiedMember?.phone || "";
+      if (!fullName || !phone) return;
+      if (panelEl) panelEl.innerHTML = `<p style="color:var(--muted);margin:6px 0;">جاري تحميل بيانات سنة ${escapeHtml(String(year))}...</p>`;
+      try {
+        const { data, error } = await sb.rpc("get_member_self_report", {
+          p_full_name: fullName,
+          p_phone: phone,
+          p_year: Number(year)
+        });
+        if (error || !data || !data.found) {
+          if (panelEl) panelEl.innerHTML = `<p style="color:#b42318;margin:6px 0;">تعذر جلب بيانات سنة ${escapeHtml(String(year))}.</p>`;
+          return;
+        }
+        lastMemberReportData = { ...data, year: Number(year) };
+        renderMemberSubsPanel();
+        renderMemberDonationsPanel();
+      } catch (_) {
+        if (panelEl) panelEl.innerHTML = `<p style="color:#b42318;margin:6px 0;">حدث خطأ أثناء جلب بيانات سنة ${escapeHtml(String(year))}.</p>`;
+      }
+    }
+
     function renderMemberSubsPanel() {
       const panel = document.getElementById("memberSubsPanel");
       if (!panel || !lastMemberReportData) return;
@@ -1771,11 +1798,21 @@
 
       panel.innerHTML = `
         <div class="family-dossier-head">
-          <strong style="color:var(--dark);">الاشتراكات — سنة ${escapeHtml(String(year))}</strong>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--dark);">الاشتراكات — سنة</strong>
+            <select id="subsYearSelect" style="min-height:34px;padding:4px 10px;font-weight:700;">
+              ${getYearOptionsHtml(year)}
+            </select>
+          </div>
           <span class="proj-badge">الإجمالي: ${totalSubsSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalSubsSar * factor).toLocaleString("ar-SA")} ج.م)</span>
         </div>
         <div class="lookup-months-grid">${monthsHtml}</div>
       `;
+
+      document.getElementById("subsYearSelect")?.addEventListener("change", (e) => {
+        const y = Number(e.target.value || new Date().getFullYear());
+        fetchMemberReportForYear(y, panel);
+      });
     }
 
     function renderMemberDonationsPanel() {
@@ -1807,11 +1844,21 @@
 
       panel.innerHTML = `
         <div class="family-dossier-head">
-          <strong style="color:var(--dark);">التبرعات المعتمدة — سنة ${escapeHtml(String(year))}</strong>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="color:var(--dark);">التبرعات المعتمدة — سنة</strong>
+            <select id="donationsYearSelect" style="min-height:34px;padding:4px 10px;font-weight:700;">
+              ${getYearOptionsHtml(year)}
+            </select>
+          </div>
           <span class="proj-badge">الإجمالي: ${totalDonSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalDonSar * factor).toLocaleString("ar-SA")} ج.م)</span>
         </div>
         ${donRowsHtml}
       `;
+
+      document.getElementById("donationsYearSelect")?.addEventListener("change", (e) => {
+        const y = Number(e.target.value || new Date().getFullYear());
+        fetchMemberReportForYear(y, panel);
+      });
     }
 
     document.getElementById("toggleFamilyDossierBtn")?.addEventListener("click", () => {
