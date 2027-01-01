@@ -4,24 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منظمة العقد المنضود الخيرية — بوابة الأعضاء</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-    document.getElementById("headerCopyBank")?.addEventListener("click", async () => {
-      const text = (document.getElementById("headerBankAcc")?.textContent || "9800000").trim();
-      try {
-        await navigator.clipboard.writeText(text);
-        alert("تم نسخ رقم حساب بنكك: " + text);
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        alert("تم نسخ رقم حساب بنكك: " + text);
-      }
-    });
-
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --primary:#0f5c4c; --dark:#093b31; --accent:#b8862d; --bg:#f3f6f5; --card:#fff; --border:#dce4e1; --muted:#5c6b66; --gold:#f5c451; }
     * { box-sizing:border-box; }
@@ -353,7 +336,7 @@
     .rating-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .feedback-grid { display:grid; grid-template-columns:1fr; gap:10px; }
     .feedback-field label { display:block; font-size:.82rem; font-weight:700; color:var(--dark); margin-bottom:4px; }
-    .feedback-field textarea, .feedback-field input { width:100%; border:1px solid var(--border); border-radius:9px; padding:9px 11px; font-family:inherit; }
+    .feedback-field textarea, .feedback-field input, .feedback-field select { width:100%; border:1px solid var(--border); border-radius:9px; padding:9px 11px; font-family:inherit; background:#fff; color:#182220; }
     @media (max-width: 768px) {
       .wrap { padding:0 10px; }
       .clock-pill { font-size:.64rem; padding:4px 8px; max-width:195px; white-space:normal; line-height:1.25; }
@@ -362,7 +345,6 @@
       .lookup-months-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); }
       .member-profile-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     }
-
 
     .card .hero-proj-card {
       background:#fafcfb;
@@ -373,7 +355,6 @@
     .card .hero-proj-meta { color:#33413d; }
     .card .hero-bar-progress { background:#e5ece9; }
     .card .hero-bar-progress > i { background:var(--primary) !important; }
-
 
     .village-bio-box {
       background:rgba(255,255,255,0.10);
@@ -390,26 +371,6 @@
       margin:0 0 6px;
       text-align:center;
     }
-    .village-bio-marquee {
-      overflow:hidden;
-      position:relative;
-      white-space:nowrap;
-    }
-    .village-bio-track {
-      display:inline-flex;
-      align-items:center;
-      gap:24px;
-      white-space:nowrap;
-      font-size:.88rem;
-      color:rgba(255,255,255,0.95);
-      will-change:transform;
-      animation:villageSlide 26s linear infinite;
-    }
-    .village-bio-marquee:hover .village-bio-track { animation-play-state:paused; }
-    @keyframes villageSlide {
-      0%   { transform:translateX(-100%); }
-      100% { transform:translateX(100%); }
-    }
     @media (max-width: 768px) {
       .top-header-bar { flex-wrap:nowrap; align-items:center; gap:6px; }
       .welcome-line { font-size:.72rem !important; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -422,26 +383,75 @@
         line-height:1.15 !important;
       }
       .archive-btn { padding:4px 8px !important; font-size:.68rem !important; min-height:30px !important; }
-      .village-bio-track { font-size:.78rem; }
     }
 
-
-    .proj-table { width:100%; border-collapse:collapse; font-size:.84rem; margin-top:8px; }
-    .proj-table th { background:rgba(0,0,0,0.25); color:#fde68a; padding:8px 6px; border-bottom:1px solid rgba(253,230,138,0.35); font-size:.78rem; }
-    .proj-table td { padding:8px 6px; border-bottom:1px solid rgba(255,255,255,0.14); text-align:center; vertical-align:middle; }
+    .proj-table { width:100%; min-width:680px; border-collapse:collapse; font-size:.86rem; margin-top:8px; }
+    .proj-table th { background:rgba(0,0,0,0.28); color:#fde68a; padding:10px 8px; border-bottom:1px solid rgba(253,230,138,0.4); font-size:.82rem; white-space:nowrap; }
+    .proj-table td { padding:10px 8px; border-bottom:1px solid rgba(255,255,255,0.16); text-align:center; vertical-align:middle; }
+    .proj-table td.proj-name-cell { text-align:right; font-weight:700; min-width:220px; line-height:1.45; }
+    .proj-table td.proj-num-cell { white-space:nowrap; }
     .card .proj-table th { background:#f5f8f7; color:var(--dark); border-bottom:1px solid var(--border); }
     .card .proj-table td { color:#182220; border-bottom:1px solid var(--border); }
-    .amt-sar { font-weight:800; color:#fde68a; display:block; }
-    .amt-sdg { font-size:.76rem; opacity:.9; display:block; }
+    .amt-sar { font-weight:800; color:#fde68a; display:block; font-size:.88rem; }
+    .amt-sdg { font-size:.76rem; opacity:.92; display:block; margin-top:2px; }
     .card .amt-sar { color:var(--dark); }
     .card .amt-sdg { color:var(--muted); }
-
 
     @media (max-width: 768px) {
       .header-bank-pill { font-size:.64rem !important; padding:2px 6px !important; gap:4px !important; }
       #headerCopyBank { padding:2px 5px !important; font-size:.62rem !important; min-height:22px !important; }
     }
 
+    /* قسم بيانات الأسرة وطلب التعديل للأمانة الاجتماعية */
+    .family-dossier-box {
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:14px;
+      background:#fafcfb;
+      margin-bottom:14px;
+    }
+    .family-dossier-head {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .housing-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .housing-item {
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:8px 10px;
+      font-size:.82rem;
+    }
+    .housing-item span { display:block; color:var(--muted); font-size:.73rem; }
+    .family-members-table { width:100%; min-width:620px; border-collapse:collapse; font-size:.82rem; background:#fff; }
+    .family-members-table th { background:#eef5f2; color:var(--dark); padding:8px 6px; border-bottom:1px solid var(--border); }
+    .family-members-table td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:right; }
+    .family-members-table td.center, .family-members-table th.center { text-align:center; }
+    .req-status-badge {
+      display:inline-block; padding:2px 8px; border-radius:999px; font-size:.74rem; font-weight:700;
+    }
+    .req-pending { background:#fff8eb; color:#9a5b00; border:1px solid #f0cf8b; }
+    .req-approved { background:#e6f4ef; color:#0f5c4c; border:1px solid #86efac; }
+    .req-rejected { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    .req-row-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+      gap:8px;
+      background:#fff;
+      border:1px dashed var(--border);
+      border-radius:10px;
+      padding:10px;
+      margin-bottom:8px;
+    }
   </style>
 </head>
 <body>
@@ -483,23 +493,16 @@
         <button type="button" id="openArchiveBtn" class="archive-btn">أرشيف الأخبار</button>
       </div>
 
-            <div class="village-bio-box" id="villageBioBox" aria-label="نبذة عن قرية العقدة المغاربة">
+      <div class="village-bio-box" id="villageBioBox" aria-label="نبذة عن قرية العقدة المغاربة">
         <div class="village-bio-title">نبذة عن قرية العقدة المغاربة</div>
         <div style="text-align:center;font-size:.98rem;font-weight:700;color:#fde68a;padding:4px 0;">قريباً</div>
       </div>
 
-      <div class="hero-bar" id="publicProjectsBar" style="margin-top:12px;">
-        <div class="box">
-          <div style="font-size:.9rem;font-weight:700;color:#fde68a;">المشاريع القائمة وسريانها (بالريال والجنيه)</div>
-          <div id="publicActiveProjectsBar" class="hero-projects-track">
+      <div class="hero-bar" id="publicProjectsBar" style="margin-top:12px;grid-template-columns:1fr;">
+        <div class="box" style="width:100%;">
+          <div style="font-size:.95rem;font-weight:800;color:#fde68a;margin-bottom:6px;">المشاريع القائمة وسريانها (بالريال والجنيه)</div>
+          <div id="publicActiveProjectsBar" class="hero-projects-track" style="grid-template-columns:1fr;">
             <div class="hero-proj-card">جاري التحميل...</div>
-          </div>
-        </div>
-        <div class="box" style="display:flex;flex-direction:column;justify-content:center;">
-          <div style="font-size:.82rem;opacity:.9;">حساب بنكك</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
-            <strong id="publicBankAcc" style="font-size:1.1rem;">9800000</strong>
-            <button type="button" id="publicCopyBank">نسخ</button>
           </div>
         </div>
       </div>
@@ -511,6 +514,7 @@
         </div>
         <div id="publicCountriesGrid" class="region-grid"></div>
       </div>
+
       <div class="card" id="projectsSectionCard" style="display:none;">
         <h2 style="margin-top:0;">المشاريع القائمة وسريانها (بالريال والجنيه)</h2>
         <div id="activeProjectsBar" class="hero-projects-track">
@@ -533,6 +537,7 @@
     </div>
   </header>
 
+  <!-- النوافذ المنبثقة -->
   <div id="newsModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
     <div class="news-modal">
       <div class="news-modal-head">
@@ -564,13 +569,13 @@
     </div>
   </div>
 
-    <div id="memberLoginModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
+  <div id="memberLoginModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memberLoginTitle">
     <div class="news-modal">
       <div class="news-modal-head">
         <h3 id="memberLoginTitle" class="news-modal-title">تسجيل دخول العضو</h3>
         <button type="button" id="memberLoginCloseX" class="news-modal-close">إغلاق</button>
       </div>
-      <p style="margin:0 0 12px;font-size:.86rem;color:var(--muted);">أدخل الاسم الرباعي ورقم الهاتف (أو آخر 4 أرقام) لعرض بياناتك واشتراكاتك وتبرعاتك.</p>
+      <p style="margin:0 0 12px;font-size:.86rem;color:var(--muted);">أدخل الاسم الرباعي ورقم الهاتف (أو آخر 4 أرقام) لعرض بياناتك وبيانات أسرتك واشتراكاتك وتبرعاتك.</p>
       <form id="modalMemberLoginForm" class="feedback-grid">
         <div class="feedback-field">
           <label for="modalFullName">الاسم الرباعي</label>
@@ -624,25 +629,77 @@
     </div>
   </div>
 
-    <div id="editProfileModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
-    <div class="news-modal">
+  <!-- نافذة طلب تعديل بيانات الأسرة والسكن للأمانة الاجتماعية -->
+  <div id="familyEditRequestModalBackdrop" class="news-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="familyEditRequestTitle">
+    <div class="news-modal" style="max-width:860px;">
       <div class="news-modal-head">
-        <h3 id="editProfileTitle" class="news-modal-title">تعديل الاسم أو رقم الهاتف</h3>
-        <button type="button" id="editProfileCloseX" class="news-modal-close">إغلاق</button>
+        <h3 id="familyEditRequestTitle" class="news-modal-title">طلب تعديل بيانات الأسرة والسكن (للأمانة الاجتماعية)</h3>
+        <button type="button" id="familyEditRequestCloseX" class="news-modal-close">إغلاق</button>
       </div>
-      <p style="margin:0 0 12px;font-size:.85rem;color:var(--muted);">يمكنك تحديث اسمك أو رقم هاتفك المسجل في النظام.</p>
-      <form id="editProfileForm" class="feedback-grid">
+      <p style="margin:0 0 12px;font-size:.85rem;color:var(--muted);">
+        لن يتم تطبيق التعديلات مباشرة؛ سيتم إرسالها كـ <strong>طلب تعديل</strong> إلى <strong>الأمانة الاجتماعية</strong> للاعتماد أو الرفض.
+      </p>
+      <form id="familyEditRequestForm" class="feedback-grid">
         <div class="feedback-field">
-          <label for="editMemberName">الاسم</label>
-          <input id="editMemberName" required />
+          <label>نوع التعديل</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="reqToggleHousing" checked /> تعديل بيانات السكن
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="reqToggleMembers" checked /> تعديل/إضافة أفراد الأسرة
+            </label>
+          </div>
         </div>
+
+        <div id="reqHousingSection" class="family-dossier-box" style="margin-bottom:4px;">
+          <strong style="display:block;margin-bottom:8px;color:var(--dark);">بيانات السكن المقترحة</strong>
+          <div class="housing-grid" style="margin-bottom:0;">
+            <div class="feedback-field">
+              <label for="reqCountry">الدولة</label>
+              <input id="reqCountry" placeholder="مثال: السعودية / السودان" />
+            </div>
+            <div class="feedback-field">
+              <label for="reqRegion">المنطقة / المدينة</label>
+              <input id="reqRegion" placeholder="مثال: جدة / الخرطوم" />
+            </div>
+            <div class="feedback-field">
+              <label for="reqDistrict">الحي / القرية</label>
+              <input id="reqDistrict" placeholder="مثال: العقدة المغاربة" />
+            </div>
+            <div class="feedback-field">
+              <label for="reqHousingType">نوع السكن</label>
+              <select id="reqHousingType">
+                <option value="">اختر النوع</option>
+                <option value="ملك">ملك</option>
+                <option value="إيجار">إيجار</option>
+                <option value="سكن عائلي">سكن عائلي</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+            <div class="feedback-field" style="grid-column:1 / -1;">
+              <label for="reqAddressDetails">تفاصيل العنوان / رقم المنزل</label>
+              <input id="reqAddressDetails" placeholder="الشارع، المعلم القريب، رقم المنزل..." />
+            </div>
+          </div>
+        </div>
+
+        <div id="reqMembersSection" class="family-dossier-box" style="margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="color:var(--dark);">أفراد الأسرة المقترح تعديلهم أو إضافتهم</strong>
+            <button type="button" id="addFamilyMemberRowBtn" style="background:var(--primary);padding:5px 10px;font-size:.78rem;min-height:auto;">+ إضافة فرد</button>
+          </div>
+          <div id="reqFamilyMembersRows"></div>
+        </div>
+
         <div class="feedback-field">
-          <label for="editMemberPhone">رقم الهاتف</label>
-          <input id="editMemberPhone" required />
+          <label for="reqNotes">ملاحظات / سبب التعديل للأمانة الاجتماعية</label>
+          <textarea id="reqNotes" rows="2" placeholder="اذكر سبب التعديل أو أي مرفقات/توضيحات..."></textarea>
         </div>
+
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button type="submit" id="editProfileSubmitBtn">حفظ التعديلات</button>
-          <span id="editProfileStatus" style="font-size:.84rem;font-weight:700;color:var(--primary);"></span>
+          <button type="submit" id="familyEditRequestSubmitBtn">إرسال الطلب للأمانة الاجتماعية</button>
+          <span id="familyEditRequestStatus" style="font-size:.84rem;font-weight:700;color:var(--primary);"></span>
         </div>
       </form>
     </div>
@@ -695,24 +752,63 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <p id="memberWelcomeText" class="member-welcome-title">أهلاً بك</p>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="openEditProfileBtn" style="background:var(--primary);color:#fff;padding:5px 10px;font-size:.78rem;border-radius:8px;min-height:auto;">تعديل الاسم / الهاتف</button>
             
           </div>
         </div>
         <div id="memberProfileGrid" class="member-profile-grid"></div>
       </div>
 
-      <div id="lookupNotice" class="notice"></div>
-      <div id="lookupResult"></div>
+      <!-- ملف الأسرة الكامل (يُفتح عند الضغط على زر سجل الأسرة) -->
+      <div id="familyDossierCard" class="family-dossier-box" style="display:none;margin-top:12px;">
+        <div class="family-dossier-head">
+          <div>
+            <strong style="color:var(--dark);font-size:.98rem;">سجل الأسرة والسكن</strong>
+            <span id="familyCodeBadge" class="proj-badge" style="margin-right:6px;">سجل الأسرة: -</span>
+          </div>
+          <button type="button" id="openFamilyEditRequestBtnInline" style="background:var(--accent);color:#fff;padding:5px 11px;font-size:.78rem;min-height:auto;">طلب تعديل للأمانة الاجتماعية</button>
+        </div>
+        <div id="familyHousingGrid" class="housing-grid"></div>
 
-      <div id="memberSectionsMenu" style="display:none;margin-top:14px;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
-          <button type="button" class="section-toggle-btn" data-target="projectsSectionCard" style="background:var(--dark);">المشاريع القائمة وسريانها (بالريال والجنيه)</button>
-          <button type="button" class="section-toggle-btn" data-target="regionsSectionCard" style="background:var(--primary);">عدد الأعضاء حسب الدول والمناطق ونسبة دفع الاشتراكات</button>
-          <button type="button" class="section-toggle-btn" data-target="membersSummaryCard" style="background:var(--primary);">قائمة الأعضاء والاشتراكات الشهرية (1 – 12)</button>
+        <strong style="display:block;color:var(--dark);font-size:.9rem;margin-bottom:6px;">أفراد الأسرة (بالأسماء)</strong>
+        <div class="table-wrap">
+          <table class="family-members-table">
+            <thead>
+              <tr>
+                <th>الاسم الكامل</th>
+                <th class="center">الصلة</th>
+                <th class="center">العمر / الميلاد</th>
+                <th class="center">المرحلة / المهنة</th>
+                <th class="center">ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="familyMembersBody">
+              <tr><td colspan="5" class="center" style="color:var(--muted);">لا توجد بيانات لأفراد الأسرة</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:14px;">
+          <strong style="display:block;color:var(--dark);font-size:.9rem;margin-bottom:6px;">سجل طلبات التعديل المرسلة للأمانة الاجتماعية</strong>
+          <div id="familyEditRequestsList" style="font-size:.84rem;color:var(--muted);">لا توجد طلبات تعديل سابقة.</div>
+        </div>
+      </div>
+
+      <div id="lookupNotice" class="notice"></div>
+      
+
+      <div id="memberSectionsMenu" style="display:none;margin-top:12px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;">
+          <button type="button" id="toggleFamilyDossierBtn" style="background:var(--primary);">سجل الأسرة (الأسماء والسكن)</button>
+          <button type="button" id="toggleSubscriptionsBtn" style="background:var(--dark);">الاشتراكات (حسب السنة)</button>
+          <button type="button" id="toggleDonationsBtn" style="background:var(--dark);">التبرعات (حسب السنة)</button>
+          <button type="button" class="section-toggle-btn" data-target="projectsSectionCard" style="background:var(--primary);">المشاريع القائمة</button>
+          <button type="button" class="section-toggle-btn" data-target="regionsSectionCard" style="background:var(--primary);">الدول والمناطق</button>
+          <button type="button" class="section-toggle-btn" data-target="membersSummaryCard" style="background:var(--primary);">قائمة الاشتراكات الشهرية</button>
           <button type="button" class="section-toggle-btn" data-target="familyStatsSection" style="background:var(--accent);">إحصائيات الأسر والطلاب</button>
         </div>
       </div>
+      <div id="memberSubsPanel" class="family-dossier-box" style="display:none;margin-top:12px;"></div>
+      <div id="memberDonationsPanel" class="family-dossier-box" style="display:none;margin-top:12px;"></div>
       <div id="memberDynamicPanels" style="margin-top:12px;"></div>
     </section>
 
@@ -943,11 +1039,7 @@
 
     const yearSelect = document.getElementById("yearFilter");
 
-    function getNextYearValue() {
-      return String(new Date().getFullYear());
-    }
-
-    function populateYearSelect(selectEl, startYear = START_YEAR, extraAhead = 0) {
+    function populateYearSelect(selectEl, startYear = START_YEAR) {
       if (!selectEl) return;
       const curYear = new Date().getFullYear();
       const years = [];
@@ -956,7 +1048,7 @@
       selectEl.value = String(curYear);
     }
 
-    populateYearSelect(yearSelect, START_YEAR, 1);
+    populateYearSelect(yearSelect, START_YEAR);
 
     function getCoveredMonthsCount(sub) {
       const due = Number(sub.due_sar || 25) || 25;
@@ -968,22 +1060,6 @@
       const count = Math.min(MONTHS_COUNT - startMonth + 1, Math.max(1, Math.round(paid / due)));
       return { startMonth, count };
     }
-
-    document.getElementById("copyBank")?.addEventListener("click", async () => {
-      const text = document.getElementById("bankAcc").textContent.trim();
-      try {
-        await navigator.clipboard.writeText(text);
-        alert("تم نسخ رقم حساب بنكك");
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        alert("تم نسخ رقم حساب بنكك");
-      }
-    });
 
     async function loadFamilyStatsFast() {
       const rpcMain = await sb.rpc("get_families_stats");
@@ -1016,7 +1092,7 @@
     }
 
     async function loadPublicPortal() {
-      populateYearSelect(yearSelect, START_YEAR, 0);
+      populateYearSelect(yearSelect, START_YEAR);
       const selectedYear = yearSelect.value;
 
       const [settingsRes, statsRes, projectsRes, donationsRes, subsRes, newsRes, fStats] = await Promise.all([
@@ -1035,7 +1111,6 @@
       if (archiveBackdrop.classList.contains("open")) renderArchiveList();
 
       const factor = Number(settingsRes.data?.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
-      const _ba = document.getElementById("bankAcc"); if (_ba) _ba.textContent = settingsRes.data?.bank_account || "9800000";
 
       const famNotice = document.getElementById("famNotice");
       if (!fStats) {
@@ -1200,14 +1275,14 @@
                 const rem = Math.max(0, target - donated);
                 const pct = target > 0 ? Math.min(100, Math.round((donated / target) * 100)) : 0;
                 return `<tr>
-                  <td style="text-align:right;font-weight:700;">${escapeHtml(p.title)}</td>
-                  <td><span class="proj-badge ${isActive ? "" : "muted"}">${escapeHtml(status)}</span></td>
-                  <td><span class="amt-sar">${target.toLocaleString("ar-SA")} ر.س</span><span class="amt-sdg">${Math.round(target*factor).toLocaleString("ar-SA")} ج.م</span></td>
-                  <td><span class="amt-sar">${donated.toLocaleString("ar-SA")} ر.س</span><span class="amt-sdg">${Math.round(donated*factor).toLocaleString("ar-SA")} ج.م</span></td>
-                  <td><span class="amt-sar">${rem.toLocaleString("ar-SA")} ر.س</span><span class="amt-sdg">${Math.round(rem*factor).toLocaleString("ar-SA")} ج.م</span></td>
-                  <td>
-                    <strong>${pct}%</strong>
-                    <div class="hero-bar-progress" style="min-width:70px;"><i style="width:${pct}%"></i></div>
+                  <td class="proj-name-cell">${escapeHtml(p.title)}</td>
+                  <td class="proj-num-cell"><span class="proj-badge ${isActive ? "" : "muted"}">${escapeHtml(status)}</span></td>
+                  <td class="proj-num-cell"><span class="amt-sar">${target.toLocaleString("ar-SA")} ر.س</span><span class="amt-sdg">${Math.round(target*factor).toLocaleString("ar-SA")} ج.م</span></td>
+                  <td class="proj-num-cell"><span class="amt-sar">${donated.toLocaleString("ar-SA")} ر.س</span><span class="amt-sdg">${Math.round(donated*factor).toLocaleString("ar-SA")} ج.م</span></td>
+                  <td class="proj-num-cell"><span class="amt-sar">${rem.toLocaleString("ar-SA")} ر.س</span><span class="amt-sdg">${Math.round(rem*factor).toLocaleString("ar-SA")} ج.م</span></td>
+                  <td class="proj-num-cell" style="min-width:105px;">
+                    <strong style="font-size:.9rem;">${pct}%</strong>
+                    <div class="hero-bar-progress" style="min-width:85px;height:9px;"><i style="width:${pct}%"></i></div>
                   </td>
                 </tr>`;
               }).join("")}
@@ -1268,6 +1343,9 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "news" }, () => loadPublicPortal())
       .subscribe();
 
+    let skipFeedbackModalOnce = false;
+    let lastIdentifiedMember = null;
+    let lastMemberReportData = null;
     const lookupYearSelect = document.getElementById("lookupYear");
     function populateLookupYears() {
       if (!lookupYearSelect) return;
@@ -1279,6 +1357,385 @@
     }
     populateLookupYears();
 
+    // بيانات الأسرة والسكن وطلبات التعديل
+    let currentFamilyDossier = {
+      familyId: null,
+      familyCode: "-",
+      housing: { country: "", region: "", district: "", housing_type: "", address_details: "" },
+      members: [],
+      requests: []
+    };
+
+    function normalizeFamilyPayload(memberData) {
+      const fam = memberData?.family || memberData?.family_info || {};
+      const housingObj = memberData?.housing || fam.housing || {
+        country: memberData?.country || fam.country || "",
+        region: memberData?.region || fam.region || "",
+        district: memberData?.district || fam.district || "",
+        housing_type: memberData?.housing_type || fam.housing_type || "",
+        address_details: memberData?.address_details || fam.address_details || ""
+      };
+      const membersArr = Array.isArray(memberData?.family_members)
+        ? memberData.family_members
+        : (Array.isArray(fam.members) ? fam.members : []);
+
+      return {
+        familyId: memberData?.family_id || fam.id || null,
+        familyCode: memberData?.family_record || memberData?.family_code || fam.code || "-",
+        housing: {
+          country: housingObj.country || "",
+          region: housingObj.region || "",
+          district: housingObj.district || "",
+          housing_type: housingObj.housing_type || "",
+          address_details: housingObj.address_details || ""
+        },
+        members: membersArr
+      };
+    }
+
+    async function loadFamilyDossierAndRequests(memberData) {
+      const dossierCard = document.getElementById("familyDossierCard");
+      if (!dossierCard || !memberData) return;
+
+      const base = normalizeFamilyPayload(memberData);
+      let familyId = base.familyId;
+      let housing = { ...base.housing };
+      let members = [...base.members];
+      let requests = [];
+
+      try {
+        const rpcRes = await sb.rpc("get_member_family_dossier", {
+          p_member_id: memberData.member_id || null,
+          p_family_id: familyId || null
+        });
+        if (!rpcRes.error && rpcRes.data) {
+          const d = rpcRes.data;
+          familyId = d.family_id || familyId;
+          if (d.family_code) base.familyCode = d.family_code;
+          if (d.housing) housing = { ...housing, ...d.housing };
+          if (Array.isArray(d.members)) members = d.members;
+          if (Array.isArray(d.requests)) requests = d.requests;
+        }
+      } catch (_) {}
+
+      // fallback مباشر إن كانت السياسات تسمح أو لم تُفعّل الدالة بعد
+      if (!members.length && familyId) {
+        try {
+          const { data: fmRows } = await sb
+            .from("family_members")
+            .select("*")
+            .eq("family_id", familyId);
+          if (Array.isArray(fmRows) && fmRows.length) members = fmRows;
+        } catch (_) {}
+      }
+
+      if (!requests.length) {
+        try {
+          let q = sb.from("family_edit_requests").select("*").order("created_at", { ascending: false }).limit(20);
+          if (familyId) q = q.eq("family_id", familyId);
+          else if (memberData.member_id) q = q.eq("member_id", memberData.member_id);
+          const { data: reqRows } = await q;
+          if (Array.isArray(reqRows)) requests = reqRows;
+        } catch (_) {}
+      }
+
+      currentFamilyDossier = {
+        familyId,
+        familyCode: base.familyCode,
+        housing,
+        members,
+        requests
+      };
+
+      renderFamilyDossierUI();
+    }
+
+    function renderFamilyDossierUI() {
+      const dossierCard = document.getElementById("familyDossierCard");
+      if (!dossierCard) return;
+      dossierCard.style.display = "block";
+
+      document.getElementById("familyCodeBadge").textContent = `سجل الأسرة: ${currentFamilyDossier.familyCode || "-"}`;
+
+      const h = currentFamilyDossier.housing || {};
+      document.getElementById("familyHousingGrid").innerHTML = `
+        <div class="housing-item"><span>الدولة</span><strong>${escapeHtml(h.country || "-")}</strong></div>
+        <div class="housing-item"><span>المنطقة / المدينة</span><strong>${escapeHtml(h.region || "-")}</strong></div>
+        <div class="housing-item"><span>الحي / القرية</span><strong>${escapeHtml(h.district || "-")}</strong></div>
+        <div class="housing-item"><span>نوع السكن</span><strong>${escapeHtml(h.housing_type || "-")}</strong></div>
+        <div class="housing-item" style="grid-column:1 / -1;"><span>تفاصيل العنوان</span><strong>${escapeHtml(h.address_details || "-")}</strong></div>
+      `;
+
+      const membersBody = document.getElementById("familyMembersBody");
+      const members = currentFamilyDossier.members || [];
+      if (!members.length) {
+        membersBody.innerHTML = `<tr><td colspan="5" class="center" style="color:var(--muted);">لا توجد أسماء مسجلة لأفراد الأسرة بعد — يمكنك إرسال طلب إضافة/تعديل للأمانة الاجتماعية.</td></tr>`;
+      } else {
+        membersBody.innerHTML = members.map(m => `
+          <tr>
+            <td><strong>${escapeHtml(m.full_name || m.name || "-")}</strong></td>
+            <td class="center">${escapeHtml(m.relation || m.relationship || "-")}</td>
+            <td class="center">${escapeHtml(m.age ?? m.birth_year ?? "-")}</td>
+            <td class="center">${escapeHtml(m.stage_or_job || m.education_stage || m.job || "-")}</td>
+            <td class="center">${escapeHtml(m.notes || "-")}</td>
+          </tr>
+        `).join("");
+      }
+
+      const reqListEl = document.getElementById("familyEditRequestsList");
+      const reqs = currentFamilyDossier.requests || [];
+      if (!reqs.length) {
+        reqListEl.innerHTML = `<span style="color:var(--muted);">لا توجد طلبات تعديل مرسلة للأمانة الاجتماعية حتى الآن.</span>`;
+      } else {
+        reqListEl.innerHTML = reqs.map(r => {
+          const st = String(r.status || "pending").toLowerCase();
+          let cls = "req-pending", label = "قيد المراجعة (الأمانة الاجتماعية)";
+          if (st === "approved" || st === "معتمد") { cls = "req-approved"; label = "معتمد"; }
+          else if (st === "rejected" || st === "مرفوض") { cls = "req-rejected"; label = "مرفوض"; }
+          const dt = String(r.created_at || "").slice(0, 10);
+          return `<div class="archive-item" style="margin-bottom:8px;">
+            <div class="archive-item-head">
+              <span><span class="req-status-badge ${cls}">${escapeHtml(label)}</span></span>
+              <span>${escapeHtml(dt)}</span>
+            </div>
+            <div style="font-size:.84rem;color:#182220;">${escapeHtml(r.notes || "طلب تعديل بيانات الأسرة والسكن")}</div>
+            ${r.reviewer_note ? `<div style="font-size:.8rem;color:var(--muted);margin-top:4px;"><strong>رد الأمانة الاجتماعية:</strong> ${escapeHtml(r.reviewer_note)}</div>` : ""}
+          </div>`;
+        }).join("");
+      }
+    }
+
+    // نافذة طلب التعديل للأمانة الاجتماعية
+    const familyReqModal = document.getElementById("familyEditRequestModalBackdrop");
+    const reqMembersRowsEl = document.getElementById("reqFamilyMembersRows");
+
+    function createFamilyMemberInputRow(item = {}) {
+      const row = document.createElement("div");
+      row.className = "req-row-grid";
+      row.innerHTML = `
+        <div class="feedback-field">
+          <label>الاسم الكامل</label>
+          <input class="fm-name" value="${escapeHtml(item.full_name || item.name || "")}" placeholder="الاسم الرباعي" required />
+        </div>
+        <div class="feedback-field">
+          <label>الصلة</label>
+          <input class="fm-relation" value="${escapeHtml(item.relation || item.relationship || "")}" placeholder="زوجة / ابن / ابنة..." />
+        </div>
+        <div class="feedback-field">
+          <label>المرحلة / المهنة</label>
+          <input class="fm-stage" value="${escapeHtml(item.stage_or_job || item.education_stage || item.job || "")}" placeholder="ابتدائي / جامعي / موظف..." />
+        </div>
+        <div class="feedback-field" style="display:flex;align-items:flex-end;">
+          <button type="button" class="remove-fm-row" style="background:#b42318;width:100%;min-height:38px;">حذف</button>
+        </div>
+      `;
+      row.querySelector(".remove-fm-row").addEventListener("click", () => row.remove());
+      return row;
+    }
+
+    function openFamilyEditRequestModal() {
+      if (!lastIdentifiedMember) return;
+      const h = currentFamilyDossier.housing || {};
+      document.getElementById("reqCountry").value = h.country || "";
+      document.getElementById("reqRegion").value = h.region || "";
+      document.getElementById("reqDistrict").value = h.district || "";
+      document.getElementById("reqHousingType").value = h.housing_type || "";
+      document.getElementById("reqAddressDetails").value = h.address_details || "";
+      document.getElementById("reqNotes").value = "";
+      document.getElementById("familyEditRequestStatus").textContent = "";
+
+      reqMembersRowsEl.innerHTML = "";
+      const existing = currentFamilyDossier.members || [];
+      if (existing.length) {
+        existing.forEach(m => reqMembersRowsEl.appendChild(createFamilyMemberInputRow(m)));
+      } else {
+        reqMembersRowsEl.appendChild(createFamilyMemberInputRow());
+      }
+
+      document.getElementById("reqToggleHousing").checked = true;
+      document.getElementById("reqToggleMembers").checked = true;
+      document.getElementById("reqHousingSection").style.display = "block";
+      document.getElementById("reqMembersSection").style.display = "block";
+
+      familyReqModal?.classList.add("open");
+    }
+
+    document.getElementById("openFamilyEditRequestBtn")?.addEventListener("click", openFamilyEditRequestModal);
+    document.getElementById("openFamilyEditRequestBtnInline")?.addEventListener("click", openFamilyEditRequestModal);
+    document.getElementById("familyEditRequestCloseX")?.addEventListener("click", () => familyReqModal?.classList.remove("open"));
+    familyReqModal?.addEventListener("click", (e) => { if (e.target === familyReqModal) familyReqModal.classList.remove("open"); });
+
+    document.getElementById("addFamilyMemberRowBtn")?.addEventListener("click", () => {
+      reqMembersRowsEl.appendChild(createFamilyMemberInputRow());
+    });
+    document.getElementById("reqToggleHousing")?.addEventListener("change", (e) => {
+      document.getElementById("reqHousingSection").style.display = e.target.checked ? "block" : "none";
+    });
+    document.getElementById("reqToggleMembers")?.addEventListener("change", (e) => {
+      document.getElementById("reqMembersSection").style.display = e.target.checked ? "block" : "none";
+    });
+
+    document.getElementById("familyEditRequestForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!lastIdentifiedMember) return;
+      const statusEl = document.getElementById("familyEditRequestStatus");
+      const btn = document.getElementById("familyEditRequestSubmitBtn");
+
+      const includeHousing = document.getElementById("reqToggleHousing").checked;
+      const includeMembers = document.getElementById("reqToggleMembers").checked;
+      const notes = document.getElementById("reqNotes").value.trim();
+
+      const proposedHousing = includeHousing ? {
+        country: document.getElementById("reqCountry").value.trim(),
+        region: document.getElementById("reqRegion").value.trim(),
+        district: document.getElementById("reqDistrict").value.trim(),
+        housing_type: document.getElementById("reqHousingType").value.trim(),
+        address_details: document.getElementById("reqAddressDetails").value.trim()
+      } : null;
+
+      const proposedMembers = includeMembers
+        ? Array.from(reqMembersRowsEl.querySelectorAll(".req-row-grid")).map(row => ({
+            full_name: row.querySelector(".fm-name")?.value.trim() || "",
+            relation: row.querySelector(".fm-relation")?.value.trim() || "",
+            stage_or_job: row.querySelector(".fm-stage")?.value.trim() || ""
+          })).filter(m => m.full_name)
+        : [];
+
+      if (!includeHousing && !includeMembers) {
+        statusEl.style.color = "#b42318";
+        statusEl.textContent = "اختر نوع تعديل واحد على الأقل.";
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.style.color = "var(--primary)";
+      statusEl.textContent = "جاري إرسال الطلب للأمانة الاجتماعية...";
+
+      try {
+        const payload = {
+          target_department: "social_affairs",
+          department_label: "الأمانة الاجتماعية",
+          member_id: lastIdentifiedMember.member_id || null,
+          member_name: lastIdentifiedMember.member_name || "",
+          family_id: currentFamilyDossier.familyId || null,
+          family_code: currentFamilyDossier.familyCode || null,
+          housing: proposedHousing,
+          members: proposedMembers,
+          notes: notes || null
+        };
+
+        const { error: rpcErr } = await sb.rpc("submit_family_edit_request", {
+          p_member_id: payload.member_id,
+          p_family_id: payload.family_id,
+          p_target_department: "social_affairs",
+          p_housing: payload.housing,
+          p_members: payload.members,
+          p_notes: payload.notes
+        });
+
+        if (rpcErr) {
+          const { error: insErr } = await sb.from("family_edit_requests").insert({
+            member_id: payload.member_id,
+            family_id: payload.family_id,
+            member_name: payload.member_name,
+            target_department: "social_affairs",
+            status: "pending",
+            proposed_housing: payload.housing,
+            proposed_members: payload.members,
+            notes: payload.notes
+          });
+          if (insErr) throw insErr;
+        }
+
+        statusEl.style.color = "#0f5c4c";
+        statusEl.textContent = "تم إرسال طلب التعديل إلى الأمانة الاجتماعية بنجاح (قيد الاعتماد).";
+
+        currentFamilyDossier.requests = [
+          {
+            status: "pending",
+            created_at: new Date().toISOString(),
+            notes: notes || "طلب تعديل بيانات الأسرة والسكن",
+            reviewer_note: null
+          },
+          ...(currentFamilyDossier.requests || [])
+        ];
+        renderFamilyDossierUI();
+
+        setTimeout(() => familyReqModal?.classList.remove("open"), 600);
+      } catch (_) {
+        statusEl.style.color = "#b42318";
+        statusEl.textContent = "تعذر إرسال الطلب حالياً — تأكد من تفعيل جدول/دالة family_edit_requests في Supabase.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function performMemberLogin(fullName, phone, year) {
+      const noticeEl = document.getElementById("lookupNotice");
+      const modalNoticeEl = document.getElementById("modalLoginNotice");
+      const modalBtn = document.getElementById("modalLoginSubmitBtn");
+      const lookupBtn = document.getElementById("lookupSubmitBtn");
+      const loginModalEl = document.getElementById("memberLoginModalBackdrop");
+
+      const showAuthMsg = (msg) => {
+        if (noticeEl) {
+          noticeEl.style.display = "block";
+          noticeEl.textContent = msg;
+        }
+        if (modalNoticeEl) {
+          modalNoticeEl.style.display = "block";
+          modalNoticeEl.textContent = msg;
+        }
+      };
+
+      if (noticeEl) noticeEl.style.display = "none";
+      if (modalNoticeEl) modalNoticeEl.style.display = "none";
+      if (modalBtn) { modalBtn.disabled = true; modalBtn.textContent = "جاري الدخول..."; }
+      if (lookupBtn) { lookupBtn.disabled = true; lookupBtn.textContent = "جاري البحث..."; }
+
+      try {
+        const { data, error } = await sb.rpc("get_member_self_report", {
+          p_full_name: fullName,
+          p_phone: phone,
+          p_year: year
+        });
+
+        await logMemberLookup({
+          fullName,
+          phone,
+          year,
+          found: Boolean(!error && data && data.found),
+          memberId: data?.member_id || null
+        });
+
+        if (error) {
+          showAuthMsg("تعذر الاتصال بدالة الاستعلام (get_member_self_report): " + (error.message || "تحقق من الصلاحيات في Supabase."));
+          return;
+        }
+
+        if (!data || !data.found) {
+          showAuthMsg("لم يتم العثور على عضو مطابق للاسم الكامل ورقم الهاتف المدخلين.");
+          return;
+        }
+
+        lastLoginViaModal = false;
+        loginModalEl?.classList.remove("open");
+        renderWelcomeAndProfile(data);
+        await loadFamilyDossierAndRequests(data);
+        const fd = document.getElementById("familyDossierCard");
+        if (fd) fd.style.display = "none";
+
+        lastMemberReportData = { ...data, year };
+        renderMemberSubsPanel();
+        renderMemberDonationsPanel();
+      } catch (err) {
+        showAuthMsg("حدث خطأ أثناء تسجيل الدخول: " + (err?.message || "تحقق من الاتصال بالإنترنت."));
+      } finally {
+        if (modalBtn) { modalBtn.disabled = false; modalBtn.textContent = "تسجيل دخول"; }
+        if (lookupBtn) { lookupBtn.disabled = false; lookupBtn.textContent = "استعلام"; }
+      }
+    }
+
     const memberLookupForm = document.getElementById("memberLookupForm");
     if (memberLookupForm) {
       memberLookupForm.addEventListener("submit", async (e) => {
@@ -1286,127 +1743,125 @@
         const fullName = document.getElementById("lookupFullName").value.trim();
         const phone = document.getElementById("lookupPhone").value.trim();
         const year = Number(lookupYearSelect.value || new Date().getFullYear());
-        const noticeEl = document.getElementById("lookupNotice");
-        const resultEl = document.getElementById("lookupResult");
-        const btn = document.getElementById("lookupSubmitBtn");
-
-        noticeEl.style.display = "none";
-        resultEl.innerHTML = "";
-        btn.disabled = true;
-        btn.textContent = "جاري البحث...";
-
-        try {
-          const { data, error } = await sb.rpc("get_member_self_report", {
-            p_full_name: fullName,
-            p_phone: phone,
-            p_year: year
-          });
-
-          await logMemberLookup({
-            fullName,
-            phone,
-            year,
-            found: Boolean(!error && data && data.found),
-            memberId: data?.member_id || null
-          });
-
-          if (error) {
-            noticeEl.style.display = "block";
-            noticeEl.textContent = "دالة الاستعلام الآمنة (get_member_self_report) غير مفعلة في قاعدة البيانات بعد. نفّذ كود SQL المرفق في Supabase.";
-            return;
-          }
-
-          if (!data || !data.found) {
-            noticeEl.style.display = "block";
-            noticeEl.textContent = "لم يتم العثور على عضو مطابق للاسم الكامل ورقم الجوال المدخلين.";
-            return;
-          }
-
-          renderWelcomeAndProfile(data);
-          resultEl.style.display = "none";
-          const paidMonths = Array.isArray(data.paid_months) ? data.paid_months.map(Number) : [];
-          const donations = Array.isArray(data.donations) ? data.donations : [];
-          const totalSubsSar = Number(data.total_subs_sar || 0);
-          const totalDonSar = Number(data.total_donations_sar || 0);
-          const factor = Number(data.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
-
-          const monthsHtml = Array.from({ length: MONTHS_COUNT }, (_, i) => {
-            const m = i + 1;
-            const isPaid = paidMonths.includes(m);
-            return `<div class="lookup-month-pill ${isPaid ? "paid" : "unpaid"}">
-              <div>ش${m}</div>
-              <div>${isPaid ? "مسدد" : "غير مسدد"}</div>
-            </div>`;
-          }).join("");
-
-          const donRowsHtml = donations.length
-            ? `<div class="table-wrap"><table>
-                <thead><tr><th>التاريخ</th><th>المشروع</th><th>المبلغ (ريال)</th><th>المبلغ (جنيه)</th></tr></thead>
-                <tbody>
-                  ${donations.map(d => {
-                    const sar = Number(d.amount_sar || 0);
-                    const sdg = Number(d.amount_sdg || Math.round(sar * factor));
-                    return `<tr>
-                      <td>${escapeHtml(d.date || "-")}</td>
-                      <td>${escapeHtml(d.project_title || "تبرع عام")}</td>
-                      <td>${sar.toLocaleString("ar-SA")}</td>
-                      <td>${sdg.toLocaleString("ar-SA")}</td>
-                    </tr>`;
-                  }).join("")}
-                </tbody>
-              </table></div>`
-            : `<p style="color:var(--muted);margin:6px 0 0;">لا توجد تبرعات معتمدة لك في سنة ${year}.</p>`;
-
-          resultEl.innerHTML = `
-            <div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:#fafcfb;">
-              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-                <strong>العضو: ${escapeHtml(data.member_name || fullName)}</strong>
-                <span class="proj-badge">سنة ${year}</span>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;font-size:.86rem;">
-                <div><strong>إجمالي الاشتراكات:</strong> ${totalSubsSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalSubsSar * factor).toLocaleString("ar-SA")} ج.م)</div>
-                <div><strong>إجمالي التبرعات:</strong> ${totalDonSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalDonSar * factor).toLocaleString("ar-SA")} ج.م)</div>
-              </div>
-              <div style="font-weight:700;font-size:.84rem;color:var(--dark);">حالة الأشهر (1 – 12):</div>
-              <div class="lookup-months-grid">${monthsHtml}</div>
-              <div style="font-weight:700;font-size:.84rem;color:var(--dark);margin-bottom:6px;">التبرعات المعتمدة في سنة ${year}:</div>
-              ${donRowsHtml}
-            </div>
-          `;
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "استعلام";
-        }
+        await performMemberLogin(fullName, phone, year);
       });
     }
 
     loadPublicPortal();
 
-    // ترحيب فوري عند الدخول + تقييم (1-5) واستفسارات ومقترحات
-    let selectedRating = 5;
-    let lastIdentifiedMember = null;
+    
+
+    function renderMemberSubsPanel() {
+      const panel = document.getElementById("memberSubsPanel");
+      if (!panel || !lastMemberReportData) return;
+      const d = lastMemberReportData;
+      const year = d.year || new Date().getFullYear();
+      const paidMonths = Array.isArray(d.paid_months) ? d.paid_months.map(Number) : [];
+      const totalSubsSar = Number(d.total_subs_sar || 0);
+      const factor = Number(d.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
+
+      const monthsHtml = Array.from({ length: MONTHS_COUNT }, (_, i) => {
+        const m = i + 1;
+        const isPaid = paidMonths.includes(m);
+        return `<div class="lookup-month-pill ${isPaid ? "paid" : "unpaid"}">
+          <div>ش${m}</div>
+          <div>${isPaid ? "مسدد" : "غير مسدد"}</div>
+        </div>`;
+      }).join("");
+
+      panel.innerHTML = `
+        <div class="family-dossier-head">
+          <strong style="color:var(--dark);">الاشتراكات — سنة ${escapeHtml(String(year))}</strong>
+          <span class="proj-badge">الإجمالي: ${totalSubsSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalSubsSar * factor).toLocaleString("ar-SA")} ج.م)</span>
+        </div>
+        <div class="lookup-months-grid">${monthsHtml}</div>
+      `;
+    }
+
+    function renderMemberDonationsPanel() {
+      const panel = document.getElementById("memberDonationsPanel");
+      if (!panel || !lastMemberReportData) return;
+      const d = lastMemberReportData;
+      const year = d.year || new Date().getFullYear();
+      const donations = Array.isArray(d.donations) ? d.donations : [];
+      const totalDonSar = Number(d.total_donations_sar || 0);
+      const factor = Number(d.exchange_rate || DEFAULT_FACTOR) || DEFAULT_FACTOR;
+
+      const donRowsHtml = donations.length
+        ? `<div class="table-wrap"><table>
+            <thead><tr><th>التاريخ</th><th>المشروع</th><th>المبلغ (ريال)</th><th>المبلغ (جنيه)</th></tr></thead>
+            <tbody>
+              ${donations.map(item => {
+                const sar = Number(item.amount_sar || 0);
+                const sdg = Number(item.amount_sdg || Math.round(sar * factor));
+                return `<tr>
+                  <td>${escapeHtml(item.date || "-")}</td>
+                  <td>${escapeHtml(item.project_title || "تبرع عام")}</td>
+                  <td>${sar.toLocaleString("ar-SA")}</td>
+                  <td>${sdg.toLocaleString("ar-SA")}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table></div>`
+        : `<p style="color:var(--muted);margin:6px 0 0;">لا توجد تبرعات معتمدة لك في سنة ${escapeHtml(String(year))}.</p>`;
+
+      panel.innerHTML = `
+        <div class="family-dossier-head">
+          <strong style="color:var(--dark);">التبرعات المعتمدة — سنة ${escapeHtml(String(year))}</strong>
+          <span class="proj-badge">الإجمالي: ${totalDonSar.toLocaleString("ar-SA")} ر.س (${Math.round(totalDonSar * factor).toLocaleString("ar-SA")} ج.م)</span>
+        </div>
+        ${donRowsHtml}
+      `;
+    }
+
+    document.getElementById("toggleFamilyDossierBtn")?.addEventListener("click", () => {
+      const el = document.getElementById("familyDossierCard");
+      if (!el) return;
+      const show = el.style.display === "none" || !el.style.display;
+      el.style.display = show ? "block" : "none";
+      if (show) renderFamilyDossierUI();
+    });
+
+    document.getElementById("toggleSubscriptionsBtn")?.addEventListener("click", () => {
+      const el = document.getElementById("memberSubsPanel");
+      if (!el) return;
+      const show = el.style.display === "none" || !el.style.display;
+      el.style.display = show ? "block" : "none";
+      if (show) renderMemberSubsPanel();
+    });
+
+    document.getElementById("toggleDonationsBtn")?.addEventListener("click", () => {
+      const el = document.getElementById("memberDonationsPanel");
+      if (!el) return;
+      const show = el.style.display === "none" || !el.style.display;
+      el.style.display = show ? "block" : "none";
+      if (show) renderMemberDonationsPanel();
+    });
 
     function renderWelcomeAndProfile(memberData = null) {
       const lookupSec = document.getElementById("memberLookupSection");
       const familySec = document.getElementById("familyStatsSection");
+      const dossierCard = document.getElementById("familyDossierCard");
       const banner = document.getElementById("memberWelcomeBanner");
       const titleEl = document.getElementById("memberWelcomeText");
       const gridEl = document.getElementById("memberProfileGrid");
       const loginBtn = document.getElementById("openMemberLoginBtn");
+      const headerLogoutBtn = document.getElementById("headerLogoutBtn");
       if (!banner || !titleEl || !gridEl) return;
 
-      const headerLogoutBtn = document.getElementById("headerLogoutBtn");
       if (!memberData) {
         if (lookupSec) lookupSec.style.display = "none";
         if (familySec) familySec.style.display = "none";
+        if (dossierCard) dossierCard.style.display = "none";
         banner.style.display = "none";
         if (loginBtn) loginBtn.textContent = "تسجيل دخول";
         if (headerLogoutBtn) headerLogoutBtn.style.display = "none";
         const pubProjBar = document.getElementById("publicProjectsBar");
         const pubCountriesBox = document.getElementById("publicCountriesBox");
+        const vBio = document.getElementById("villageBioBox");
         if (pubProjBar) pubProjBar.style.display = "grid";
         if (pubCountriesBox) pubCountriesBox.style.display = "block";
-        const vBio = document.getElementById("villageBioBox"); if (vBio) vBio.style.display = "block";
+        if (vBio) vBio.style.display = "block";
         return;
       }
 
@@ -1437,77 +1892,27 @@
       `;
       const pubProjBar = document.getElementById("publicProjectsBar");
       const pubCountriesBox = document.getElementById("publicCountriesBox");
+      const vBio = document.getElementById("villageBioBox");
       if (pubProjBar) pubProjBar.style.display = "none";
       if (pubCountriesBox) pubCountriesBox.style.display = "none";
-      const vBio = document.getElementById("villageBioBox"); if (vBio) vBio.style.display = "none";
+      if (vBio) vBio.style.display = "none";
       const menuEl = document.getElementById("memberSectionsMenu");
       if (menuEl) menuEl.style.display = "block";
+
+      if (!skipFeedbackModalOnce) {
+        openPostLoginFeedbackModal();
+      }
+      skipFeedbackModalOnce = false;
     }
 
     renderWelcomeAndProfile(null);
 
-    document.querySelectorAll("#ratingStarsRow .rating-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedRating = Number(btn.dataset.rating || 5);
-        document.querySelectorAll("#ratingStarsRow .rating-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-      });
-    });
-
-    const feedbackForm = document.getElementById("memberFeedbackForm");
-    if (feedbackForm) {
-      feedbackForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const inquiry = document.getElementById("feedbackInquiry").value.trim();
-        const suggestion = document.getElementById("feedbackSuggestion").value.trim();
-        const statusEl = document.getElementById("feedbackStatus");
-        const submitBtn = document.getElementById("feedbackSubmitBtn");
-        const lookupName = document.getElementById("lookupFullName")?.value.trim() || lastIdentifiedMember?.member_name || "";
-
-        if (!inquiry && !suggestion && !selectedRating) return;
-
-        submitBtn.disabled = true;
-        statusEl.textContent = "جاري الإرسال...";
-        try {
-          const { error } = await sb.rpc("submit_portal_feedback", {
-            p_session_id: currentPortalSessionId,
-            p_member_name: lookupName || null,
-            p_rating: selectedRating,
-            p_inquiry: inquiry || null,
-            p_suggestion: suggestion || null
-          });
-
-          if (error) {
-            const { error: insErr } = await sb.from("portal_feedback").insert({
-              session_id: currentPortalSessionId,
-              member_name: lookupName || null,
-              rating: selectedRating,
-              inquiry: inquiry || null,
-              suggestion: suggestion || null
-            });
-            if (insErr) throw insErr;
-          }
-
-          statusEl.style.color = "#0f5c4c";
-          statusEl.textContent = "تم إرسال تقييمك واستفسارك ومقترحك بنجاح.";
-          document.getElementById("feedbackInquiry").value = "";
-          document.getElementById("feedbackSuggestion").value = "";
-        } catch (_) {
-          statusEl.style.color = "#b42318";
-          statusEl.textContent = "تعذر الإرسال حالياً — تأكد من تفعيل جدول/دالة portal_feedback في Supabase.";
-        } finally {
-          submitBtn.disabled = false;
-        }
-      });
-    }
-
-
-    // نافذة تسجيل الدخول من الزر تحت التاريخ + نافذة التقييم والمقترحات/الاستفسارات بعد الدخول
     const loginModal = document.getElementById("memberLoginModalBackdrop");
     const openLoginBtn = document.getElementById("openMemberLoginBtn");
     const closeLoginBtn = document.getElementById("memberLoginCloseX");
     const modalYearSelect = document.getElementById("modalYear");
     const modalLoginForm = document.getElementById("modalMemberLoginForm");
+    let lastLoginViaModal = false;
     const feedbackModal = document.getElementById("postLoginFeedbackModalBackdrop");
     const closeFeedbackModalBtn = document.getElementById("postLoginFeedbackCloseX");
     let popupRating = 5;
@@ -1545,21 +1950,14 @@
       const fullName = document.getElementById("modalFullName").value.trim();
       const phone = document.getElementById("modalPhone").value.trim();
       const year = Number(modalYearSelect.value || new Date().getFullYear());
-      document.getElementById("lookupFullName").value = fullName;
-      document.getElementById("lookupPhone").value = phone;
-      lookupYearSelect.value = String(year);
-      loginModal?.classList.remove("open");
-      if (document.getElementById("memberLookupSection")) document.getElementById("memberLookupSection").style.display = "block";
-      memberLookupForm?.requestSubmit();
+      const lName = document.getElementById("lookupFullName");
+      const lPhone = document.getElementById("lookupPhone");
+      if (lName) lName.value = fullName;
+      if (lPhone) lPhone.value = phone;
+      if (lookupYearSelect) lookupYearSelect.value = String(year);
+      lastLoginViaModal = true;
+      await performMemberLogin(fullName, phone, year);
     });
-
-    const origRenderWelcome = renderWelcomeAndProfile;
-    renderWelcomeAndProfile = function(memberData = null) {
-      origRenderWelcome(memberData);
-      if (memberData) {
-        openPostLoginFeedbackModal();
-      }
-    };
 
     document.getElementById("popupFeedbackForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1593,9 +1991,7 @@
         statusEl.textContent = "تم الإرسال بنجاح.";
         document.getElementById("popupSuggestion").value = "";
         document.getElementById("popupInquiry").value = "";
-        setTimeout(() => {
-          feedbackModal?.classList.remove("open");
-        }, 450);
+        setTimeout(() => feedbackModal?.classList.remove("open"), 450);
       } catch (_) {
         statusEl.style.color = "#b42318";
         statusEl.textContent = "تعذر الإرسال حالياً.";
@@ -1604,83 +2000,6 @@
       }
     });
 
-
-    // نافذة تعديل الاسم أو رقم الهاتف للعضو
-    const editProfileModal = document.getElementById("editProfileModalBackdrop");
-    const openEditProfileBtn = document.getElementById("openEditProfileBtn");
-    const closeEditProfileBtn = document.getElementById("editProfileCloseX");
-    const editProfileForm = document.getElementById("editProfileForm");
-
-    openEditProfileBtn?.addEventListener("click", () => {
-      if (!lastIdentifiedMember) return;
-      document.getElementById("editMemberName").value = lastIdentifiedMember.member_name || "";
-      document.getElementById("editMemberPhone").value =
-        lastIdentifiedMember.phone || lastIdentifiedMember.phone_masked || document.getElementById("lookupPhone")?.value.trim() || "";
-      document.getElementById("editProfileStatus").textContent = "";
-      editProfileModal?.classList.add("open");
-    });
-
-    closeEditProfileBtn?.addEventListener("click", () => editProfileModal?.classList.remove("open"));
-    editProfileModal?.addEventListener("click", (e) => { if (e.target === editProfileModal) editProfileModal.classList.remove("open"); });
-
-    editProfileForm?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!lastIdentifiedMember) return;
-      const newName = document.getElementById("editMemberName").value.trim();
-      const newPhone = document.getElementById("editMemberPhone").value.trim();
-      const statusEl = document.getElementById("editProfileStatus");
-      const btn = document.getElementById("editProfileSubmitBtn");
-
-      if (!newName || !newPhone) return;
-
-      btn.disabled = true;
-      statusEl.style.color = "var(--primary)";
-      statusEl.textContent = "جاري الحفظ...";
-      try {
-        const oldPhone = lastIdentifiedMember.phone || document.getElementById("lookupPhone")?.value.trim() || "";
-        const memberId = lastIdentifiedMember.member_id || null;
-
-        const { error } = await sb.rpc("update_member_contact", {
-          p_member_id: memberId,
-          p_old_phone: oldPhone,
-          p_new_name: newName,
-          p_new_phone: newPhone
-        });
-
-        if (error && memberId) {
-          const { error: updErr } = await sb.from("members")
-            .update({ full_name: newName, phone: newPhone })
-            .eq("id", memberId);
-          if (updErr) throw updErr;
-        } else if (error) {
-          throw error;
-        }
-
-        lastIdentifiedMember.member_name = newName;
-        lastIdentifiedMember.phone = newPhone;
-        const lfName = document.getElementById("lookupFullName");
-        const lfPhone = document.getElementById("lookupPhone");
-        if (lfName) lfName.value = newName;
-        if (lfPhone) lfPhone.value = newPhone;
-
-        const origSkip = openPostLoginFeedbackModal;
-        openPostLoginFeedbackModal = () => {};
-        renderWelcomeAndProfile(lastIdentifiedMember);
-        openPostLoginFeedbackModal = origSkip;
-
-        statusEl.style.color = "#0f5c4c";
-        statusEl.textContent = "تم حفظ التعديلات بنجاح.";
-        setTimeout(() => editProfileModal?.classList.remove("open"), 500);
-      } catch (_) {
-        statusEl.style.color = "#b42318";
-        statusEl.textContent = "تعذر الحفظ حالياً — تأكد من تفعيل دالة update_member_contact في Supabase.";
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-
-    // أزرار إظهار الأقسام بعد تسجيل الدخول + تسجيل الخروج
     document.querySelectorAll(".section-toggle-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const targetId = btn.dataset.target;
@@ -1688,13 +2007,16 @@
         if (!el) return;
         const isHidden = el.style.display === "none" || !el.style.display;
         el.style.display = isHidden ? "block" : "none";
-        // تفتح القائمة مباشرة تحت الزر دون تمرير الصفحة لأعلى
       });
     });
 
     function performMemberLogout() {
       lastIdentifiedMember = null;
-      document.getElementById("lookupResult").innerHTML = "";
+      lastLoginViaModal = false;
+      currentFamilyDossier = { familyId: null, familyCode: "-", housing: {}, members: [], requests: [] };
+      const sp = document.getElementById("memberSubsPanel"); if (sp) { sp.innerHTML = ""; sp.style.display = "none"; }
+      const dp = document.getElementById("memberDonationsPanel"); if (dp) { dp.innerHTML = ""; dp.style.display = "none"; }
+      lastMemberReportData = null;
       document.getElementById("lookupNotice").style.display = "none";
       document.getElementById("memberSectionsMenu").style.display = "none";
       ["projectsSectionCard", "regionsSectionCard", "membersSummaryCard", "familyStatsSection"].forEach(id => {
@@ -1705,27 +2027,7 @@
     }
     document.getElementById("headerLogoutBtn")?.addEventListener("click", performMemberLogout);
 
-
-    // تعبئة القسم العام (المشاريع + عدد الأعضاء حسب الدول فقط + نسبة دفع الاشتراكات الشهرية)
-    document.getElementById("publicCopyBank")?.addEventListener("click", async () => {
-      const text = document.getElementById("publicBankAcc").textContent.trim();
-      try {
-        await navigator.clipboard.writeText(text);
-        alert("تم نسخ رقم حساب بنكك");
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        alert("تم نسخ رقم حساب بنكك");
-      }
-    });
-
     function syncPublicOverview(mergedRegions, overallPaidPct, factor, bankAcc, activeProjectsHtml) {
-      const pubBank = document.getElementById("publicBankAcc");
-      if (pubBank) pubBank.textContent = bankAcc || "9800000";
       const hdrBank = document.getElementById("headerBankAcc");
       if (hdrBank) hdrBank.textContent = bankAcc || "9800000";
 
@@ -1771,7 +2073,6 @@
       }
     }
 
-    // نقل أقسام الأزرار لتظهر مباشرة تحت الأزرار عند الضغط دون القفز لأعلى الصفحة
     const dynamicPanels = document.getElementById("memberDynamicPanels");
     if (dynamicPanels) {
       ["projectsSectionCard", "regionsSectionCard", "membersSummaryCard", "familyStatsSection"].forEach(id => {
@@ -1783,6 +2084,21 @@
       });
     }
 
+    document.getElementById("headerCopyBank")?.addEventListener("click", async () => {
+      const text = (document.getElementById("headerBankAcc")?.textContent || "9800000").trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("تم نسخ رقم حساب بنكك: " + text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        alert("تم نسخ رقم حساب بنكك: " + text);
+      }
+    });
   </script>
 </body>
 </html>
